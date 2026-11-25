@@ -26,7 +26,9 @@ module matrix_core_v2
     localparam int RF_BEAT_W = idx_w(max2(REG_BEATS_PER_ROW, ACC_BEATS_PER_ROW)),
     // Debug host port keeps at least the 3-bit CPU-top pins: an index past the
     // register is ignored on write and reads as 0.
-    localparam int HOST_IDX_W = max2(3, max2(RF_ROW_W, RF_BEAT_W))
+    localparam int HOST_IDX_W = max2(3, max2(RF_ROW_W, RF_BEAT_W)),
+    // Register row width in words (row ports of the regfile, used by the FP32 MAC).
+    localparam int RF_ROW_BEATS = max2(REG_BEATS_PER_ROW, ACC_BEATS_PER_ROW)
 )(
     input  logic        clk,
     input  logic        resetn,
@@ -114,14 +116,15 @@ module matrix_core_v2
     logic [RF_BEAT_W-1:0] mac_reg_beat_idx;
     logic [31:0]          mac_reg_wdata;
 
-    logic        fp_mac_reg_we;
-    logic [REG_ID_W-1:0]  fp_mac_reg_id;
-    logic [RF_ROW_W-1:0]  fp_mac_reg_row_idx;
-    logic [RF_BEAT_W-1:0] fp_mac_reg_beat_idx;
-    logic [31:0] fp_mac_reg_wdata;
-    logic [REG_ID_W-1:0]  fp_mac_read_id_A, fp_mac_read_id_B, fp_mac_read_id_C;
-    logic [RF_ROW_W-1:0]  fp_mac_read_row_A, fp_mac_read_row_B, fp_mac_read_row_C;
-    logic [RF_BEAT_W-1:0] fp_mac_read_beat_A, fp_mac_read_beat_B, fp_mac_read_beat_C;
+    // FP32 MAC: row ports of the regfile (its own, not shared with the word ports).
+    logic                      fp_mac_row_we;
+    logic [REG_ID_W-1:0]       fp_mac_row_id;
+    logic [RF_ROW_W-1:0]       fp_mac_row_idx;
+    logic [RF_ROW_BEATS-1:0]   fp_mac_row_mask;
+    logic [RF_ROW_BEATS*32-1:0] fp_mac_row_wdata;
+    logic [REG_ID_W-1:0]       fp_mac_read_id_A, fp_mac_read_id_B, fp_mac_read_id_C;
+    logic [RF_ROW_W-1:0]       fp_mac_read_row;
+    logic [RF_ROW_BEATS*32-1:0] reg_row_rdata_A, reg_row_rdata_B, reg_row_rdata_C;
     logic        fp_mac_done, fp_mac_active;
     // Retain the FP unit status for inspection. The existing CPU interface
     // has no illegal-instruction trap or hardware xmfflags update path.
@@ -297,27 +300,23 @@ module matrix_core_v2
     assign host_rd_ok     = host_in_range(host_read_id, host_read_row, host_read_beat);
     assign host_reg_rdata = host_rd_ok ? host_rf_rdata : 32'b0;
 
-    assign core_reg_we       = mac_reg_we | fp_mac_reg_we | fp_ew_reg_we | ew_reg_we | misc_reg_we | ls_reg_we | host_wr_ok;
+    assign core_reg_we       = mac_reg_we | fp_ew_reg_we | ew_reg_we | misc_reg_we | ls_reg_we | host_wr_ok;
     assign core_reg_id       = mac_reg_we  ? mac_reg_id  :
-                               fp_mac_reg_we ? fp_mac_reg_id :
                                fp_ew_reg_we ? fp_ew_reg_id :
                                ew_reg_we   ? ew_reg_id   :
                                misc_reg_we ? misc_reg_id :
                                ls_reg_we   ? ls_reg_id   : host_reg_id;
     assign core_reg_row_idx  = mac_reg_we  ? mac_reg_row_idx  :
-                               fp_mac_reg_we ? fp_mac_reg_row_idx :
                                fp_ew_reg_we ? fp_ew_reg_row_idx :
                                ew_reg_we   ? ew_reg_row_idx   :
                                misc_reg_we ? misc_reg_row_idx :
                                ls_reg_we   ? ls_reg_row_idx   : RF_ROW_W'(host_reg_row_idx);
     assign core_reg_beat_idx = mac_reg_we  ? mac_reg_beat_idx  :
-                               fp_mac_reg_we ? fp_mac_reg_beat_idx :
                                fp_ew_reg_we ? fp_ew_reg_beat_idx :
                                ew_reg_we   ? ew_reg_beat_idx   :
                                misc_reg_we ? misc_reg_beat_idx :
                                ls_reg_we   ? ls_reg_beat_idx   : RF_BEAT_W'(host_reg_beat_idx);
     assign core_reg_wdata    = mac_reg_we  ? mac_reg_wdata :
-                               fp_mac_reg_we ? fp_mac_reg_wdata :
                                fp_ew_reg_we ? fp_ew_reg_wdata :
                                ew_reg_we   ? ew_reg_wdata :
                                misc_reg_we ? misc_reg_wdata :
@@ -336,19 +335,7 @@ module matrix_core_v2
         core_read_row_C  = mac_read_row_C;
         core_read_beat_C = mac_read_beat_C;
 
-        if (!mac_active && fp_mac_active) begin
-            core_read_id_A   = fp_mac_read_id_A;
-            core_read_row_A  = fp_mac_read_row_A;
-            core_read_beat_A = fp_mac_read_beat_A;
-
-            core_read_id_B   = fp_mac_read_id_B;
-            core_read_row_B  = fp_mac_read_row_B;
-            core_read_beat_B = fp_mac_read_beat_B;
-
-            core_read_id_C   = fp_mac_read_id_C;
-            core_read_row_C  = fp_mac_read_row_C;
-            core_read_beat_C = fp_mac_read_beat_C;
-        end else if (!mac_active && fp_ew_active) begin
+        if (!mac_active && fp_ew_active) begin
             core_read_id_A   = fp_ew_read_id_A;
             core_read_row_A  = fp_ew_read_row_A;
             core_read_beat_A = fp_ew_read_beat_A;
@@ -530,7 +517,8 @@ module matrix_core_v2
     matrix_fp_mac #(
         .COMPUTE_ROWS(COMPUTE_ROWS),
         .COMPUTE_COLS(COMPUTE_COLS),
-        .MAX_K_FP32(MAX_K_FP32)
+        .MAX_K_FP32(MAX_K_FP32),
+        .ROW_BEATS(RF_ROW_BEATS)
     ) u_fp_mac (
         .clk(clk),
         .resetn(resetn),
@@ -546,23 +534,18 @@ module matrix_core_v2
         .mac_done(fp_mac_done),
         .mac_illegal(fp_mac_illegal),
         .mac_fflags(fp_mac_fflags),
-        .mac_reg_we(fp_mac_reg_we),
-        .mac_reg_id(fp_mac_reg_id),
-        .mac_reg_row_idx(fp_mac_reg_row_idx),
-        .mac_reg_beat_idx(fp_mac_reg_beat_idx),
-        .mac_reg_wdata(fp_mac_reg_wdata),
+        .mac_row_we(fp_mac_row_we),
+        .mac_row_id(fp_mac_row_id),
+        .mac_row_idx(fp_mac_row_idx),
+        .mac_row_mask(fp_mac_row_mask),
+        .mac_row_wdata(fp_mac_row_wdata),
         .read_id_A(fp_mac_read_id_A),
-        .read_row_A(fp_mac_read_row_A),
-        .read_beat_A(fp_mac_read_beat_A),
-        .read_data_A(reg_mac_rdata_A),
         .read_id_B(fp_mac_read_id_B),
-        .read_row_B(fp_mac_read_row_B),
-        .read_beat_B(fp_mac_read_beat_B),
-        .read_data_B(reg_mac_rdata_B),
         .read_id_C(fp_mac_read_id_C),
-        .read_row_C(fp_mac_read_row_C),
-        .read_beat_C(fp_mac_read_beat_C),
-        .read_data_C(reg_mac_rdata_C)
+        .read_row(fp_mac_read_row),
+        .row_data_A(reg_row_rdata_A),
+        .row_data_B(reg_row_rdata_B),
+        .row_data_C(reg_row_rdata_C)
     );
 
     matrix_misc #(
@@ -696,6 +679,22 @@ module matrix_core_v2
         .mac_vec_read_id_B(mac_vec_read_id_B),
         .mac_vec_read_beats_B({REG_ROWS{mac_vec_read_beat_B}}),
         .reg_mac_vec_rdata_B(reg_mac_vec_rdata_B),
+
+        .row_read_id_A(fp_mac_read_id_A),
+        .row_read_row_A(fp_mac_read_row),
+        .reg_row_rdata_A(reg_row_rdata_A),
+        .row_read_id_B(fp_mac_read_id_B),
+        .row_read_row_B(fp_mac_read_row),
+        .reg_row_rdata_B(reg_row_rdata_B),
+        .row_read_id_C(fp_mac_read_id_C),
+        .row_read_row_C(fp_mac_read_row),
+        .reg_row_rdata_C(reg_row_rdata_C),
+
+        .row_we(fp_mac_row_we),
+        .row_wr_id(fp_mac_row_id),
+        .row_wr_row(fp_mac_row_idx),
+        .row_wr_mask(fp_mac_row_mask),
+        .row_wr_data(fp_mac_row_wdata),
 
         .csr_we(cfg_we),
         .csr_addr(cfg_addr),

@@ -148,12 +148,17 @@ bằng W1C và đọc lại trước khi trả về (GIC level-sensitive: irq ph
 | Demo GEMM int8 4x4x16 (`soc_host.py`, P1 + ghi TOHOST) | 204 | 389 | — |
 | P1 GEMM int8 4x4x16 (tb) | 199 | 384 | 481 (gồm 64 chu kỳ phát hiện dừng) |
 | `i8_8x8x8` (C, `sw/matrix`) | 785 | 1111 | 1411 (tới lệnh ghi TOHOST) |
-| `f32_10x10x10` (C) | 4089 | 6288 | 7109 |
+| `f32_10x10x10` (C) | 3192 | 6288 | 7109 |
 
 Tile load/store truyền liên tục (`rtl/matrix_if_xif/matrix_tile_ls.sv` + `xif_mem_ready` trong
 `rtl/core_if_xif/Core.v`): mỗi chu kỳ 1 yêu cầu bộ nhớ, ~1.1-1.2 chu kỳ / word (trước: load
 4.5-5, store 2.5). 10 chương trình `sw/matrix`: tổng 20639 -> 13724 chu kỳ (-33.5%); phần load/store
 tile từ 46.5% xuống 19.5% thời gian chạy.
+
+FP32 MAC đọc / ghi thanh ghi theo hàng (`rtl/matrix_if/matrix_mac_fp.sv` + cổng hàng 128 bit của
+`matrix_regfile.sv`): nạp A, B, C mỗi chu kỳ 1 hàng (4 chu kỳ, trước 16 + 16), mỗi hàng C ghi về
+ngay chu kỳ sau khi tính xong (trước 16 chu kỳ ghi từng word). `mfmacc.s` 4x4x4: 84 -> 41 chu kỳ.
+`f32_10x10x10` 4089 -> 3192, `f32_8x8x8` 1583 -> 1239; 10 chương trình: 13724 -> 12098 chu kỳ. Build KR260 100 MHz: WNS 0.293 -> 0.514 ns (Fmax SoC ≈ 103.0 -> 105.4 MHz, đường găng vẫn ở `u_fp_fma` của core), matrix coprocessor 49912 -> 57275 LUT.
 
 ## Ghi chú
 

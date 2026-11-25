@@ -4,16 +4,24 @@
 // A storage: row=i, beat=k. B storage: row=j, beat=k (B transposed).
 // C storage: row=i, beat=j. All reads combinational, writes on clock edge.
 // M output rows, N output columns, K pipeline stages are independent.
-// RF address widths follow the compute dimensions (rows: max(M,N), beats: max(N,K)).
+//
+// Register file access by whole rows (ROW_BEATS words, beat b in bits [b*32 +: 32]):
+//   ST_READ   one cycle per row r < max(M,N): A row r, B row r and C row r together
+//             (LOAD_ROWS cycles; earlier version: M*N cycles to copy C, then 4*K for A and B).
+//   C rows    a row of C is final in the ROUND of epoch r + K - 1; it is written back as a
+//             row (word mask = the N active columns) in the next cycle, overlapped with the
+//             following epoch, so only the last row costs one cycle (ST_WRITE).
+// Words past K (A, B) or N (C) are read but never reach an enabled lane or a write, so the
+// architectural result is the same as with word-by-word access.
 module matrix_fp_mac
     import matrix_cfg_pkg::*;
 #(
     parameter int COMPUTE_ROWS = TMMAX,
     parameter int COMPUTE_COLS = TNMAX,
     parameter int MAX_K_FP32 = TKMAX_FP32,
+    parameter int ROW_BEATS = max2(TR_BEATS, ACC_BEATS),   // register row width in words
     localparam int LOAD_ROWS = max2(COMPUTE_ROWS, COMPUTE_COLS),
-    localparam int RF_ROW_W  = idx_w(LOAD_ROWS),
-    localparam int RF_BEAT_W = idx_w(max2(COMPUTE_COLS, MAX_K_FP32))
+    localparam int RF_ROW_W  = idx_w(LOAD_ROWS)
 )(
     input logic clk, resetn,
     input logic start_matmul,
@@ -22,17 +30,18 @@ module matrix_fp_mac
     input logic [2:0] out_xmfrm,
     output logic busy, mac_done, mac_illegal,
     output logic [4:0] mac_fflags,
-    output logic mac_reg_we,
-    output logic [REG_ID_W-1:0] mac_reg_id,
-    output logic [RF_ROW_W-1:0] mac_reg_row_idx,
-    output logic [RF_BEAT_W-1:0] mac_reg_beat_idx,
-    output logic [31:0] mac_reg_wdata,
+    // Row write of C
+    output logic mac_row_we,
+    output logic [REG_ID_W-1:0] mac_row_id,
+    output logic [RF_ROW_W-1:0] mac_row_idx,
+    output logic [ROW_BEATS-1:0] mac_row_mask,
+    output logic [ROW_BEATS*32-1:0] mac_row_wdata,
+    // Row reads of A (ms1), B (ms2) and C (md), all at row read_row
     output logic [REG_ID_W-1:0] read_id_A, read_id_B, read_id_C,
-    output logic [RF_ROW_W-1:0] read_row_A, read_row_B, read_row_C,
-    output logic [RF_BEAT_W-1:0] read_beat_A, read_beat_B, read_beat_C,
-    input logic [31:0] read_data_A,
-    input logic [31:0] read_data_B,
-    input logic [31:0] read_data_C
+    output logic [RF_ROW_W-1:0] read_row,
+    input logic [ROW_BEATS*32-1:0] row_data_A,
+    input logic [ROW_BEATS*32-1:0] row_data_B,
+    input logic [ROW_BEATS*32-1:0] row_data_C
     );
 
     import fp32_fma_pkg::*;
@@ -59,9 +68,8 @@ module matrix_fp_mac
     end
 
     typedef enum logic [3:0] {
-        ST_IDLE, 
-        ST_INIT_C, 
-        ST_READ, 
+        ST_IDLE,
+        ST_READ,
         ST_FEED, 
         ST_UNPACK, 
         ST_MULTIPLY,
@@ -80,6 +88,8 @@ module matrix_fp_mac
     initial begin
         if (COMPUTE_ROWS < 1 || COMPUTE_COLS < 1 || MAX_K_FP32 < 1)
             $fatal(1, "FP MAC dimensions must be at least 1");
+        if (MAX_K_FP32 > ROW_BEATS || COMPUTE_COLS > ROW_BEATS)
+            $fatal(1, "FP MAC: a register row must hold K (A, B) and N (C) words");
     end
 
     state_t state;
@@ -88,8 +98,9 @@ module matrix_fp_mac
     logic [K_W-1:0] active_K;
     logic [2:0] rm;
     logic [REG_ID_W-1:0] id_a, id_b, id_c;
-    logic [RF_ROW_W-1:0] row_idx;  // A/B/C register row
-    logic [RF_BEAT_W-1:0] col_idx; // A/B: k beat, C: n beat
+    logic [RF_ROW_W-1:0] row_idx;  // A/B/C register row read in ST_READ
+    logic wr_pend;                 // write row wr_row of pe_acc to C this cycle
+    logic [RF_ROW_W-1:0] wr_row;
     logic [EPOCH_W-1:0] epoch;
     logic [31:0] a_tile[0:COMPUTE_ROWS-1][0:MAX_K_FP32-1];
     logic [31:0] pe_acc[0:COMPUTE_ROWS-1][0:COMPUTE_COLS-1];
@@ -107,18 +118,24 @@ module matrix_fp_mac
     assign read_id_A = id_a;
     assign read_id_B = id_b;
     assign read_id_C = id_c;
-    assign read_row_A = row_idx;
-    assign read_beat_A = col_idx;
-    assign read_row_B = row_idx;
-    assign read_beat_B = col_idx;
-    assign read_row_C = row_idx;
-    assign read_beat_C = col_idx;
-    // Combinational write controls: the last write commits before ST_DONE.
-    assign mac_reg_we = resetn && (state == ST_WRITE);
-    assign mac_reg_id = id_c;
-    assign mac_reg_row_idx = row_idx;
-    assign mac_reg_beat_idx = col_idx;
-    assign mac_reg_wdata = pe_acc[row_idx][col_idx];
+    assign read_row = row_idx;
+    // Row write of C: the last row commits in ST_WRITE, before ST_DONE.
+    assign mac_row_we  = resetn && wr_pend;
+    assign mac_row_id  = id_c;
+    assign mac_row_idx = wr_row;
+    // Continuous assigns per word (a partial-select always_comb that also writes the whole
+    // vector re-triggers itself forever in Icarus).
+    generate
+        for (genvar c = 0; c < ROW_BEATS; c++) begin: ROW_WR
+            if (c < COMPUTE_COLS) begin: USED
+                assign mac_row_mask[c]           = (c < int'(active_N));
+                assign mac_row_wdata[c*32 +: 32] = pe_acc[wr_row][c];
+            end else begin: UNUSED
+                assign mac_row_mask[c]           = 1'b0;
+                assign mac_row_wdata[c*32 +: 32] = 32'b0;
+            end
+        end
+    endgenerate
 
     generate
         for (genvar pr = 0; pr < MAX_K_FP32; pr++) begin: ROW
@@ -174,7 +191,8 @@ module matrix_fp_mac
             state <= ST_IDLE;
             active_M <= 0; active_N <= 0; active_K <= 0; rm <= 0;
             id_a <= 0; id_b <= 0; id_c <= 0;
-            row_idx <= 0; col_idx <= 0; epoch <= 0;
+            row_idx <= 0; epoch <= 0;
+            wr_pend <= 0; wr_row <= 0;
             mac_done <= 0; mac_illegal <= 0; mac_fflags <= 0;
             for (int r = 0; r < COMPUTE_ROWS; r++) begin
                 for (int k = 0; k < MAX_K_FP32; k++) a_tile[r][k] <= 0;
@@ -190,53 +208,44 @@ module matrix_fp_mac
         end 
         else begin
             mac_done <= 0;
+            wr_pend <= 0;
             case (state)
                 ST_IDLE: begin
                     if (start_matmul) begin
                         id_a <= ms1_reg_id; id_b <= ms2_reg_id; id_c <= md_acc_id;
                         active_M <= out_mtilem[M_W-1:0]; active_N <= out_mtilen[N_W-1:0];
                         active_K <= out_mtilek[K_W-1:0]; rm <= out_xmfrm;
-                        row_idx <= 0; col_idx <= 0; epoch <= 0;
+                        row_idx <= 0; epoch <= 0;
                         mac_fflags <= 0; mac_illegal <= 0;
                         if (illegal_inst) begin
                             mac_illegal <= 1;
                             state <= ST_DONE;
-                        end 
+                        end
                         else if ((out_mtilem == 0) || (out_mtilen == 0) || (out_mtilek == 0)) begin
                             state <= ST_DONE; // No writes; C and flags unchanged architecturally.
-                        end 
+                        end
                         else begin
-                            state <= ST_INIT_C;
+                            state <= ST_READ;
                         end
                     end
                 end
-                
-                ST_INIT_C: begin
-                    pe_acc[row_idx][col_idx] <= read_data_C;
-                    if (int'(col_idx)+1 == active_N) begin
-                        col_idx <= 0;
-                        if (int'(row_idx)+1 == active_M) begin
-                            row_idx <= 0;
-                            state <= ST_READ;
-                        end 
-                        else row_idx <= row_idx + 1'b1;
-                    end 
-                    else col_idx <= col_idx + 1'b1;
-                end
-                
+
                 ST_READ: begin
-                    // Scan max(M,N)*K positions; each port loads its own tile.
-                    if (row_idx < COMPUTE_ROWS)
-                        a_tile[row_idx][col_idx] <= read_data_A;
-                    if (row_idx < COMPUTE_COLS)
-                        weight_pe[(int'(col_idx)+MAX_K_FP32-(int'(row_idx)%MAX_K_FP32))%MAX_K_FP32][row_idx] <= read_data_B;
-                    if (col_idx == MAX_K_FP32-1) begin
-                        col_idx <= 0;
-                        if (row_idx == LOAD_ROWS-1) begin
-                            row_idx <= 0;
-                            state <= ST_FEED;
-                        end else row_idx <= row_idx + 1'b1;
-                    end else col_idx <= col_idx + 1'b1;
+                    // One register row per cycle: A row i, B row j (B transposed) and C row i.
+                    for (int k = 0; k < MAX_K_FP32; k++) begin
+                        if (row_idx < COMPUTE_ROWS)
+                            a_tile[row_idx][k] <= row_data_A[k*32 +: 32];
+                        if (row_idx < COMPUTE_COLS)
+                            weight_pe[(k+MAX_K_FP32-(int'(row_idx)%MAX_K_FP32))%MAX_K_FP32][row_idx] <= row_data_B[k*32 +: 32];
+                    end
+                    if (row_idx < COMPUTE_ROWS) begin
+                        for (int c = 0; c < COMPUTE_COLS; c++)
+                            pe_acc[row_idx][c] <= row_data_C[c*32 +: 32];
+                    end
+                    if (row_idx == LOAD_ROWS-1) begin
+                        row_idx <= 0;
+                        state <= ST_FEED;
+                    end else row_idx <= row_idx + 1'b1;
                 end
                 
                 ST_FEED: begin
@@ -275,25 +284,21 @@ module matrix_fp_mac
                         for (int c = 0; c < COMPUTE_COLS; c++) begin
                             if (c < int'(active_N)) pe_acc[epoch-(MAX_K_FP32-1)][c] <= result_bits[MAX_K_FP32-1][c];
                         end
+                        // That row of C is final: write it back next cycle.
+                        wr_pend <= 1;
+                        wr_row  <= RF_ROW_W'(epoch-(MAX_K_FP32-1));
                     end
                     if (int'(epoch) == int'(active_M)+MAX_K_FP32-2) begin
-                        row_idx <= 0; col_idx <= 0;
                         state <= ST_WRITE;
-                    end 
+                    end
                     else begin
                         epoch <= epoch + 1'b1;
                         state <= ST_FEED;
                     end
                 end
-                
-                ST_WRITE: begin
-                    if (int'(col_idx)+1 == active_N) begin
-                        col_idx <= 0;
-                        if (int'(row_idx)+1 == active_M) state <= ST_DONE;
-                        else row_idx <= row_idx + 1'b1;
-                    end 
-                    else col_idx <= col_idx + 1'b1;
-                end
+
+                // The last row of C is written in this cycle (wr_pend).
+                ST_WRITE: state <= ST_DONE;
 
                 ST_DONE: begin
                     mac_done <= 1;

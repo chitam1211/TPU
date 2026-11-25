@@ -7,7 +7,8 @@ module matrix_regfile
     // Giá trị cấu hình mẫu cho xmisa: Hỗ trợ INT8 (mmi8i32) và FP16 (mmf16f16)
     parameter logic [31:0] ISA_FEATURE = 32'h0000_0002,
     localparam int RF_ROW_W  = idx_w(MATRIX_DIM),
-    localparam int RF_BEAT_W = idx_w(max2(BEATS_PER_ROW, ACC_BEATS_PER_ROW))
+    localparam int RF_BEAT_W = idx_w(max2(BEATS_PER_ROW, ACC_BEATS_PER_ROW)),
+    localparam int ROW_BEATS = max2(BEATS_PER_ROW, ACC_BEATS_PER_ROW)
 )(
     input  logic clk,
     input  logic resetn,
@@ -51,6 +52,26 @@ module matrix_regfile
     input  logic [REG_ID_W-1:0]             mac_vec_read_id_B,
     input  logic [MATRIX_DIM*RF_BEAT_W-1:0] mac_vec_read_beats_B,
     output logic [MATRIX_DIM*32-1:0]        reg_mac_vec_rdata_B,
+
+    // Row ports (FP32 MAC): one whole register row per cycle, beat b in bits [b*32 +: 32].
+    // A tile row holds BEATS_PER_ROW words, an accumulator row ACC_BEATS_PER_ROW; the words
+    // past the row read as 0 and are not written. The row write keeps every beat whose
+    // row_wr_mask bit is 0; the word port (reg_we) wins on a word written by both.
+    input  logic [REG_ID_W-1:0]      row_read_id_A,
+    input  logic [RF_ROW_W-1:0]      row_read_row_A,
+    output logic [ROW_BEATS*32-1:0]  reg_row_rdata_A,
+    input  logic [REG_ID_W-1:0]      row_read_id_B,
+    input  logic [RF_ROW_W-1:0]      row_read_row_B,
+    output logic [ROW_BEATS*32-1:0]  reg_row_rdata_B,
+    input  logic [REG_ID_W-1:0]      row_read_id_C,
+    input  logic [RF_ROW_W-1:0]      row_read_row_C,
+    output logic [ROW_BEATS*32-1:0]  reg_row_rdata_C,
+
+    input  logic                     row_we,
+    input  logic [REG_ID_W-1:0]      row_wr_id,
+    input  logic [RF_ROW_W-1:0]      row_wr_row,
+    input  logic [ROW_BEATS-1:0]     row_wr_mask,
+    input  logic [ROW_BEATS*32-1:0]  row_wr_data,
 
     // =========================================================================
     // 2. Giao tiếp điều khiển CSR (CPU matrix issue truy cập)
@@ -124,6 +145,23 @@ module matrix_regfile
                 end
             end
         end else begin
+            // Row port first: the word port below overrides it on the same word.
+            if (row_we && (row_wr_row < MATRIX_DIM)) begin
+                for (int i = 0; i < NUM_TILE_REGS; i++) begin
+                    if (!row_wr_id[REG_ID_W-1] && (row_wr_id[REG_ID_W-2:0] == i)) begin
+                        for (int b = 0; b < BEATS_PER_ROW; b++) begin
+                            if (row_wr_mask[b]) tr_regs[i][row_wr_row][b] <= row_wr_data[b*32 +: 32];
+                        end
+                    end
+                end
+                for (int i = 0; i < NUM_ACC_REGS; i++) begin
+                    if (row_wr_id[REG_ID_W-1] && (row_wr_id[REG_ID_W-2:0] == i)) begin
+                        for (int b = 0; b < ACC_BEATS_PER_ROW; b++) begin
+                            if (row_wr_mask[b]) acc_regs[i][row_wr_row][b] <= row_wr_data[b*32 +: 32];
+                        end
+                    end
+                end
+            end
             for (int i = 0; i < NUM_TILE_REGS; i++) begin
                 if (tr_wen_oh[i]) begin
                     tr_regs[i][reg_row_idx][reg_beat_idx] <= reg_wdata;
@@ -156,6 +194,38 @@ module matrix_regfile
             end
         end
     endfunction
+
+    // Row reads as continuous assigns with direct array selects. (Reading the accumulator
+    // bank through read_word() from these processes made Icarus 12 loop at one time step.)
+    generate
+        for (genvar b = 0; b < ROW_BEATS; b++) begin: ROW_RD
+            if (b < BEATS_PER_ROW && b < ACC_BEATS_PER_ROW) begin: BOTH
+                assign reg_row_rdata_A[b*32 +: 32] = (row_read_row_A >= MATRIX_DIM) ? 32'b0 :
+                    row_read_id_A[REG_ID_W-1] ? acc_regs[row_read_id_A[REG_ID_W-2:0]][row_read_row_A][b]
+                                              : tr_regs[row_read_id_A[REG_ID_W-2:0]][row_read_row_A][b];
+                assign reg_row_rdata_B[b*32 +: 32] = (row_read_row_B >= MATRIX_DIM) ? 32'b0 :
+                    row_read_id_B[REG_ID_W-1] ? acc_regs[row_read_id_B[REG_ID_W-2:0]][row_read_row_B][b]
+                                              : tr_regs[row_read_id_B[REG_ID_W-2:0]][row_read_row_B][b];
+                assign reg_row_rdata_C[b*32 +: 32] = (row_read_row_C >= MATRIX_DIM) ? 32'b0 :
+                    row_read_id_C[REG_ID_W-1] ? acc_regs[row_read_id_C[REG_ID_W-2:0]][row_read_row_C][b]
+                                              : tr_regs[row_read_id_C[REG_ID_W-2:0]][row_read_row_C][b];
+            end else if (b < BEATS_PER_ROW) begin: TR_ONLY
+                assign reg_row_rdata_A[b*32 +: 32] = (row_read_row_A >= MATRIX_DIM || row_read_id_A[REG_ID_W-1]) ? 32'b0 :
+                    tr_regs[row_read_id_A[REG_ID_W-2:0]][row_read_row_A][b];
+                assign reg_row_rdata_B[b*32 +: 32] = (row_read_row_B >= MATRIX_DIM || row_read_id_B[REG_ID_W-1]) ? 32'b0 :
+                    tr_regs[row_read_id_B[REG_ID_W-2:0]][row_read_row_B][b];
+                assign reg_row_rdata_C[b*32 +: 32] = (row_read_row_C >= MATRIX_DIM || row_read_id_C[REG_ID_W-1]) ? 32'b0 :
+                    tr_regs[row_read_id_C[REG_ID_W-2:0]][row_read_row_C][b];
+            end else begin: ACC_ONLY
+                assign reg_row_rdata_A[b*32 +: 32] = (row_read_row_A >= MATRIX_DIM || !row_read_id_A[REG_ID_W-1]) ? 32'b0 :
+                    acc_regs[row_read_id_A[REG_ID_W-2:0]][row_read_row_A][b];
+                assign reg_row_rdata_B[b*32 +: 32] = (row_read_row_B >= MATRIX_DIM || !row_read_id_B[REG_ID_W-1]) ? 32'b0 :
+                    acc_regs[row_read_id_B[REG_ID_W-2:0]][row_read_row_B][b];
+                assign reg_row_rdata_C[b*32 +: 32] = (row_read_row_C >= MATRIX_DIM || !row_read_id_C[REG_ID_W-1]) ? 32'b0 :
+                    acc_regs[row_read_id_C[REG_ID_W-2:0]][row_read_row_C][b];
+            end
+        end
+    endgenerate
 
     always_comb begin
         reg_rdata       = read_word(host_read_id, host_read_row, host_read_beat);
