@@ -3,13 +3,21 @@
 // Tile load/store unit for the deeply-integrated RV32I matrix core.
 //
 // CV-X-IF copy (rtl/matrix_if_xif, proposal for the matrix owner): adds mem_ready (a request
-// state is held, with the same address and data, until the memory accepts it) and mem_last
-// (the request is the last one of the instruction). With mem_ready tied to 1 it behaves
-// exactly like rtl/matrix_if/matrix_tile_ls.sv.
+// is held, with the same address and data, until the memory accepts it) and mem_last (the
+// request is the last one of the instruction).
 //
-// This is intentionally not a DMA engine. The RV32I pipeline is stalled while a
-// matrix load/store instruction is active, and this FSM uses the normal data
-// memory port to move one tile row at a time between data memory and regfile.
+// This is intentionally not a DMA engine. The RV32I pipeline is stalled while a matrix
+// load/store instruction is active, and this FSM uses the normal data memory port (through
+// the CV-X-IF memory interface) to move the tile one 32-bit word at a time.
+//
+// Streaming: one request per cycle while mem_ready, rows and beats advance without a bubble
+// (the row address is a running sum base + row * stride). A load does not wait for each
+// answer: every mem_result (in request order) is written to the register file as it arrives,
+// tracked by its own row / beat counters, and the load is done with the last one. With a
+// memory that answers one cycle after the request this moves one word per cycle (earlier
+// version: a load 4 cycles / word + 2 / row, a store 2 cycles / word + 2 / row).
+// mem_rvalid is only taken by a load: the results of a store's requests are left to the
+// adapter, which counts them.
 module matrix_tile_ls
     import matrix_cfg_pkg::*;
 #(
@@ -58,15 +66,14 @@ module matrix_tile_ls
     input  logic        mem_rvalid
 );
 
-    typedef enum logic [2:0] {
-        ST_IDLE       = 3'd0,
-        ST_CALC_ROW   = 3'd1,
-        ST_LOAD_REQ   = 3'd2,
-        ST_LOAD_WAIT  = 3'd3,
-        ST_LOAD_WRITE = 3'd4,
-        ST_STORE_REQ  = 3'd5,
-        ST_NEXT_BEAT  = 3'd6,
-        ST_NEXT_ROW   = 3'd7
+    // ST_CALC   one cycle after start: illegal or empty tile -> done at once
+    // ST_XFER   one request per cycle while mem_ready (a load also takes its results)
+    // ST_LDRAIN load with every request sent: wait for the remaining results
+    typedef enum logic [1:0] {
+        ST_IDLE   = 2'd0,
+        ST_CALC   = 2'd1,
+        ST_XFER   = 2'd2,
+        ST_LDRAIN = 2'd3
     } state_t;
 
     state_t state;
@@ -88,8 +95,11 @@ module matrix_tile_ls
     logic [31:0]         latched_tile_n;
     logic [31:0]         latched_tile_k;
 
-    logic [RF_ROW_W-1:0]  row_cnt;
+    logic [RF_ROW_W-1:0]  row_cnt;     // next request
     logic [RF_BEAT_W-1:0] beat_cnt;
+    logic [31:0]          row_base;    // base_addr + row_cnt * row_stride
+    logic [RF_ROW_W-1:0]  rsp_row;     // next load result
+    logic [RF_BEAT_W-1:0] rsp_beat;
 
     // Sizes below are narrowed only after shape_illegal_for() accepted the tile,
     // so every legal value fits.
@@ -201,7 +211,7 @@ module matrix_tile_ls
         beat_byte_offset = ROW_BYTES_W'(beat_cnt) << 2;
         bytes_remaining  = (row_bytes > beat_byte_offset) ? (row_bytes - beat_byte_offset) : '0;
         wstrb_for_beat   = wstrb_for_remaining_bytes(bytes_remaining);
-        current_addr     = latched_base_addr + (row_cnt * latched_row_stride) + (32'(beat_cnt) << 2);
+        current_addr     = row_base + (32'(beat_cnt) << 2);
     end
 
     assign ls_busy       = (state != ST_IDLE);
@@ -209,12 +219,19 @@ module matrix_tile_ls
     assign reg_read_row  = row_cnt;
     assign reg_read_beat = beat_cnt;
 
-    assign mem_request   = (state == ST_LOAD_REQ) || (state == ST_STORE_REQ);
-    assign mem_we        = (state == ST_STORE_REQ);
+    wire last_beat = (beat_cnt == beats_per_row - 1'b1);
+    wire last_req  = last_beat && (row_cnt == active_rows - 1'b1);
+    wire req_fire  = (state == ST_XFER) && mem_ready;
+    wire rsp_fire  = !latched_is_store && mem_rvalid && ((state == ST_XFER) || (state == ST_LDRAIN));
+    wire rsp_last_beat = (rsp_beat == beats_per_row - 1'b1);
+    wire rsp_last  = rsp_last_beat && (rsp_row == active_rows - 1'b1);
+
+    assign mem_request   = (state == ST_XFER);
+    assign mem_we        = (state == ST_XFER) && latched_is_store;
     assign mem_addr      = current_addr;
     assign mem_wdata     = reg_rdata;
-    assign mem_wstrb     = (state == ST_STORE_REQ) ? wstrb_for_beat : 4'b1111;
-    assign mem_last      = (beat_cnt == beats_per_row - 1'b1) && (row_cnt == active_rows - 1'b1);
+    assign mem_wstrb     = mem_we ? wstrb_for_beat : 4'b1111;
+    assign mem_last      = last_req;
 
     always_ff @(posedge clk) begin
         if (!resetn) begin
@@ -232,6 +249,9 @@ module matrix_tile_ls
             latched_tile_k      <= 32'b0;
             row_cnt             <= '0;
             beat_cnt            <= '0;
+            row_base            <= 32'b0;
+            rsp_row             <= '0;
+            rsp_beat            <= '0;
             reg_we              <= 1'b0;
             reg_id              <= '0;
             reg_row_idx         <= '0;
@@ -245,6 +265,8 @@ module matrix_tile_ls
                 ST_IDLE: begin
                     row_cnt  <= '0;
                     beat_cnt <= '0;
+                    rsp_row  <= '0;
+                    rsp_beat <= '0;
                     if (start_ls) begin
                         latched_is_store   <= is_store;
                         latched_target_id  <= target_matrix_id;
@@ -255,69 +277,68 @@ module matrix_tile_ls
                         latched_tile_m     <= tile_m;
                         latched_tile_n     <= tile_n;
                         latched_tile_k     <= tile_k;
+                        row_base           <= base_addr;
                         ls_illegal         <= shape_illegal_for(matrix_sel, elem_size, target_matrix_id,
                                                                 tile_m, tile_n, tile_k);
-                        state              <= ST_CALC_ROW;
+                        state              <= ST_CALC;
                     end
                 end
 
-                ST_CALC_ROW: begin
-                    beat_cnt <= '0;
+                ST_CALC: begin
                     if (ls_illegal || (active_rows == '0) || (beats_per_row == '0)) begin
                         ls_done <= 1'b1;
                         state   <= ST_IDLE;
                     end else begin
-                        state <= latched_is_store ? ST_STORE_REQ : ST_LOAD_REQ;
+                        state <= ST_XFER;
                     end
                 end
 
-                ST_LOAD_REQ: begin
-                    if (mem_ready) state <= ST_LOAD_WAIT;
-                end
-
-                ST_LOAD_WAIT: begin
-                    if (mem_rvalid) begin
-                        reg_we       <= 1'b1;
-                        reg_id       <= latched_target_id;
-                        reg_row_idx  <= row_cnt;
-                        reg_beat_idx <= beat_cnt;
-                        reg_wdata    <= mem_rdata;
-                        state        <= ST_LOAD_WRITE;
+                ST_XFER: begin
+                    if (req_fire) begin
+                        if (last_beat) begin
+                            beat_cnt <= '0;
+                            row_cnt  <= row_cnt + 1'b1;
+                            row_base <= row_base + latched_row_stride;
+                        end else begin
+                            beat_cnt <= beat_cnt + 1'b1;
+                        end
+                        if (last_req) begin
+                            if (latched_is_store) begin
+                                ls_done <= 1'b1;
+                                state   <= ST_IDLE;
+                            end else begin
+                                state <= ST_LDRAIN;
+                            end
+                        end
                     end
                 end
 
-                ST_LOAD_WRITE: begin
-                    state <= ST_NEXT_BEAT;
-                end
-
-                ST_STORE_REQ: begin
-                    if (mem_ready) state <= ST_NEXT_BEAT;
-                end
-
-                ST_NEXT_BEAT: begin
-                    if (beat_cnt == beats_per_row - 1'b1) begin
-                        state <= ST_NEXT_ROW;
-                    end else begin
-                        beat_cnt <= beat_cnt + 1'b1;
-                        state    <= latched_is_store ? ST_STORE_REQ : ST_LOAD_REQ;
-                    end
-                end
-
-                ST_NEXT_ROW: begin
-                    if (row_cnt == active_rows - 1'b1) begin
-                        ls_done <= 1'b1;
-                        state   <= ST_IDLE;
-                    end else begin
-                        row_cnt  <= row_cnt + 1'b1;
-                        beat_cnt <= '0;
-                        state    <= ST_CALC_ROW;
-                    end
-                end
+                ST_LDRAIN: ;
 
                 default: begin
                     state <= ST_IDLE;
                 end
             endcase
+
+            // Load results, in request order (the last one always comes after the last
+            // request, so this never meets the ST_XFER -> ST_LDRAIN step above).
+            if (rsp_fire) begin
+                reg_we       <= 1'b1;
+                reg_id       <= latched_target_id;
+                reg_row_idx  <= rsp_row;
+                reg_beat_idx <= rsp_beat;
+                reg_wdata    <= mem_rdata;
+                if (rsp_last_beat) begin
+                    rsp_beat <= '0;
+                    rsp_row  <= rsp_row + 1'b1;
+                end else begin
+                    rsp_beat <= rsp_beat + 1'b1;
+                end
+                if (rsp_last) begin
+                    ls_done <= 1'b1;
+                    state   <= ST_IDLE;
+                end
+            end
         end
     end
 

@@ -258,12 +258,15 @@ module core #(
     assign xif_result_ready      = xif_execute && xif_issued && xif_accepted && !xif_complete;
 
     // The coprocessor uses the data port when MEM has no access in flight; EX holds the
-    // offloaded instruction, so MEM stays empty until its result. One request at a time;
-    // every request (load or store) gets one mem_result, when the memory answers.
+    // offloaded instruction, so MEM stays empty until its result. One request in flight;
+    // every request (load or store) gets one mem_result, when the memory answers. The next
+    // request may go out in the cycle the previous one is answered: the data memory answers
+    // one cycle after the request (valid <= request), so the coprocessor can send one request
+    // per cycle.
     wire xif_mem_fire = x_mem_valid && xif_mem_ready;
     wire mem_we_re_core;
     wire [31:0] store_data_core;
-    assign xif_mem_ready        = !memory_op && !xif_mem_pending;
+    assign xif_mem_ready        = !memory_op && (!xif_mem_pending || data_mem_valid);
     assign xif_mem_result_valid = xif_mem_pending && data_mem_valid;
     assign xif_mem_result_rdata = load_data_in;
 
