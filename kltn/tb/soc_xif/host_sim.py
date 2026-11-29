@@ -65,6 +65,7 @@ class SimSoc(H.Soc):
         d.mkdir(parents=True, exist_ok=True)
         for name, mem, words in (("imem.hex", self.imem, H.IMEM_BYTES // 4), ("dmem.hex", self.dmem, H.DMEM_BYTES // 4)):
             (d / name).write_text("".join(f"{mem.cur.get(i, 0):08x}\n" for i in range(words)))
+        (d / "max_cycles").write_text(f"{self.max_cycles}\n")    # tb/soc_xif/bd_cases.py replays the run
         res = subprocess.run(["vvp", "-n", str(self.vvp), f"+imem={d / 'imem.hex'}", f"+dmem={d / 'dmem.hex'}",
                               f"+max_cycles={self.max_cycles}", f"+out={d / 'snap.txt'}"],
                              capture_output=True, text=True)
@@ -118,6 +119,17 @@ class SimSoc(H.Soc):
         return s["post"][off]
 
 
+def build(work):
+    """Compile tb_soc_image into work/tb.vvp; returns its path."""
+    work.mkdir(parents=True, exist_ok=True)
+    vvp = work / "tb.vvp"
+    comp = subprocess.run(["iverilog", "-g2012", "-s", "tb_soc_image", "-o", str(vvp)] + sources(),
+                          capture_output=True, text=True)
+    if comp.returncode:
+        sys.exit("compile failed:\n" + comp.stdout + comp.stderr)
+    return vvp
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--case", nargs="+", help="matrix_sw case directories (mem.hex + sim.log)")
@@ -126,14 +138,7 @@ def main():
     a = ap.parse_args()
 
     work = HERE / "build" / "host_sim"
-    work.mkdir(parents=True, exist_ok=True)
-    vvp = work / "tb.vvp"
-    comp = subprocess.run(["iverilog", "-g2012", "-s", "tb_soc_image", "-o", str(vvp)] + sources(),
-                          capture_output=True, text=True)
-    if comp.returncode:
-        sys.exit("compile failed:\n" + comp.stdout + comp.stderr)
-
-    soc = SimSoc(vvp, work)
+    soc = SimSoc(build(work), work)
     if a.case:
         oks = []
         for d in a.case:

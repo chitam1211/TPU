@@ -31,10 +31,16 @@ package fp32_fma_pkg;
 		logic [4:0] distance;
 		u = '0;
 		u.sign = x[31];
-		u.zero = (x[30:0] == 0);
-		u.inf = (x[30:23] == 255) && (x[22:0] == 0);
-		u.nan = (x[30:23] == 255) && (x[22:0] != 0);
-		u.snan = u.nan && !x[22];
+		// The four flags in ONE assignment (same logic as separate u.zero/u.inf/u.nan/u.snan
+		// writes). Vivado xsim 2022.2 without optimization (-O0, or --debug typical/line/all;
+		// typical is the Vivado project default) miscompiles a write to a 1-bit member at bit 0
+		// of a packed struct after other member writes: "u.snan = ..." cleared u.zero/inf/nan,
+		// so inf/NaN inputs lost their special handling in xsim only (iverilog, xsim -O2 and
+		// the synthesized netlist were correct).
+		{u.zero, u.inf, u.nan, u.snan} = {x[30:0] == 0,
+		                                   (x[30:23] == 255) && (x[22:0] == 0),
+		                                   (x[30:23] == 255) && (x[22:0] != 0),
+		                                   (x[30:23] == 255) && (x[22:0] != 0) && !x[22]};
 		u.exp = (x[30:23] == 0) ? -10'sd126 : $signed({2'b0,x[30:23]}) - 10'sd127;
 		u.sig = {x[30:23] != 0, x[22:0]};
 		// Five binary normalization steps, then ONE exponent subtraction.

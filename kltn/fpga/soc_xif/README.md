@@ -91,6 +91,26 @@ Controller (độ sâu BRAM) và tham số `IMEM_AW` / `DMEM_AW` của `rv32if_x
 `soc_host.py` đọc CONFIG và báo lỗi nếu kích thước khác với hằng số của nó (`IMEM_BYTES`, `DMEM_BYTES`).
 **Đổi tần số**: tham số đầu (MHz), sửa thêm `assigned-clock-rates` trong `.dtsi`.
 
+### 2b. Kiểm chứng block design với IP thật và phân tích timing (chạy qua đêm)
+
+```bash
+./scripts/run_soc_xif_overnight.sh                          # cases, timing, behav, netlist, sweep (~5-6 giờ)
+./scripts/run_soc_xif_overnight.sh --stages "cases behav"   # chỉ mô phỏng behavioral (~40 phút)
+```
+
+| Bước | Nội dung | File |
+|---|---|---|
+| `cases` | chạy `soc_host.py` trên RTL (iverilog), giữ ảnh IMEM/DMEM + snapshot tham chiếu của 14 case (3 demo, watchdog, 10 chương trình C) | `tb/soc_xif/bd_cases.py` |
+| `behav` | xsim block design `system_sim` = block design của board, thay PS bằng cổng AXI4 ngoài; SmartConnect, AXI BRAM Controller, Block Memory Generator, proc_sys_reset là IP thật. Testbench đóng vai PS: nạp bằng burst 256 beat, đọc lại, chạy, chờ IRQ (chân `irq` hoặc hỏi vòng), W1C, đọc snapshot; so với iverilog | `tcl/sim_soc_xif.tcl`, `tb/soc_xif/tb_soc_xif_bd.sv` |
+| `netlist` | implement `system_sim` (out of context, 100 MHz) rồi mô phỏng chức năng netlist sau route với 3 case | như trên |
+| `timing` | phân tích checkpoint đã route: WNS/Fmax, đường xấu nhất của từng khối (core, FPU, ma trận, SmartConnect, BRAM), số endpoint gần tới hạn, phân bố mức logic, QoR suggestions | `tcl/timing_soc_xif.tcl` |
+| `sweep` | build `impl` ở 110 / 115 / 120 MHz (thêm 105 nếu 110 không đạt), bảng WNS / Fmax, phân tích timing bản nhanh nhất đạt | `scripts/soc_xif_sweep_table.py` |
+
+Kết quả: `reports/vivado/runs/<thời gian>_soc_xif_overnight/overnight_summary.txt` (cập nhật sau
+mỗi bước) và thư mục riêng của từng bước (`*_soc_xif_behav/`, `*_soc_xif_netlist/`, `*_soc_xif_timing/`,
+`*_soc_xif_impl_<MHz>MHz/`). Chạy riêng một bước: `scripts/run_soc_xif_verify.ps1 -Stage behav|netlist|timing|bd`.
+Kiểm tra testbench không cần Vivado: `tb/soc_xif/bd_stub_wrapper.sv` (wrapper giả lập cho iverilog).
+
 ## 3. Chạy trên board
 
 ### Cách A: Kria Ubuntu 22.04 (`xmutil`) + `soc_host.py`
