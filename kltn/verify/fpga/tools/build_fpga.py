@@ -1,0 +1,478 @@
+#!/usr/bin/env python3
+r"""build_fpga: build + mo phong + dong goi test FPGA cua 3 scenario vao Verify/fpga/board/.
+
+  python Verify\fpga\tools\build_fpga.py                  # ca 3 scenario
+  python Verify\fpga\tools\build_fpga.py --scenario 1 3
+  python Verify\fpga\tools\build_fpga.py --only madd.w.mm sys58 i8_8x8x8
+  python Verify\fpga\tools\build_fpga.py --bram no_change  # cong BRAM NO_CHANGE (mac dinh WRITE_FIRST)
+  python Verify\fpga\tools\build_fpga.py -j 6              # so mo phong chay song song (mac dinh 4)
+
+Scenario 1 (58 lenh ma tran): chuong trinh C cua Verify/matrix/ctest/tests/<lenh>/test.c (case giong
+  testbench SV Verify/matrix/sv/<lenh>/), bien dich lai vao build/s1/<lenh>/.
+Scenario 2 (he thong): tools/gen_system.py (tb_system + tb_top T05-T10), golden ISS Python.
+Scenario 3 (GEMM co / khong co core ma tran): 10 bai cua Verify/system/bench/run_bench.py
+  (kltn/sw/matrix: matmul.c qua CV-X-IF / matmul_scalar.c chi RV32IF).
+
+Moi test duoc mo phong tren SoC rv32if_xif_soc cua repo (cung bo file voi bitstream:
+kltn/tb/soc_xif/run.sh) bang tb/tb_fpga_soc.sv, chay DUNG cac buoc PS ma board/fpga_run.py se
+chay, kiem bang board/fpga_check.py (cung code voi board). Trace +trace cho so chu ky tung lenh ma
+tran (EX va core), ghi vao sim.json cung CYCLES mo phong de board doi chieu.
+Ket qua: board/ (chep len Kria), sim_report.txt + build/sim_logs/ (ket qua mo phong).
+"""
+import argparse
+import concurrent.futures as cf
+import datetime
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)                               # Verify/fpga
+VERIFY = os.path.dirname(ROOT)
+CTEST = os.path.join(VERIFY, "matrix", "ctest")        # test C 58 lenh ma tran (S1)
+BENCH = os.path.join(VERIFY, "system", "bench")         # 10 bai GEMM (S3)
+BOARD = os.path.join(ROOT, "board")
+BUILD = os.path.join(ROOT, "build")
+sys.path.insert(0, os.path.join(CTEST, "tools"))
+sys.path.insert(0, BOARD)
+sys.path.insert(0, HERE)
+import run_ctests as R      # noqa: E402
+import fpga_check as C      # noqa: E402
+import gen_system as S2     # noqa: E402
+
+REPO = R.REPO
+F_BOARD = 100.0             # pl_clk0 cua block design (fpga/soc_xif/README.md)
+# Fmax tu bao cao Vivado cua repo (reports/vivado/runs/):
+F_SOC = 105.4               # 20261125_194009_soc_xif_full_100MHz: SoC co core ma tran, WNS 0.514 ns @ 100 MHz
+F_CPU = 154.2               # 20261125_142834_full_6.5ns_core_if_xif: RV32IF mot minh (OOC), WNS 0.016 ns @ 6.5 ns
+CTRL_OFF = C.REG_OFF
+
+
+# =============================================================================
+# Mo phong 1 job
+# =============================================================================
+def build_tb(tools, bram):
+    os.makedirs(BUILD, exist_ok=True)
+    vvp = os.path.join(BUILD, "tb_fpga_soc_%s.vvp" % bram)
+    srcs = R.soc_sources(REPO)[:-1] + [os.path.join(ROOT, "tb", "tb_fpga_soc.sv")]
+    defs = ["-DBRAM_NO_CHANGE"] if bram == "no_change" else []
+    r = subprocess.run([tools.iverilog, "-g2012"] + defs + ["-o", vvp, "-s", "tb_fpga_soc"] + srcs,
+                       capture_output=True, text=True, env=tools.env)
+    with open(os.path.join(BUILD, "tb_compile_%s.log" % bram), "w", encoding="utf-8") as f:
+        f.write(r.stdout + r.stderr)
+    if r.returncode:
+        sys.exit("Bien dich testbench loi (xem build/tb_compile_%s.log)" % bram)
+    return vvp
+
+
+def job_text(exp, files):
+    L = []
+    for kind, path in files:
+        L.append("%s %s" % (kind, path.replace("\\", "/")))
+    L.append("max_cycles %d" % exp.get("max_cycles", 3_000_000))
+    for st in C.steps(exp):
+        op = st[0]
+        if op in ("w", "dmem"):
+            L.append("%s %x %x" % (op, st[1], st[2]))
+        elif op == "r":
+            L.append("r %x %s" % (st[1], st[2]))
+        elif op == "waitpc":
+            L.append("waitpc %x %x" % (st[1], st[2]))
+        elif op == "waitcyc":
+            L.append("waitcyc %d" % st[1])
+        elif op == "read_dmem":
+            L.append("read_dmem %x %d" % (st[1], st[2]))
+        else:
+            L.append(op)
+    return "\n".join(L) + "\n"
+
+
+TRACE_RE = re.compile(r"CT_INSN run=(\d+) pc=([0-9a-f]+) insn=([0-9a-f]+) acc=(\d) t=(\d+) ex=(\d+) core=(\d+)")
+
+
+def simulate(tools, vvp, work, exp, files):
+    os.makedirs(work, exist_ok=True)
+    job = os.path.join(work, "job.txt")
+    with open(job, "w", newline="\n") as f:
+        f.write(job_text(exp, files))
+    r = subprocess.run([tools.vvp, "-n", vvp, "+job=" + job, "+trace"], capture_output=True, text=True,
+                       env=tools.env, cwd=work)
+    out = r.stdout + r.stderr
+    with open(os.path.join(work, "sim.log"), "w", encoding="utf-8") as f:
+        f.write(out)
+    ro, trace, errs = C.new_readout(), [], []
+    for line in r.stdout.splitlines():
+        t = line.split()
+        if not t:
+            continue
+        if t[0] == "RO":
+            if t[1] == "reg":
+                ro["reg"][t[2]] = int(t[3], 16)
+            elif t[1] == "mreg":
+                ro["mreg"][(int(t[2]), int(t[3]), int(t[4]))] = int(t[5], 16)
+            elif t[1] == "dmem":
+                ro["dmem"][int(t[2], 16)] = int(t[3], 16)
+            elif t[1] == "host":
+                ro["host"][t[2]] = int(t[3], 16)
+        elif t[0] == "CT_INSN":
+            m = TRACE_RE.match(line)
+            trace.append({"run": int(m.group(1)), "pc": int(m.group(2), 16), "insn": int(m.group(3), 16),
+                          "acc": int(m.group(4)), "t": int(m.group(5)), "ex": int(m.group(6)), "core": int(m.group(7))})
+        elif t[0] == "CT_ERROR":
+            errs.append(line)
+    if "CT_JOB_END" not in r.stdout:
+        errs.append("mo phong khong chay het job (xem %s)" % os.path.join(work, "sim.log"))
+    return ro, trace, errs
+
+
+# =============================================================================
+# Bien dich C
+# =============================================================================
+def compile_c(tools, out, srcs, cflags, ld, incs, libs=()):
+    os.makedirs(out, exist_ok=True)
+    elf, binf, hexf = (os.path.join(out, n) for n in ("prog.elf", "prog.bin", "image.hex"))
+    for p in (elf, binf):
+        open(p, "a").close()                      # de wsl_path nhan ra la duong dan
+    args = list(cflags)
+    for i in incs:
+        args += ["-I", i]
+    args += ["-T", ld] + list(srcs) + list(libs) + ["-o", elf]
+    rc, log = tools.riscv("gcc", args)
+    if rc:
+        raise RuntimeError("bien dich loi %s:\n%s" % (out, log))
+    rc, log = tools.riscv("objcopy", ["-O", "binary", elf, binf])
+    if rc:
+        raise RuntimeError("objcopy loi %s:\n%s" % (out, log))
+    data = open(binf, "rb").read()
+    if len(data) > R.DMEM_BYTES:
+        raise RuntimeError("anh chuong trinh %d byte, vuot DMEM" % len(data))
+    data += b"\0" * (-len(data) % 4)
+    with open(hexf, "w", newline="\n") as f:
+        for i in range(0, len(data), 4):
+            f.write("%08x\n" % int.from_bytes(data[i:i + 4], "little"))
+    _, dis = tools.riscv("objdump", ["-d", elf])
+    with open(os.path.join(out, "prog.dis"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(dis)
+    _, nm = tools.riscv("nm", [elf])
+    syms = {}
+    for line in nm.splitlines():
+        p = line.split()
+        if len(p) == 3:
+            syms[p[2]] = int(p[0], 16)
+    return hexf, dis, syms
+
+
+# =============================================================================
+# Scenario 1
+# =============================================================================
+CASE_RE = re.compile(r"/\* ---- CASE (\S+) ")
+WORD_RE = re.compile(r"\.word 0x([0-9a-fA-F]{8})")
+CMT_RE = re.compile(r"/\*\s*(.*?)\s*\*/\s*$")
+
+
+def parse_test_c(path):
+    """-> [(case, word, asm)] cac lenh .word trong main theo thu tu (moi c.exec cua generator)."""
+    out, case, pend = [], None, None
+    with open(path, encoding="utf-8") as f:
+        lines = f.read().split("int main(void)", 1)[1].splitlines()
+    for line in lines:
+        m = CASE_RE.search(line)
+        if m:
+            case = m.group(1)
+            continue
+        w = WORD_RE.search(line)
+        c = CMT_RE.search(line)
+        if w:
+            pend = [case, int(w.group(1), 16), None]
+            out.append(pend)
+        if c and pend is not None and pend[2] is None and "register" not in c.group(1):
+            pend[2] = c.group(1)
+    return [tuple(x) for x in out]
+
+
+def main_words(dis):
+    """-> [(pc, word)] cac word opcode 0x2B trong ham main cua prog.dis."""
+    out, inmain = [], False
+    for line in dis.splitlines():
+        if re.match(r"^[0-9a-f]+ <main>:", line):
+            inmain = True
+            continue
+        if inmain and re.match(r"^[0-9a-f]+ <.*>:", line):
+            break
+        m = re.match(r"^\s*([0-9a-f]+):\s+([0-9a-f]{8})\s", line)
+        if inmain and m and int(m.group(2), 16) & 0x7F == 0x2B:
+            out.append((int(m.group(1), 16), int(m.group(2), 16)))
+    return out
+
+
+def label_s1(name, test_c, dis, trace):
+    ops = parse_test_c(test_c)
+    mw = main_words(dis)
+    warn = None
+    if len(ops) != len(mw) or any(o[1] != w for o, (_, w) in zip(ops, mw)):
+        warn = "khong khop duoc .word trong test.c (%d) voi main trong prog.dis (%d)" % (len(ops), len(mw))
+        pcmap = {}
+    else:
+        roles = ["test" if (o[2] or "").split(" ")[0] == name else "setup" for o in ops]
+        # msettile{m,n,k}i lien tiep la c.tile() (thiet lap), tru khi case chi co cac lenh do
+        for i in range(len(ops) - 2):
+            a = [(ops[i + k][2] or "").split(" ")[0] for k in range(3)]
+            if a == ["msettilemi", "msettileni", "msettileki"] and ops[i][0] == ops[i + 2][0]:
+                for k in range(3):
+                    roles[i + k] = "setup"
+        for case in {o[0] for o in ops}:
+            idx = [i for i, o in enumerate(ops) if o[0] == case]
+            if not any(roles[i] == "test" for i in idx):
+                for i in idx:
+                    if (ops[i][2] or "").split(" ")[0] == name:
+                        roles[i] = "test"
+        pcmap = {pc: (ops[i][0], ops[i][2] or "", roles[i]) for i, (pc, _) in enumerate(mw)}
+    insns = []
+    for t in trace:
+        case, asm, role = pcmap.get(t["pc"], (None, "(runtime: ct_set / ct_dump)", "aux"))
+        insns.append(dict(t, case=case, asm=asm, role=role))
+    return insns, warn
+
+
+def build_s1(tools, names):
+    jobs = []
+    for name in names:
+        exp0 = C.load_json(os.path.join(CTEST, "tests", name, "expect.json"))
+        out = os.path.join(BUILD, "s1", name)
+        rt = os.path.join(CTEST, "runtime")
+        hexf, dis, syms = compile_c(tools, out, [os.path.join(rt, "start.S"), os.path.join(rt, "ctest.c"),
+                                                 os.path.join(CTEST, "tests", name, "test.c")],
+                                    R.CFLAGS, os.path.join(rt, "link.ld"), [rt])
+        ct = syms["ct_out"]
+        exp = {"name": name, "scenario": 1, "title": exp0["group"], "syntax": exp0["syntax"],
+               "source": "Verify/matrix/sv/%s/ (testbench SV) - Verify/matrix/ctest/tests/%s/test.c" % (name, name),
+               "files": {"image": "image.hex"}, "max_cycles": 3_000_000, "steps": None,
+               "read": {"dmem": [[ct, exp0["out_words"]]], "mreg": False},
+               "end": {"exit_code": 1}, "progress": {"addr": ct, "cases": len(exp0["cases"])},
+               "cases": [{"id": c["id"], "kind": c["kind"], "desc": c["desc"],
+                          "checks": [["dmem", ct + 4 * i, v, m, lab] for i, v, m, lab in c["checks"]]}
+                         for c in exp0["cases"]]}
+        jobs.append({"scenario": 1, "name": name, "exp": exp, "files": [("image", hexf)],
+                     "copy": {"image.hex": hexf}, "dest": os.path.join(BOARD, "s1", name),
+                     "label": lambda tr, n=name, o=out: label_s1(n, os.path.join(CTEST, "tests", n, "test.c"),
+                                                                 open(os.path.join(o, "prog.dis"), encoding="utf-8").read(), tr)})
+    return jobs
+
+
+# =============================================================================
+# Scenario 2
+# =============================================================================
+def label_prog(exp, trace):
+    lst = exp["listing"]
+    return [dict(t, case=None, asm=lst.get("%x" % t["pc"], "?"), role="prog") for t in trace], None
+
+
+def build_s2(tools, vvp, names):
+    jobs = []
+    for p in S2.programs():
+        if names is not None and p.name not in names:
+            continue
+        exp, imem, dmem = S2.make(p)
+        out = os.path.join(BUILD, "s2", p.name)
+        os.makedirs(out, exist_ok=True)
+        fi, fd = os.path.join(out, "imem.hex"), os.path.join(out, "dmem.hex")
+        S2.write_hex(fi, imem)
+        S2.write_hex(fd, dmem)
+        lstf = os.path.join(out, "prog.lst")
+        with open(lstf, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(p.listing()) + "\n")
+        files = [("imem", fi), ("dmem_file", fd)]
+        if any(s[0] == "waitcyc" and s[1] is None for s in exp["steps"]):
+            # T09: dung core khi mmacc dang chay -> lay chu ky tu 1 lan chay thu (khong reset)
+            pre = dict(exp, steps=None)
+            _, tr, errs = simulate(tools, vvp, os.path.join(out, "presim"), pre, files)
+            mm = [t for t in tr if t["insn"] == S2.m_mmacc(S2.ACC0, S2.TR1, S2.TR0)]
+            if errs or not mm:
+                raise RuntimeError("%s: khong tim duoc chu ky mmacc trong lan chay thu" % p.name)
+            n = mm[0]["t"] + 3
+            for s in exp["steps"]:
+                if s[0] == "waitcyc":
+                    s[1] = n
+            exp["desc"] += " (PS doc CYCLES toi khi >= %d: mmacc vao EX o chu ky %d)" % (n, mm[0]["t"])
+        jobs.append({"scenario": 2, "name": p.name, "exp": exp, "files": files,
+                     "copy": {"imem.hex": fi, "dmem.hex": fd, "prog.lst": lstf},
+                     "dest": os.path.join(BOARD, "s2", p.name), "label": lambda tr, e=exp: label_prog(e, tr)})
+    return jobs
+
+
+# =============================================================================
+# Scenario 3
+# =============================================================================
+def build_s3(tools, names):
+    sys.path.insert(0, BENCH)
+    import run_bench as B
+    jobs, metas = [], []
+    rng = random.Random(1)
+    for case in list(B.CASES):
+        progs, (M, N, K) = B.make(case, rng)            # luon goi theo thu tu (cung chuoi ngau nhien)
+        if names is not None and case not in names:
+            continue
+        kind = B.CASES[case][0]
+        metas.append({"case": case, "M": M, "N": N, "K": K, "kind": kind})
+        for ver, tag in (("matrix", "matrix"), ("scalar", "rv32if")):
+            src, expect, lib = progs[ver]
+            out = os.path.join(BUILD, "s3", case, tag)
+            hexf, c_addr = B.build(tools, out, src, lib)
+            chk = [["dmem", c_addr + 4 * (i * N + j), expect[i][j], C.M32, "C[%d][%d]" % (i, j)]
+                   for i in range(M) for j in range(N)]
+            cases = [{"id": "C", "kind": "normal", "desc": "ma tran ket qua C %dx%d (%s, so tung bit)" % (M, N, kind),
+                      "checks": chk}]
+            if tag == "rv32if":
+                cases.append({"id": "MDONE", "kind": "normal", "desc": "khong dung lenh ma tran",
+                              "checks": [["reg", "MDONE", 0, C.M32, "MDONE_CNT"]]})
+            title = ("GEMM %s %dx%dx%d, %s" % (kind, M, N, K,
+                                               "co core ma tran (matmul.c, lenh ma tran qua CV-X-IF)" if tag == "matrix"
+                                               else "khong co core ma tran (matmul_scalar.c, chi lenh RV32IF)"))
+            exp = {"name": "%s_%s" % (case, tag), "scenario": 3, "title": title,
+                   "source": "kltn/sw/matrix/%s + Verify/system/bench/run_bench.py" % lib,
+                   "files": {"image": "image.hex"}, "max_cycles": 20_000_000, "steps": None,
+                   "read": {"dmem": [[c_addr, M * N]], "mreg": False}, "end": {"exit_code": 1}, "progress": None,
+                   "cases": cases}
+            jobs.append({"scenario": 3, "name": exp["name"], "case": case, "tag": tag, "exp": exp,
+                         "files": [("image", hexf)], "copy": {"image.hex": hexf},
+                         "dest": os.path.join(BOARD, "s3", case, tag),
+                         "label": lambda tr: ([dict(t, case=None, asm="", role="aux") for t in tr], None)})
+    for m in metas:
+        d = os.path.join(BOARD, "s3", m["case"])
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "bench.json"), "w", newline="\n") as f:
+            json.dump(m, f, indent=1)
+    return jobs, metas
+
+
+# =============================================================================
+def run_job(tools, vvp, j):
+    work = os.path.join(BUILD, "sim", "s%d" % j["scenario"], j["name"])
+    ro, trace, errs = simulate(tools, vvp, work, j["exp"], j["files"])
+    res = C.check(j["exp"], ro)
+    insns, warn = j["label"](trace)
+    if j["scenario"] == 3:
+        insns = []                                     # chi can tong chu ky
+    sim = {"cycles": ro["reg"].get("CYCLES"), "mdone": ro["reg"].get("MDONE"), "status": res["status"],
+           "insns": [{k: i[k] for k in ("run", "case", "pc", "insn", "asm", "role", "acc", "t", "ex", "core")}
+                     for i in insns]}
+    return j, ro, res, sim, errs, warn
+
+
+def write_pkg(j, sim):
+    d = j["dest"]
+    os.makedirs(d, exist_ok=True)
+    for dst, src in j["copy"].items():
+        shutil.copyfile(src, os.path.join(d, dst))
+    with open(os.path.join(d, "expect.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(j["exp"], f, indent=0)
+    with open(os.path.join(d, "sim.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(sim, f, indent=0)
+
+
+def git_info():
+    try:
+        g = lambda *a: subprocess.run(["git", "-C", REPO] + list(a), capture_output=True, text=True).stdout.strip()  # noqa: E731
+        return "%s @ %s (%s)" % (g("rev-parse", "--abbrev-ref", "HEAD"), g("log", "-1", "--format=%h %s"),
+                                 "co thay doi chua commit trong rtl/" if g("status", "--short", "rtl") else "rtl sach")
+    except OSError:
+        return "?"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--scenario", nargs="+", type=int, choices=[1, 2, 3], default=[1, 2, 3])
+    ap.add_argument("--only", nargs="+")
+    ap.add_argument("--bram", choices=["write_first", "no_change"], default="write_first")
+    ap.add_argument("-j", "--jobs", type=int, default=4)
+    ap.add_argument("--f-soc", type=float, default=F_SOC)
+    ap.add_argument("--f-cpu", type=float, default=F_CPU)
+    a = ap.parse_args()
+    want = set(a.only) if a.only else None
+
+    tools = R.Tools()
+    vvp = build_tb(tools, a.bram)
+    jobs, metas = [], []
+    s1_names = []
+    if 1 in a.scenario:
+        with open(os.path.join(CTEST, "tests", "test_list.txt"), encoding="utf-8") as f:
+            allnames = [l.strip() for l in f if l.strip()]
+        s1_names = [n for n in allnames if C.load_json(os.path.join(CTEST, "tests", n, "expect.json"))["kind"] == "matrix"
+                    and (want is None or n in want)]
+        print("Scenario 1: bien dich %d chuong trinh C ..." % len(s1_names))
+        jobs += build_s1(tools, s1_names)
+    if 2 in a.scenario:
+        print("Scenario 2: sinh chuong trinh he thong ...")
+        jobs += build_s2(tools, vvp, want)
+    if 3 in a.scenario:
+        print("Scenario 3: bien dich GEMM matrix / rv32if ...")
+        j3, metas = build_s3(tools, want)
+        jobs += j3
+    print("Mo phong %d job tren SoC (BRAM %s, %d song song) ..." % (len(jobs), a.bram, a.jobs))
+    done = {}
+    with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        for j, ro, res, sim, errs, warn in ex.map(lambda j: run_job(tools, vvp, j), jobs):
+            done[(j["scenario"], j["name"])] = (j, ro, res, sim)
+            write_pkg(j, sim)
+            logd = os.path.join(BUILD, "sim_logs", "s%d" % j["scenario"])
+            os.makedirs(logd, exist_ok=True)
+            with open(os.path.join(logd, j["name"] + ".log"), "w", encoding="utf-8") as f:
+                f.write(C.test_log(j["exp"], res, ro, "mo phong", sim, datetime.datetime.now().strftime("%Y-%m-%d %H:%M")))
+            note = "".join("  [%s]" % e for e in errs) + ("  [canh bao: %s]" % warn if warn else "")
+            print("  s%d %-22s %-5s case %3d/%-3d diem %6d/%-6d CYCLES %s%s" % (
+                j["scenario"], j["name"], res["status"], res["case_pass"], res["case_total"],
+                res["checks"] - res["bad"], res["checks"], res["cycles"], note))
+
+    # ---- goi cho board ----
+    shutil.copyfile(os.path.join(REPO, "fpga", "soc_xif", "sw", "soc_host.py"), os.path.join(BOARD, "soc_host.py"))
+    man_p = os.path.join(BOARD, "manifest.json")
+    man = C.load_json(man_p) if os.path.exists(man_p) else {}
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    man.update({"built": stamp, "rtl": git_info(), "bram": a.bram, "f_board": F_BOARD, "f_soc": a.f_soc, "f_cpu": a.f_cpu,
+                "f_note": "f_soc: reports/vivado/runs/20261125_194009_soc_xif_full_100MHz (SoC, WNS 0.514 ns); "
+                          "f_cpu: reports/vivado/runs/20261125_142834_full_6.5ns_core_if_xif (RV32IF OOC)"})
+    for sc, key in ((1, "s1"), (2, "s2"), (3, "s3")):
+        if sc in a.scenario and want is None:
+            man[key] = ([n for n in s1_names] if sc == 1 else
+                        [j["name"] for j in jobs if j["scenario"] == 2] if sc == 2 else [m["case"] for m in metas])
+    with open(man_p, "w", newline="\n") as f:
+        json.dump(man, f, indent=1)
+
+    # ---- bao cao mo phong (cung dinh dang board_report.txt) ----
+    rep = ["#" * 118, " KET QUA MO PHONG (gia tri board phai ra)  -  %s  -  RTL %s, BRAM %s" % (stamp, man["rtl"], a.bram),
+           "#" * 118]
+    summ = []
+    items1 = [(j["exp"], res, sim) for (sc, _), (j, ro, res, sim) in sorted(done.items(), key=lambda x: x[0][1]) if sc == 1]
+    items1.sort(key=lambda x: s1_names.index(x[0]["name"]))
+    if items1:
+        L, ok = C.report_s1(items1, "mo phong")
+        rep += L
+        summ.append("Scenario 1: %d / %d lenh PASS" % (ok, len(items1)))
+    order2 = [p.name for p in S2.programs()]
+    items2 = sorted([(j["exp"], res, sim) for (sc, _), (j, ro, res, sim) in done.items() if sc == 2],
+                    key=lambda x: order2.index(x[0]["name"]))
+    if items2:
+        L, ok = C.report_s2(items2, "mo phong")
+        rep += L
+        summ.append("Scenario 2: %d / %d chuong trinh PASS" % (ok, len(items2)))
+    if metas:
+        pairs = [(m, done[(3, m["case"] + "_matrix")][2], done[(3, m["case"] + "_rv32if")][2]) for m in metas]
+        L, rows = C.report_s3(pairs, "mo phong", F_BOARD, a.f_soc, a.f_cpu)
+        rep += L
+        summ.append("Scenario 3: %d / %d bai PASS" % (sum(r["status"] == "PASS" for r in rows), len(rows)))
+    fails = [n for (_, n), (_, _, res, _) in done.items() if res["status"] != "PASS"]
+    rep += ["", "#" * 118] + [" " + s for s in summ] + [" KET QUA MO PHONG: %s" % ("PASS" if not fails else "FAIL (%s)" % ", ".join(sorted(fails))),
+                                                        "#" * 118]
+    if want is None:
+        with open(os.path.join(ROOT, "sim_report.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(rep) + "\n")
+    print("\n".join(rep[-(len(summ) + 3):]))
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

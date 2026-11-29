@@ -1,0 +1,23 @@
+# Chi giu code / input. Moi thu duoi day sinh ra khi chay: pull ve roi tu build.
+build/
+__pycache__/
+*.pyc
+*.log
+*.vvp
+dut_trace*.txt
+err.txt
+
+# ket qua chay
+matrix/ctest/results.json
+system/bench/results.csv
+fpga/sim_report.txt
+
+# goi board: chi giu 2 script, con lai do fpga/tools/build_fpga.py sinh (hex, json, ban sao soc_host.py)
+fpga/board/*
+!fpga/board/fpga_run.py
+!fpga/board/fpga_check.py
+
+# ket qua RVME (chay trong WSL), tai lieu / Excel ket qua, ban cu
+matrix/sv/rvme/
+docs/
+archived/

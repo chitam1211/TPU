@@ -1,0 +1,570 @@
+{
+  "msettilek:08": {
+    "reason": "RVME cắt mtile* về 8 bit (65538 -> 2); proposal ghi nguyên rs1 vào CSR XLEN bit",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 3.3 + 5.1.1 ('rs1 = new mtilem'); RVME src/cpu/matrix_engine/matrix_engine.cc cfgSizeM/N/K(uint8_t), matrix_engine.hh matrix_sizeM/N uint8_t"
+  },
+  "msettilem:08": {
+    "reason": "RVME cắt mtile* về 8 bit (65538 -> 2); proposal ghi nguyên rs1 vào CSR XLEN bit",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 3.3 + 5.1.1 ('rs1 = new mtilem'); RVME src/cpu/matrix_engine/matrix_engine.cc cfgSizeM/N/K(uint8_t), matrix_engine.hh matrix_sizeM/N uint8_t"
+  },
+  "msettilen:08": {
+    "reason": "RVME cắt mtile* về 8 bit (65538 -> 2); proposal ghi nguyên rs1 vào CSR XLEN bit",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 3.3 + 5.1.1 ('rs1 = new mtilem'); RVME src/cpu/matrix_engine/matrix_engine.cc cfgSizeM/N/K(uint8_t), matrix_engine.hh matrix_sizeM/N uint8_t"
+  },
+  "mmov.mm:03": {
+    "reason": "RVME chép từng byte giữa tr và acc và cho ra 0 khi md = ms1; proposal: md = ms1, độ dài hiệu dụng min(TRLEN, ARLEN) = 128 bit",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 Data Move ('mmov.mm md, ms1'); rvme_refresh/mmov.mm/rvme_compare.log (RVME chỉ giữ byte thấp)"
+  },
+  "mmov.mm:04": {
+    "reason": "RVME chép từng byte giữa tr và acc và cho ra 0 khi md = ms1; proposal: md = ms1, độ dài hiệu dụng min(TRLEN, ARLEN) = 128 bit",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 Data Move ('mmov.mm md, ms1'); rvme_refresh/mmov.mm/rvme_compare.log (RVME chỉ giữ byte thấp)"
+  },
+  "mmov.mm:05": {
+    "reason": "RVME chép từng byte giữa tr và acc và cho ra 0 khi md = ms1; proposal: md = ms1, độ dài hiệu dụng min(TRLEN, ARLEN) = 128 bit",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 Data Move ('mmov.mm md, ms1'); rvme_refresh/mmov.mm/rvme_compare.log (RVME chỉ giữ byte thấp)"
+  },
+  "mmov.mm:06": {
+    "reason": "RVME chép từng byte giữa tr và acc và cho ra 0 khi md = ms1; proposal: md = ms1, độ dài hiệu dụng min(TRLEN, ARLEN) = 128 bit",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 Data Move ('mmov.mm md, ms1'); rvme_refresh/mmov.mm/rvme_compare.log (RVME chỉ giữ byte thấp)"
+  },
+  "mmov.mm:07": {
+    "reason": "RVME chép từng byte giữa tr và acc và cho ra 0 khi md = ms1; proposal: md = ms1, độ dài hiệu dụng min(TRLEN, ARLEN) = 128 bit",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 Data Move ('mmov.mm md, ms1'); rvme_refresh/mmov.mm/rvme_compare.log (RVME chỉ giữ byte thấp)"
+  },
+  "mmovw.x.m:01": {
+    "reason": "RVME đọc 1 byte thay vì phần tử 32 bit (EEW = 32)",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.x.m; rvme_refresh/mmovw.x.m/rvme_compare.log"
+  },
+  "mmovw.x.m:03": {
+    "reason": "RVME đọc 1 byte thay vì phần tử 32 bit (EEW = 32)",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.x.m; rvme_refresh/mmovw.x.m/rvme_compare.log"
+  },
+  "mmovw.x.m:05": {
+    "reason": "RVME đọc 1 byte thay vì phần tử 32 bit (EEW = 32)",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.x.m; rvme_refresh/mmovw.x.m/rvme_compare.log"
+  },
+  "mmovw.x.m:07": {
+    "reason": "RVME đọc 1 byte thay vì phần tử 32 bit (EEW = 32)",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.x.m; rvme_refresh/mmovw.x.m/rvme_compare.log"
+  },
+  "mmovw.m.x:01": {
+    "reason": "RVME ghi 1 byte thay vì phần tử 32 bit và xóa các phần tử khác",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.m.x; rvme_refresh/mmovw.m.x/rvme_compare.log"
+  },
+  "mmovw.m.x:02": {
+    "reason": "RVME ghi 1 byte thay vì phần tử 32 bit và xóa các phần tử khác",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.m.x; rvme_refresh/mmovw.m.x/rvme_compare.log"
+  },
+  "mmovw.m.x:03": {
+    "reason": "RVME ghi 1 byte thay vì phần tử 32 bit và xóa các phần tử khác",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.m.x; rvme_refresh/mmovw.m.x/rvme_compare.log"
+  },
+  "mmovw.m.x:04": {
+    "reason": "RVME ghi 1 byte thay vì phần tử 32 bit và xóa các phần tử khác",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.m.x; rvme_refresh/mmovw.m.x/rvme_compare.log"
+  },
+  "mmovw.m.x:05": {
+    "reason": "RVME ghi 1 byte thay vì phần tử 32 bit và xóa các phần tử khác",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.m.x; rvme_refresh/mmovw.m.x/rvme_compare.log"
+  },
+  "mmovw.m.x:06": {
+    "reason": "RVME ghi 1 byte thay vì phần tử 32 bit và xóa các phần tử khác",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.m.x; rvme_refresh/mmovw.m.x/rvme_compare.log"
+  },
+  "mmovw.m.x:07": {
+    "reason": "RVME ghi 1 byte thay vì phần tử 32 bit và xóa các phần tử khác",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.2 mmov<b/h/w/d>.m.x; rvme_refresh/mmovw.m.x/rvme_compare.log"
+  },
+  "mmaccus.w.b:01": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccus.w.b:02": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccus.w.b:03": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccus.w.b:04": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccus.w.b:05": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccus.w.b:06": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccus.w.b:07": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccus.w.b:08": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccsu.w.b:01": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccsu.w.b:02": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccsu.w.b:03": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccsu.w.b:04": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccsu.w.b:05": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccsu.w.b:07": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mmaccsu.w.b:08": {
+    "reason": "RVME không tính được nhân trộn dấu: một cờ isSigned dùng chung cho cả hai toán hạng",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 4.1.3 bảng inst[24]/inst[23] + 5.2.4; RVME src/cpu/matrix_engine/matrix_lane/Compute_Unit.cc (isSigned)"
+  },
+  "mlae8:08": {
+    "reason": "Tile rỗng (M hoặc N = 0) hợp lệ, không được truyền gì. RVME thực thi trước rồi mới kiểm tra số hàng (vòng lặp kiểm executed_num == rows sau khi đã nạp/ghi 1 hàng); với rows = 0 (uint8_t) điều kiện dừng không khớp nên chạy tới khi tràn 256 hàng, ghi tràn sang thanh ghi khác (load) hoặc ra bộ nhớ (store)",
+    "evidence": "Proposal 5.3 (chỉ truyền phần tử trong tile; 0 không vượt TMMAX nên hợp lệ); RVME src/cpu/matrix_engine/dispatcher/matrix_dispatcher.cc ~833-890 + scoreboard/matrix_scoreboard.hh:175 (uint8_t rows); RTL matrix_tile_ls.sv kiểm active_rows == 0 trước khi truyền"
+  },
+  "mlbe8:08": {
+    "reason": "Tile rỗng (M hoặc N = 0) hợp lệ, không được truyền gì. RVME thực thi trước rồi mới kiểm tra số hàng (vòng lặp kiểm executed_num == rows sau khi đã nạp/ghi 1 hàng); với rows = 0 (uint8_t) điều kiện dừng không khớp nên chạy tới khi tràn 256 hàng, ghi tràn sang thanh ghi khác (load) hoặc ra bộ nhớ (store)",
+    "evidence": "Proposal 5.3 (chỉ truyền phần tử trong tile; 0 không vượt TMMAX nên hợp lệ); RVME src/cpu/matrix_engine/dispatcher/matrix_dispatcher.cc ~833-890 + scoreboard/matrix_scoreboard.hh:175 (uint8_t rows); RTL matrix_tile_ls.sv kiểm active_rows == 0 trước khi truyền"
+  },
+  "mlce32:08": {
+    "reason": "Tile rỗng (M hoặc N = 0) hợp lệ, không được truyền gì. RVME thực thi trước rồi mới kiểm tra số hàng (vòng lặp kiểm executed_num == rows sau khi đã nạp/ghi 1 hàng); với rows = 0 (uint8_t) điều kiện dừng không khớp nên chạy tới khi tràn 256 hàng, ghi tràn sang thanh ghi khác (load) hoặc ra bộ nhớ (store)",
+    "evidence": "Proposal 5.3 (chỉ truyền phần tử trong tile; 0 không vượt TMMAX nên hợp lệ); RVME src/cpu/matrix_engine/dispatcher/matrix_dispatcher.cc ~833-890 + scoreboard/matrix_scoreboard.hh:175 (uint8_t rows); RTL matrix_tile_ls.sv kiểm active_rows == 0 trước khi truyền"
+  },
+  "msae8:08": {
+    "reason": "Tile rỗng (M hoặc N = 0) hợp lệ, không được truyền gì. RVME thực thi trước rồi mới kiểm tra số hàng (vòng lặp kiểm executed_num == rows sau khi đã nạp/ghi 1 hàng); với rows = 0 (uint8_t) điều kiện dừng không khớp nên chạy tới khi tràn 256 hàng, ghi tràn sang thanh ghi khác (load) hoặc ra bộ nhớ (store)",
+    "evidence": "Proposal 5.3 (chỉ truyền phần tử trong tile; 0 không vượt TMMAX nên hợp lệ); RVME src/cpu/matrix_engine/dispatcher/matrix_dispatcher.cc ~833-890 + scoreboard/matrix_scoreboard.hh:175 (uint8_t rows); RTL matrix_tile_ls.sv kiểm active_rows == 0 trước khi truyền"
+  },
+  "msbe8:08": {
+    "reason": "Tile rỗng (M hoặc N = 0) hợp lệ, không được truyền gì. RVME thực thi trước rồi mới kiểm tra số hàng (vòng lặp kiểm executed_num == rows sau khi đã nạp/ghi 1 hàng); với rows = 0 (uint8_t) điều kiện dừng không khớp nên chạy tới khi tràn 256 hàng, ghi tràn sang thanh ghi khác (load) hoặc ra bộ nhớ (store)",
+    "evidence": "Proposal 5.3 (chỉ truyền phần tử trong tile; 0 không vượt TMMAX nên hợp lệ); RVME src/cpu/matrix_engine/dispatcher/matrix_dispatcher.cc ~833-890 + scoreboard/matrix_scoreboard.hh:175 (uint8_t rows); RTL matrix_tile_ls.sv kiểm active_rows == 0 trước khi truyền"
+  },
+  "msce32:08": {
+    "reason": "Tile rỗng (M hoặc N = 0) hợp lệ, không được truyền gì. RVME thực thi trước rồi mới kiểm tra số hàng (vòng lặp kiểm executed_num == rows sau khi đã nạp/ghi 1 hàng); với rows = 0 (uint8_t) điều kiện dừng không khớp nên chạy tới khi tràn 256 hàng, ghi tràn sang thanh ghi khác (load) hoặc ra bộ nhớ (store)",
+    "evidence": "Proposal 5.3 (chỉ truyền phần tử trong tile; 0 không vượt TMMAX nên hợp lệ); RVME src/cpu/matrix_engine/dispatcher/matrix_dispatcher.cc ~833-890 + scoreboard/matrix_scoreboard.hh:175 (uint8_t rows); RTL matrix_tile_ls.sv kiểm active_rows == 0 trước khi truyền"
+  },
+  "madd.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mmul.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mmulh.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mmax.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mumax.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mmin.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mumin.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "msrl.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "msll.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "msra.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "msub.w.mm:08": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "madd.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mmul.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mmulh.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mmax.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mumax.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mmin.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "mumin.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "msrl.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "msll.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "msra.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "msub.w.mv.i:09": {
+    "reason": "mtilem = 0 hợp lệ, không được ghi gì. RVME thực thi trước rồi mới kiểm tra số hàng (ew_unit kiểm exe_num == sizem - 1 sau khi đã tính 1 hàng); với sizem = 0 điều kiện dừng không khớp nên chạy tràn, ghi đè các thanh ghi acc khác",
+    "evidence": "Proposal 5.5.1 (shape theo mtilem/mtilen); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 440/504; RTL matrix_ew.sv kiểm cfg_M/cfg_N == 0 trước khi tính"
+  },
+  "madd.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mmul.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mmulh.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mmax.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mumax.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mmin.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mumin.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "msrl.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "msll.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "msra.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "msub.w.mm:10": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "madd.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mmul.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mmulh.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mmax.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mumax.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mmin.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "mumin.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "msrl.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "msll.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "msra.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "msub.w.mv.i:11": {
+    "reason": "RVME không kiểm tra s_size/d_size, vẫn thực thi encoding 8 bit không được hỗ trợ",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.2 ('Executing of unsupported instructions will raise illegal instruction exception') + 5.5.1"
+  },
+  "madd.w.mv.i:07": {
+    "reason": "Khi md = ms1, RVME đọc hàng vector sau khi đã bị ghi đè; proposal: md[i,j] = ms2[i,j] op ms1[imm3,j] trên giá trị nguồn",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (matrix-vector); rvme_refresh/<lệnh>/rvme_compare.log"
+  },
+  "mmul.w.mv.i:07": {
+    "reason": "Khi md = ms1, RVME đọc hàng vector sau khi đã bị ghi đè; proposal: md[i,j] = ms2[i,j] op ms1[imm3,j] trên giá trị nguồn",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (matrix-vector); rvme_refresh/<lệnh>/rvme_compare.log"
+  },
+  "mmulh.w.mv.i:07": {
+    "reason": "Khi md = ms1, RVME đọc hàng vector sau khi đã bị ghi đè; proposal: md[i,j] = ms2[i,j] op ms1[imm3,j] trên giá trị nguồn",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (matrix-vector); rvme_refresh/<lệnh>/rvme_compare.log"
+  },
+  "mmax.w.mv.i:07": {
+    "reason": "Khi md = ms1, RVME đọc hàng vector sau khi đã bị ghi đè; proposal: md[i,j] = ms2[i,j] op ms1[imm3,j] trên giá trị nguồn",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (matrix-vector); rvme_refresh/<lệnh>/rvme_compare.log"
+  },
+  "mmin.w.mv.i:07": {
+    "reason": "Khi md = ms1, RVME đọc hàng vector sau khi đã bị ghi đè; proposal: md[i,j] = ms2[i,j] op ms1[imm3,j] trên giá trị nguồn",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (matrix-vector); rvme_refresh/<lệnh>/rvme_compare.log"
+  },
+  "msrl.w.mv.i:07": {
+    "reason": "Khi md = ms1, RVME đọc hàng vector sau khi đã bị ghi đè; proposal: md[i,j] = ms2[i,j] op ms1[imm3,j] trên giá trị nguồn",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (matrix-vector); rvme_refresh/<lệnh>/rvme_compare.log"
+  },
+  "msll.w.mv.i:07": {
+    "reason": "Khi md = ms1, RVME đọc hàng vector sau khi đã bị ghi đè; proposal: md[i,j] = ms2[i,j] op ms1[imm3,j] trên giá trị nguồn",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (matrix-vector); rvme_refresh/<lệnh>/rvme_compare.log"
+  },
+  "msra.w.mv.i:07": {
+    "reason": "Khi md = ms1, RVME đọc hàng vector sau khi đã bị ghi đè; proposal: md[i,j] = ms2[i,j] op ms1[imm3,j] trên giá trị nguồn",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (matrix-vector); rvme_refresh/<lệnh>/rvme_compare.log"
+  },
+  "mmulh.w.mm:01": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mm:02": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mm:03": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mm:04": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mm:05": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mm:06": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mm:07": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mv.i:01": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mv.i:02": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mv.i:03": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mv.i:04": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mv.i:05": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mv.i:06": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mmulh.w.mv.i:08": {
+    "reason": "RVME tính (A*B) >> 16 trên tích 32 bit; proposal: ghi phần cao của tích",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 ('mmulh versions write the high bits of the product'); RVME src/cpu/matrix_engine/elementwise_unit/ew_unit.cc dòng 192/239"
+  },
+  "mlce32:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.3 (\"illegal instruction exception under unsupported mtilem/mtilek/mtilen settings\"); RTL bật ew_illegal/ls_illegal"
+  },
+  "msce32:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.3 (\"illegal instruction exception under unsupported mtilem/mtilek/mtilen settings\"); RTL bật ew_illegal/ls_illegal"
+  },
+  "madd.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "madd.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "madd.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  },
+  "msub.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "msub.w.mv.i:07": {
+    "reason": "Khi md = ms1, RVME đọc hàng vector sau khi đã bị ghi đè; proposal: md[i,j] = ms2[i,j] op ms1[imm3,j] trên giá trị nguồn",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (matrix-vector); rvme_refresh/msub.w.mv.i/rvme_compare.log"
+  },
+  "msub.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "msub.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  },
+  "mmul.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mmul.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mmul.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  },
+  "mmulh.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mmulh.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mmulh.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  },
+  "mmax.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mmax.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mmax.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  },
+  "mumax.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mumax.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mumax.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  },
+  "mmin.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mmin.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mmin.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  },
+  "mumin.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mumin.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "mumin.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  },
+  "msrl.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "msrl.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "msrl.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  },
+  "msll.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "msll.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "msll.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  },
+  "msra.w.mm:09": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "msra.w.mv.i:10": {
+    "reason": "Tile vượt giới hạn (M/N > 4) phải là illegal, không ghi; RVME không kiểm tra mà vẫn thực thi",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.5.1 (legal shape mtilem <= ALEN/ARLEN, mtilen <= ARLEN/32) + 5.2; RTL bật ew_illegal/ls_illegal"
+  },
+  "msra.w.mv.i:12": {
+    "reason": "imm3 = 4 với ROWNUM = 4 chỉ dùng 2 bit thấp (hàng 0); RVME chạy regWidth 256 (ROWNUM 8) nên đọc hàng 4 thật, khác cấu hình",
+    "evidence": "Source_code/riscv_matrix_extension_proposal.pdf mục 5.4.3/5.4.5 ('Only log2(ROWNUM) bits of imm3 are used', áp dụng tương tự cho .mv.i); proposal 5.5.1 không quy định riêng"
+  }
+}
