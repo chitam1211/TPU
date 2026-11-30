@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-r"""build_fpga: build + mo phong + dong goi test FPGA cua 3 scenario vao Verify/fpga/board/.
+r"""build_fpga: build + mo phong + dong goi test FPGA (scenario 0-3) vao Verify/fpga/board/.
 
-  python Verify\fpga\tools\build_fpga.py                  # ca 3 scenario
-  python Verify\fpga\tools\build_fpga.py --scenario 1 3
+  python Verify\fpga\tools\build_fpga.py                  # ca 4 scenario
+  python Verify\fpga\tools\build_fpga.py --scenario 0 1 3
   python Verify\fpga\tools\build_fpga.py --only madd.w.mm sys58 i8_8x8x8
   python Verify\fpga\tools\build_fpga.py --bram no_change  # cong BRAM NO_CHANGE (mac dinh WRITE_FIRST)
   python Verify\fpga\tools\build_fpga.py -j 6              # so mo phong chay song song (mac dinh 4)
 
+Scenario 0 (phan quanh SoC): tools/gen_board.py (thanh ghi, BRAM qua AXI BRAM Controller, 2 cong BRAM,
+  IRQ, watchdog, clock); gia tri mong doi theo mo ta thanh ghi cua rv32if_xif_soc.v.
 Scenario 1 (58 lenh ma tran): chuong trinh C cua Verify/matrix/ctest/tests/<lenh>/test.c (case giong
   testbench SV Verify/matrix/sv/<lenh>/), bien dich lai vao build/s1/<lenh>/.
 Scenario 2 (he thong): tools/gen_system.py (tb_system + tb_top T05-T10), golden ISS Python.
+Scenario 4 (ngau nhien): tools/gen_random.py, --s4-count chuong trinh x --s4-len lenh ngau nhien, golden ISS.
 Scenario 3 (GEMM co / khong co core ma tran): 10 bai cua Verify/system/bench/run_bench.py
   (kltn/sw/matrix: matmul.c qua CV-X-IF / matmul_scalar.c chi RV32IF).
 
@@ -69,25 +72,40 @@ def build_tb(tools, bram):
     return vvp
 
 
+def step_line(st):
+    """1 buoc PS -> 1 dong job (tb/tb_fpga_soc.sv, tb/tb_fpga_bd.sv doc cung dinh dang)."""
+    op = st[0]
+    if op in ("w", "dmem"):
+        return "%s %x %x" % (op, st[1], st[2])
+    if op == "r":
+        return "r %x %s" % (st[1], st[2])
+    if op == "waitpc":
+        return "waitpc %x %x" % (st[1], st[2])
+    if op == "waitcyc":
+        return "waitcyc %d" % st[1]
+    if op == "read_dmem":
+        return "read_dmem %x %d" % (st[1], st[2])
+    if op == "fill":                                    # fill <i|d> <mau> <seed hex>
+        return "fill %s %s %x" % (st[1], st[2], st[3])
+    if op == "verify":                                  # verify <i|d> <mau> <seed hex> <tag>
+        return "verify %s %s %x %s" % (st[1], st[2], st[3], st[4])
+    if op == "wmem":                                    # wmem <i|d> <dia chi byte hex> <gia tri hex> <1|2|4>
+        return "wmem %s %x %x %d" % (st[1], st[2], st[3], st[4])
+    if op == "rmem":                                    # rmem <i|d> <dia chi byte hex> <tag>
+        return "rmem %s %x %s" % (st[1], st[2], st[3])
+    if op in ("irq", "poll_irqst"):                     # <tag>
+        return "%s %s" % (op, st[1])
+    if op == "clock":                                   # chi board: mo phong bo qua
+        return "clock %d %s" % (st[1], st[2])
+    return op
+
+
 def job_text(exp, files):
     L = []
     for kind, path in files:
         L.append("%s %s" % (kind, path.replace("\\", "/")))
     L.append("max_cycles %d" % exp.get("max_cycles", 3_000_000))
-    for st in C.steps(exp):
-        op = st[0]
-        if op in ("w", "dmem"):
-            L.append("%s %x %x" % (op, st[1], st[2]))
-        elif op == "r":
-            L.append("r %x %s" % (st[1], st[2]))
-        elif op == "waitpc":
-            L.append("waitpc %x %x" % (st[1], st[2]))
-        elif op == "waitcyc":
-            L.append("waitcyc %d" % st[1])
-        elif op == "read_dmem":
-            L.append("read_dmem %x %d" % (st[1], st[2]))
-        else:
-            L.append(op)
+    L += [step_line(st) for st in C.steps(exp)]
     return "\n".join(L) + "\n"
 
 
@@ -264,6 +282,59 @@ def build_s1(tools, names):
 
 
 # =============================================================================
+# Scenario 0
+# =============================================================================
+def build_s0(names):
+    import gen_board as B0
+    jobs = []
+    for exp, words in B0.tests():
+        if names is not None and exp["name"] not in names:
+            continue
+        out = os.path.join(BUILD, "s0", exp["name"])
+        os.makedirs(out, exist_ok=True)
+        files, copy = [], {}
+        for kind, fname, jkind in (("image", "image.hex", "image"), ("imem", "imem.hex", "imem"),
+                                   ("dmem", "dmem.hex", "dmem_file")):
+            if kind in words:
+                path = os.path.join(out, fname)
+                S2.write_hex(path, words[kind])
+                files.append((jkind, path))
+                copy[fname] = path
+                exp["files"][kind] = fname
+        jobs.append({"scenario": 0, "name": exp["name"], "exp": exp, "files": files, "copy": copy,
+                     "dest": os.path.join(BOARD, "s0", exp["name"]),
+                     "label": lambda tr: ([dict(t, case=None, asm="", role="aux") for t in tr], None)})
+    return jobs
+
+
+# =============================================================================
+# Scenario 4
+# =============================================================================
+def build_s4(names, count, length, seed):
+    import gen_random as R4
+    jobs = []
+    for i in range(count):
+        name = "r%03d" % i
+        if names is not None and name not in names:
+            continue
+        p = R4.make_program(i, seed, length)
+        exp, imem, dmem = S2.make(p)
+        exp.update({"scenario": 4, "seed": p.seed})
+        out = os.path.join(BUILD, "s4", p.name)
+        os.makedirs(out, exist_ok=True)
+        fi, fd = os.path.join(out, "imem.hex"), os.path.join(out, "dmem.hex")
+        S2.write_hex(fi, imem)
+        S2.write_hex(fd, dmem)
+        lstf = os.path.join(out, "prog.lst")
+        with open(lstf, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(p.listing()) + "\n")
+        jobs.append({"scenario": 4, "name": p.name, "exp": exp, "files": [("imem", fi), ("dmem_file", fd)],
+                     "copy": {"imem.hex": fi, "dmem.hex": fd, "prog.lst": lstf},
+                     "dest": os.path.join(BOARD, "s4", p.name), "label": lambda tr, e=exp: label_prog(e, tr)})
+    return jobs
+
+
+# =============================================================================
 # Scenario 2
 # =============================================================================
 def label_prog(exp, trace):
@@ -355,7 +426,7 @@ def run_job(tools, vvp, j):
     ro, trace, errs = simulate(tools, vvp, work, j["exp"], j["files"])
     res = C.check(j["exp"], ro)
     insns, warn = j["label"](trace)
-    if j["scenario"] == 3:
+    if j["scenario"] in (0, 3):
         insns = []                                     # chi can tong chu ky
     sim = {"cycles": ro["reg"].get("CYCLES"), "mdone": ro["reg"].get("MDONE"), "status": res["status"],
            "insns": [{k: i[k] for k in ("run", "case", "pc", "insn", "asm", "role", "acc", "t", "ex", "core")}
@@ -385,7 +456,10 @@ def git_info():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scenario", nargs="+", type=int, choices=[1, 2, 3], default=[1, 2, 3])
+    ap.add_argument("--scenario", nargs="+", type=int, choices=[0, 1, 2, 3, 4], default=[0, 1, 2, 3, 4])
+    ap.add_argument("--s4-count", type=int, default=100, help="so chuong trinh ngau nhien (scenario 4)")
+    ap.add_argument("--s4-len", type=int, default=200, help="so lenh ngau nhien moi chuong trinh")
+    ap.add_argument("--s4-seed", type=lambda v: int(v, 0), default=0x5EED4, help="seed goc scenario 4")
     ap.add_argument("--only", nargs="+")
     ap.add_argument("--bram", choices=["write_first", "no_change"], default="write_first")
     ap.add_argument("-j", "--jobs", type=int, default=4)
@@ -398,6 +472,9 @@ def main():
     vvp = build_tb(tools, a.bram)
     jobs, metas = [], []
     s1_names = []
+    if 0 in a.scenario:
+        print("Scenario 0: phan quanh SoC (thanh ghi, BRAM qua AXI, IRQ, watchdog) ...")
+        jobs += build_s0(want)
     if 1 in a.scenario:
         with open(os.path.join(CTEST, "tests", "test_list.txt"), encoding="utf-8") as f:
             allnames = [l.strip() for l in f if l.strip()]
@@ -412,6 +489,9 @@ def main():
         print("Scenario 3: bien dich GEMM matrix / rv32if ...")
         j3, metas = build_s3(tools, want)
         jobs += j3
+    if 4 in a.scenario:
+        print("Scenario 4: sinh %d chuong trinh ngau nhien (%d lenh, seed goc 0x%x) ..." % (a.s4_count, a.s4_len, a.s4_seed))
+        jobs += build_s4(want, a.s4_count, a.s4_len, a.s4_seed)
     print("Mo phong %d job tren SoC (BRAM %s, %d song song) ..." % (len(jobs), a.bram, a.jobs))
     done = {}
     with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
@@ -435,9 +515,13 @@ def main():
     man.update({"built": stamp, "rtl": git_info(), "bram": a.bram, "f_board": F_BOARD, "f_soc": a.f_soc, "f_cpu": a.f_cpu,
                 "f_note": "f_soc: reports/vivado/runs/20261125_194009_soc_xif_full_100MHz (SoC, WNS 0.514 ns); "
                           "f_cpu: reports/vivado/runs/20261125_142834_full_6.5ns_core_if_xif (RV32IF OOC)"})
-    for sc, key in ((1, "s1"), (2, "s2"), (3, "s3")):
+    if 4 in a.scenario and want is None:
+        man["s4"] = [j["name"] for j in jobs if j["scenario"] == 4]
+        man["s4_gen"] = {"count": a.s4_count, "len": a.s4_len, "seed": a.s4_seed}
+    for sc, key in ((0, "s0"), (1, "s1"), (2, "s2"), (3, "s3")):
         if sc in a.scenario and want is None:
-            man[key] = ([n for n in s1_names] if sc == 1 else
+            man[key] = ([j["name"] for j in jobs if j["scenario"] == 0] if sc == 0 else
+                        [n for n in s1_names] if sc == 1 else
                         [j["name"] for j in jobs if j["scenario"] == 2] if sc == 2 else [m["case"] for m in metas])
     with open(man_p, "w", newline="\n") as f:
         json.dump(man, f, indent=1)
@@ -446,6 +530,11 @@ def main():
     rep = ["#" * 118, " KET QUA MO PHONG (gia tri board phai ra)  -  %s  -  RTL %s, BRAM %s" % (stamp, man["rtl"], a.bram),
            "#" * 118]
     summ = []
+    items0 = [(j["exp"], res, sim) for (sc, _), (j, ro, res, sim) in sorted(done.items(), key=lambda x: x[0][1]) if sc == 0]
+    if items0:
+        L, ok = C.report_s0(items0, "mo phong")
+        rep += L
+        summ.append("Scenario 0: %d / %d test PASS" % (ok, len(items0)))
     items1 = [(j["exp"], res, sim) for (sc, _), (j, ro, res, sim) in sorted(done.items(), key=lambda x: x[0][1]) if sc == 1]
     items1.sort(key=lambda x: s1_names.index(x[0]["name"]))
     if items1:
@@ -464,6 +553,12 @@ def main():
         L, rows = C.report_s3(pairs, "mo phong", F_BOARD, a.f_soc, a.f_cpu)
         rep += L
         summ.append("Scenario 3: %d / %d bai PASS" % (sum(r["status"] == "PASS" for r in rows), len(rows)))
+    items4 = sorted([(j["exp"], res, sim) for (sc, _), (j, ro, res, sim) in done.items() if sc == 4],
+                    key=lambda x: x[0]["name"])
+    if items4:
+        L, ok = C.report_s4(items4, "mo phong")
+        rep += L
+        summ.append("Scenario 4: %d / %d chuong trinh ngau nhien PASS" % (ok, len(items4)))
     fails = [n for (_, n), (_, _, res, _) in done.items() if res["status"] != "PASS"]
     rep += ["", "#" * 118] + [" " + s for s in summ] + [" KET QUA MO PHONG: %s" % ("PASS" if not fails else "FAIL (%s)" % ", ".join(sorted(fails))),
                                                         "#" * 118]

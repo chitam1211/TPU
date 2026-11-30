@@ -30,10 +30,15 @@ Verify/
 
 | Scenario | Nội dung | Mô phỏng (PC) | FPGA |
 |---|---|---|---|
+| 0 | Phần quanh SoC trên board: thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cổng BRAM, IRQ, watchdog, clock | `fpga/tools/gen_board.py` (Icarus) + mô phỏng block design của board (`fpga/tools/bd_sim.py`) | `fpga/board/s0/` |
 | 1 | Từng lệnh ma trận | `matrix/sv/<lệnh>/`, `matrix/ctest/tests/<lệnh>/` | `fpga/board/s1/` |
 | 1 | Từng lệnh RV32I / RV32F | `rv32if/` | (chưa gộp vào `fpga/`) |
-| 2 | Hệ thống RV32IF + core ma trận | `system/tb_system/`, `system/tb_top/` | `fpga/board/s2/` |
+| 2 | Hệ thống RV32IF + core ma trận | `system/tb_system/`, `system/tb_top/`, `fpga/tools/gen_system.py` (thêm `t11_fpu_matrix`: FPU ↔ core ma trận) | `fpga/board/s2/` |
 | 3 | Hiệu năng GEMM có / không có core ma trận | `system/bench/` | `fpga/board/s3/` |
+| 4 | Chương trình ngẫu nhiên: lệnh RV32I / RV32F / ma trận ngẫu nhiên + dữ liệu ngẫu nhiên (100 chương trình × 200 lệnh) | `fpga/tools/gen_random.py` (golden ISS) | `fpga/board/s4/` |
+
+Mọi job của `fpga/board/` (scenario 0-4) còn chạy được trên **block design của board** (Vivado xsim, PS = VIP,
+SmartConnect / AXI BRAM Controller / BMG / proc_sys_reset là IP thật): `python Verify\fpga\tools\bd_sim.py`.
 
 ## RTL mà mỗi phần chạy
 

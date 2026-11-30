@@ -109,6 +109,38 @@ def enc_ew(f4, uop, ctrl3, ms2, ms1, md): return G.enc_ew(f4, uop, ctrl3, ms2, m
 # =============================================================================
 # 2. ISS (golden)
 # =============================================================================
+# ---- lenh F (RV32F) cho ISS: golden = fp32_ref.py ----
+FP_R4 = {0x43: "fmadd.s", 0x47: "fmsub.s", 0x4B: "fnmsub.s", 0x4F: "fnmadd.s"}
+FP_TO_X = {"feq.s", "flt.s", "fle.s", "fcvt.w.s", "fcvt.wu.s", "fmv.x.w", "fclass.s"}
+FP_FROM_X = {"fcvt.s.w", "fcvt.s.wu", "fmv.w.x"}
+
+
+def fp_name(f7, f3, rs2):
+    simple = {0x00: "fadd.s", 0x04: "fsub.s", 0x08: "fmul.s", 0x0C: "fdiv.s"}
+    if f7 in simple:
+        return simple[f7]
+    if f7 == 0x2C and rs2 == 0:
+        return "fsqrt.s"
+    if f7 == 0x10:
+        return {0: "fsgnj.s", 1: "fsgnjn.s", 2: "fsgnjx.s"}.get(f3)
+    if f7 == 0x14:
+        return {0: "fmin.s", 1: "fmax.s"}.get(f3)
+    if f7 == 0x50:
+        return {2: "feq.s", 1: "flt.s", 0: "fle.s"}.get(f3)
+    if f7 == 0x60:
+        return {0: "fcvt.w.s", 1: "fcvt.wu.s"}.get(rs2)
+    if f7 == 0x68:
+        return {0: "fcvt.s.w", 1: "fcvt.s.wu"}.get(rs2)
+    if f7 == 0x70 and rs2 == 0:
+        return {0: "fmv.x.w", 1: "fclass.s"}.get(f3)
+    if f7 == 0x78 and rs2 == 0 and f3 == 0:
+        return "fmv.w.x"
+    return None
+
+
+def e_r4(op, rd, a, b, c, rm): return u32((c << 27) | (b << 20) | (a << 15) | (rm << 12) | (rd << 7) | op)
+
+
 class SysState(G.MxState):
     """MxState voi bo nho ban dau da biet (du lieu nap + 0): byte chua ghi doc ra 0, care = 1."""
 
@@ -128,6 +160,8 @@ class ISS:
         self.xc = [M32] * 32                  # care cua GPR (0 = phu thuoc phan tu agnostic)
         self.f = [0] * 32
         self.fw = set()                       # FPR da ghi
+        self.fc = [M32] * 32                  # care cua FPR (0 = phu thuoc phan tu agnostic)
+        self.unsafe = []                      # nhanh / lenh ma tran doc GPR khong xac dinh (S4 sinh lai)
         self.frm = 0
         self.n_matrix = 0
         self.steps = 0
@@ -143,7 +177,7 @@ class ISS:
         while self.steps < max_steps:
             w = prog.get(pc >> 2, 0)
             if pc == snap_pc and not hasattr(self, "snap"):
-                self.snap = (self.x[:], self.xc[:], self.f[:])
+                self.snap = (self.x[:], self.xc[:], self.f[:], self.fc[:])
             if w == JAL_SELF:
                 return pc
             self.steps += 1
@@ -193,6 +227,8 @@ class ISS:
             for i in range(n):
                 self.st.wr_byte(addr + i, (b >> (8 * i)) & 0xFF, (self.xc[rs2] >> (8 * i)) & 0xFF == 0xFF)
         elif op == 0x63:
+            if self.xc[rs1] != M32 or self.xc[rs2] != M32:
+                self.unsafe.append("nhanh tai PC 0x%x doc GPR khong xac dinh" % pc)
             off = s12(((w >> 31) << 11) | (((w >> 7) & 1) << 10) | (((w >> 25) & 0x3F) << 4) | ((w >> 8) & 0xF)) * 2
             take = {0: a == b, 1: a != b, 4: sa < sb, 5: sa >= sb, 6: a < b, 7: a >= b}[f3]
             if take:
@@ -207,19 +243,31 @@ class ISS:
             self.setx(rd, pc + 4)
             nxt = t
         elif op == 0x07:
-            self.f[rd] = self.st.rd_word(u32(a + imm_i))[0]
+            v, c = self.st.rd_word(u32(a + imm_i))
+            self.f[rd], self.fc[rd] = v, (M32 if c == M32 else 0)
             self.fw.add(rd)
         elif op == 0x27:
-            self.st.wr_word(u32(a + imm_s), self.f[rs2])
+            addr = u32(a + imm_s)
+            for i in range(4):
+                self.st.wr_byte(addr + i, (self.f[rs2] >> (8 * i)) & 0xFF, self.fc[rs2] == M32)
         elif op == 0x53:
             rm = self.frm if f3 == 7 else f3
-            if f7 == 0x00:
-                self.f[rd] = F32.execute("fadd.s", [self.f[rs1], self.f[rs2], 0], rm).bits
-                self.fw.add(rd)
-            elif f7 == 0x60 and rs2 == 0:
-                self.setx(rd, F32.execute("fcvt.w.s", [self.f[rs1], 0, 0], rm).bits)
-            else:
+            name = fp_name(f7, f3, rs2)
+            if name is None:
                 raise NotImplementedError("ISS: lenh F 0x%08x" % w)
+            src = [self.x[rs1], 0, 0] if name in FP_FROM_X else [self.f[rs1], self.f[rs2], 0]
+            care = (self.xc[rs1] if name in FP_FROM_X else self.fc[rs1] & self.fc[rs2]) == M32
+            r = F32.execute(name, src, rm).bits
+            if name in FP_TO_X:
+                self.setx(rd, r, M32 if care else 0)
+            else:
+                self.f[rd], self.fc[rd] = r, (M32 if care else 0)
+                self.fw.add(rd)
+        elif op in FP_R4:                                      # fmadd / fmsub / fnmsub / fnmadd
+            rm = self.frm if f3 == 7 else f3
+            self.f[rd] = F32.execute(FP_R4[op], [self.f[rs1], self.f[rs2], self.f[w >> 27]], rm).bits
+            self.fc[rd] = M32 if self.fc[rs1] & self.fc[rs2] & self.fc[w >> 27] == M32 else 0
+            self.fw.add(rd)
         elif op == 0x2B:
             self.matrix(w)
         else:
@@ -228,6 +276,18 @@ class ISS:
 
     def matrix(self, w):
         s = self.st
+        f4_, uop_, f3_ = w >> 28, (w >> 26) & 3, (w >> 12) & 7
+        used = []
+        if f3_ == 0 and uop_ == 0 and (w >> 25) & 1:
+            used = [(w >> 15) & 31]                                # msettile* x
+        elif f3_ == 0 and uop_ == 1:
+            used = [(w >> 15) & 31, (w >> 20) & 31]                # base, stride
+        elif f3_ == 0 and uop_ == 3 and f4_ == 2:
+            used = [(w >> 15) & 31]                                # mmovw.x.m: chi so
+        elif f3_ == 0 and uop_ == 3 and f4_ == 3:
+            used = [(w >> 20) & 31] + ([(w >> 15) & 31] if (w >> 25) & 1 else [])
+        if any(self.xc[r] != M32 for r in used):
+            self.unsafe.append("lenh ma tran 0x%08x doc GPR khong xac dinh" % w)
         f4, uop, ctrl = w >> 28, (w >> 26) & 3, (w >> 23) & 7
         ms2, ms1, f3, ds, md = (w >> 20) & 7, (w >> 15) & 7, (w >> 12) & 7, (w >> 10) & 3, (w >> 7) & 7
         rs1v, rs2v = self.x[(w >> 15) & 31], self.x[(w >> 20) & 31]
@@ -600,6 +660,7 @@ def p_t08(D):
               ["w", REG["MSEL"], msel(ACC3, 5, 0)], ["w", REG["MDATA"], 0x11111111], ["r", REG["MDATA"], "rb_out_of_range"],
               ["r", REG["PC"], "pc_waiting"], ["dmem", 0x3F0, 1], ["wait_done"]]
     p.host = steps
+    p.cycles_check = False                 # chuong trinh cho co PS ghi: CYCLES phu thuoc toc do PS
     p.dmem[0x3F0] = 0
     p.host_dmem_after = {0x3F0: 1}
     p.host_checks = [["waitpc_ok", 1, M32, "CPU dang cho co (PC trong vong cho)"],
@@ -652,8 +713,76 @@ def p_t10(D):
     return p
 
 
+def p_t11():
+    """FPU scalar <-> core ma tran qua CV-X-IF, 3 kieu tuong tac ma S2 chua co:
+    1. FPU ghi -> ma tran nap: A = X * s (fmul.s + fsw), B = Y + s (fadd.s + fsw), mlae32 / mlbe32 ngay sau fsw cuoi;
+    2. lenh FPU nhieu chu ky (fdiv.s, fsqrt.s, fmadd.s) ngay truoc / sau lenh ma tran, gia tri f20..f30 giu qua
+       cac lenh ma tran;
+    3. ma tran ghi -> FPU doc: flw C ngay sau msce32, fmadd.s / fadd.s / fcvt.w.s / fcvt.s.w tren ket qua.
+    Du lieu: LCG rieng (seed 0x5EED1234), khong doi chuoi so cua T05..T10."""
+    p = Prog("t11_fpu_matrix", "FPU scalar <-> core ma tran: FPU ghi -> mlae32, fdiv / fsqrt / fmadd xen lenh ma tran, "
+             "msce32 -> flw", "Verify/fpga/tools/gen_system.py (golden ISS + fp32_ref)",
+             "A = X*s, B = Y+s tinh bang FPU roi nap tile ngay; 2 mfmacc.s + mfadd.s.mm xen fdiv / fsqrt / fmadd / "
+             "fmin / fmax / flt / fsgnjx; C ghi ra roi FPU doc lai ngay (fmadd C*s+bias, fcvt)")
+    X_AD, Y_AD, C2, D2, J_AD, S_AD = 0x100, 0x140, 0x0C0, 0x180, 0x1E0, 0x1F0
+    r = 0x5EED1234
+    for base in (X_AD, Y_AD):
+        for e in range(16):
+            r = lcg_next(r)
+            p.dmem[base + 4 * e] = fp_from_rand(r)
+    for k in range(4):
+        r = lcg_next(r)
+        v = fp_from_rand(r)
+        p.dmem[J_AD + 4 * k] = v & 0x7FFFFFFF if k == 2 else v       # J2 > 0 (fsqrt)
+    p.dmem[S_AD], p.dmem[S_AD + 4] = 0x3FC00000, 0x3E800000                  # s = 1.5, bias = 0.25
+    p.li(10, A_AD); p.li(11, B_AD); p.li(12, X_AD); p.li(13, Y_AD); p.li(15, C2)
+    p.put(e_addi(14, 0, 16), "addi x14, x0, 16")
+    p.put(e_flw(10, 0, S_AD), "flw  f10, 0x%03x(x0)      # s" % S_AD)
+    p.put(e_flw(11, 0, S_AD + 4), "flw  f11, 0x%03x(x0)      # bias" % (S_AD + 4))
+    for e in range(16):
+        p.put(e_flw(1, 12, 4 * e), "flw  f1, %d(x12)" % (4 * e))
+        p.put(e_fop(0x08, 2, 1, 10, 0), "fmul.s f2, f1, f10       # A = X * s")
+        p.put(e_fsw(2, 10, 4 * e), "fsw  f2, %d(x10)" % (4 * e))
+    for e in range(16):
+        p.put(e_flw(1, 13, 4 * e), "flw  f1, %d(x13)" % (4 * e))
+        p.put(e_fop(0x00, 2, 1, 10, 0), "fadd.s f2, f1, f10       # B = Y + s")
+        p.put(e_fsw(2, 11, 4 * e), "fsw  f2, %d(x11)" % (4 * e))
+    p.put(m_setm(4), "msettilemi 4"); p.put(m_setn(4), "msettileni 4"); p.put(m_setk(4), "msettileki 4")
+    p.put(m_ld(0, 2, TR0, 10, 14), "mlae32 tr0, (x10), x14    # A vua duoc FPU ghi")
+    p.put(m_ld(1, 2, TR1, 11, 14), "mlbe32 tr1, (x11), x14    # B vua duoc FPU ghi")
+    for k in range(4):
+        p.put(e_flw(20 + k, 0, J_AD + 4 * k), "flw  f%d, 0x%03x(x0)" % (20 + k, J_AD + 4 * k))
+    p.put(e_fop(0x0C, 24, 20, 21, 0), "fdiv.s f24, f20, f21     # FPU nhieu chu ky ngay truoc lenh ma tran")
+    p.put(m_zero(ACC0), "mzero acc0")
+    p.put(e_fop(0x2C, 25, 22, 0, 0), "fsqrt.s f25, f22")
+    p.put(m_mfmacc(ACC0, TR1, TR0), "mfmacc.s acc0, tr1, tr0")
+    p.put(e_r4(0x43, 26, 20, 21, 22, 0), "fmadd.s f26, f20, f21, f22   # ngay sau lenh ma tran")
+    p.put(m_mfmacc(ACC0, TR1, TR0), "mfmacc.s acc0, tr1, tr0   # cong don lan 2")
+    p.put(e_fop(0x14, 27, 20, 23, 0), "fmin.s f27, f20, f23")
+    p.put(e_fop(0x14, 28, 20, 23, 1), "fmax.s f28, f20, f23")
+    p.put(e_fop(0x50, 20, 20, 23, 1), "flt.s x20, f20, f23")
+    p.put(e_fop(0x10, 29, 22, 23, 2), "fsgnjx.s f29, f22, f23")
+    p.put(enc_ew(0, 2, 7, ACC0, ACC0, ACC1), "mfadd.s.mm acc1, acc0, acc0")
+    p.put(e_fop(0x0C, 30, 24, 25, 0), "fdiv.s f30, f24, f25     # dung f24 / f25 tinh truoc cac lenh ma tran")
+    p.put(m_st(2, 2, ACC0, 15, 14), "msce32 acc0, (x15), x14")
+    p.put(e_flw(3, 15, 0), "flw  f3, 0(x15)          # C[0][0] ngay sau msce32")
+    p.put(e_flw(4, 15, 60), "flw  f4, 60(x15)         # C[3][3]")
+    p.put(e_flw(5, 15, 24), "flw  f5, 24(x15)         # C[1][2]")
+    p.put(e_r4(0x43, 6, 3, 10, 11, 0), "fmadd.s f6, f3, f10, f11  # C*s + bias")
+    p.put(e_fop(0x00, 7, 4, 5, 0), "fadd.s f7, f4, f5")
+    p.put(e_fsw(6, 0, 0x200), "fsw  f6, 0x200(x0)")
+    p.put(e_fsw(7, 0, 0x204), "fsw  f7, 0x204(x0)")
+    p.put(e_fop(0x60, 21, 6, 0, 1), "fcvt.w.s x21, f6, rtz")
+    p.put(e_fop(0x68, 8, 21, 0, 0), "fcvt.s.w f8, x21")
+    p.put(e_fsw(8, 0, 0x208), "fsw  f8, 0x208(x0)")
+    p.li(16, D2)
+    p.put(m_st(2, 2, ACC1, 16, 14), "msce32 acc1, (x16), x14")
+    p.put(e_fop(0x70, 22, 30, 0, 0), "fmv.x.w x22, f30")
+    return p
+
+
 def programs():
-    """Theo thu tu tb_top (seed dung chung T05 -> T07 -> T08 -> T09 -> T10)."""
+    """Theo thu tu tb_top (seed dung chung T05 -> T07 -> T08 -> T09 -> T10); t11 dung LCG rieng."""
     D = TopData()
     t05 = p_t05(D)
     t06 = p_t06()
@@ -661,7 +790,7 @@ def programs():
     t08 = p_t08(D)
     t09 = p_t09(D)
     t10 = p_t10(D)
-    return [p_sys58(), t05, t06, t07, t08, t09, t10]
+    return [p_sys58(), t05, t06, t07, t08, t09, t10, p_t11()]
 
 
 # =============================================================================
@@ -684,14 +813,14 @@ def make(p, max_cycles=2_000_000):
     epi = p.epilogue()
     iss = golden(p, 4 * epi)
     st = iss.st
-    gx, gxc, gf = iss.snap                     # GPR / FPR luc doan ket thuc luu ra DMEM
+    gx, gxc, gf, gfc = iss.snap                # GPR / FPR luc doan ket thuc luu ra DMEM
     cases = []
     chk = []
     for r in range(1, 32):
         if gxc[r]:
             chk.append(["dmem", GPR_DUMP + 4 * r, gx[r], gxc[r], "x%d" % r])
     cases.append({"id": "GPR", "kind": "state", "desc": "GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)", "checks": chk})
-    chk = [["dmem", FPR_DUMP + 4 * r, gf[r], M32, "f%d" % r] for r in sorted(iss.fw)]
+    chk = [["dmem", FPR_DUMP + 4 * r, gf[r], gfc[r], "f%d" % r] for r in sorted(iss.fw) if gfc[r]]
     if chk:
         cases.append({"id": "FPR", "kind": "state", "desc": "FPR chuong trinh da ghi (luu ra 0x680..)", "checks": chk})
     chk = []
@@ -727,6 +856,7 @@ def make(p, max_cycles=2_000_000):
         "end": {"exit_code": 1, "mdone": iss.n_matrix},
         "progress": None,
         "info": p.info,
+        "cycles_check": getattr(p, "cycles_check", True),
         "body_words": body_end,
         "listing": {"%x" % (4 * i): a for i, a in enumerate(p.asm)},
         "cases": cases,

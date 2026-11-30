@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-r"""fpga_run: chay test 3 scenario tren board Kria (KR260 / KV260) voi bitstream rv32if_xif_soc.
+r"""fpga_run: chay test scenario 0-3 tren board Kria (KR260 / KV260) voi bitstream rv32if_xif_soc.
 
 Chep ca thu muc board/ len board (cung cap voi soc_host.py, da co san trong thu muc nay), nap
 bitstream (xem README.md cua Verify/fpga_test), roi:
 
-  sudo python3 fpga_run.py                    # ca 3 scenario
-  sudo python3 fpga_run.py --scenario 1       # 1, 2 va / hoac 3
+  sudo python3 fpga_run.py                    # ca 5 scenario
+  sudo python3 fpga_run.py --scenario 0       # 0, 1, 2, 3 va / hoac 4
   sudo python3 fpga_run.py --only madd.w.mm sys58 i8_8x8x8
   sudo -E python3 fpga_run.py --bit rv32if_xif_soc.bit     # Kria-PYNQ (.hwh cung thu muc)
-  sudo python3 fpga_run.py --f-soc 105.4 --f-cpu 154.2      # Fmax dung cho cot [b] cua scenario 3
+  sudo python3 fpga_run.py --f-soc 105.4 --f-cpu 154.2      # Fmax dung de tinh thoi gian scenario 3
 
+  0  quanh SoC         : s0/<test>/   image.hex (hoac imem / dmem.hex) + expect.json + sim.json
+                         thanh ghi, BRAM qua AXI BRAM Controller (mau, byte / halfword), 2 cong BRAM,
+                         watchdog, IRQ (chan irq doc qua GIC, SKIP neu Linux chan), clock pl_clk0
   1  tung lenh ma tran : s1/<lenh>/   image.hex + expect.json + sim.json   (58 lenh)
   2  he thong          : s2/<ten>/    imem.hex + dmem.hex + expect.json + sim.json + prog.lst
   3  nhan ma tran      : s3/<bai>/{matrix,rv32if}/ image.hex + expect.json + sim.json, bench.json
+  4  ngau nhien        : s4/r<k>/     imem.hex + dmem.hex + expect.json + sim.json + prog.lst (seed trong expect.json)
 
 Moi test: PS nap IMEM / DMEM qua AXI BRAM Controller, chay cac buoc trong expect.json (RUN, cho
 IRQ_STATUS, thao tac MREG / reset neu co), doc thanh ghi / MREG / DMEM, so voi golden. So CYCLES
@@ -41,10 +45,91 @@ import soc_host as H    # noqa: E402
 IMEM_WORDS = H.IMEM_BYTES // 4
 DMEM_WORDS = H.DMEM_BYTES // 4
 
+# Chan irq cua SoC -> pl_ps_irq0[0] = GIC ID 121 (SPI 89). Co pending cua ngat muc (level) bang muc chan
+# khi ngat chua duoc driver nao bat: GICD_ISPENDR3 bit 25 (GIC-400, distributor 0xF9010000).
+GICD_BASE, GICD_ISPENDR, IRQ_ID = 0xF9010000, 0x200, 121
+
+
+class GicPin:
+    """Doc muc chan irq qua GIC; None neu Linux khong cho map (CONFIG_IO_STRICT_DEVMEM) -> case IRQ_PIN SKIP."""
+
+    def __init__(self):
+        self.mem = None
+        try:
+            self.mem = H.DevMem(GICD_BASE, 0x1000)
+        except (OSError, ValueError):
+            self.mem = None
+
+    def read(self):
+        if self.mem is None:
+            return None
+        try:
+            return (self.mem.read(GICD_ISPENDR + 4 * (IRQ_ID // 32)) >> (IRQ_ID % 32)) & 1
+        except (OSError, ValueError):
+            return None
+
 
 class Runner:
     def __init__(self, soc, mhz):
         self.soc, self.mhz = soc, mhz
+        self.gic = None
+        self.sub = {}                                  # truy cap 8 / 16 bit vao IMEM / DMEM (WSTRB that)
+        for sp, bus in (("i", getattr(soc, "imem", None)), ("d", getattr(soc, "dmem", None))):
+            m = getattr(bus, "m", None)
+            try:
+                if hasattr(m, "array"):                # PYNQ MMIO (numpy)
+                    self.sub[sp] = {1: m.array.view("uint8"), 2: m.array.view("uint16")}
+                elif m is not None:                    # soc_host.DevMem: mmap cua /dev/mem
+                    mv = memoryview(m)
+                    self.sub[sp] = {1: mv.cast("B"), 2: mv.cast("H")}
+            except (TypeError, ValueError, AttributeError):
+                pass
+
+    def mem(self, sp):
+        return self.soc.imem if sp == "i" else self.soc.dmem
+
+    def write_sub(self, sp, addr, val, n):
+        """PS ghi n byte (1 / 2 / 4): lenh ghi 8 / 16 / 32 bit that -> AXI WSTRB tuong ung."""
+        if n == 4:
+            self.mem(sp).write(addr, val)
+            return
+        if sp not in self.sub:
+            raise RuntimeError("bus nay khong ghi duoc %d byte (chi DevMem / PYNQ)" % n)
+        self.sub[sp][n][addr // n] = val & ((1 << (8 * n)) - 1)
+
+    def irq_pin(self):
+        if hasattr(self.soc, "irq_pin"):              # mo phong (neu co)
+            return self.soc.irq_pin()
+        if self.gic is None:
+            self.gic = GicPin()
+        return self.gic.read()
+
+    def poll_irqst(self, mc):
+        limit = time.time() + 1.0 + 2.0 * mc / (self.mhz * 1e6)
+        v = 0
+        while time.time() < limit:
+            v = self.soc.r(H.IRQ_STATUS)
+            if v:
+                break
+        return v
+
+    def clock_khz(self, n):
+        """pl_clk0 (kHz) = n chu ky watchdog / thoi gian tu RUN = 1 toi luc IRQ_STATUS bao timeout."""
+        s = self.soc
+        s.stop()
+        s.w(H.IRQ_EN, 0)
+        s.w(H.MAX_CYCLES, n)
+        t0 = time.perf_counter()
+        s.w(H.CTRL, 1)
+        limit = t0 + 5.0 * n / (self.mhz * 1e6) + 1.0
+        while not s.r(H.IRQ_STATUS) & 2:
+            if time.perf_counter() > limit:
+                s.stop()
+                return None
+        dt = time.perf_counter() - t0
+        s.w(H.IRQ_STATUS, 3)
+        s.stop()
+        return int(round(n / dt / 1000.0))
 
     # ---- nap chuong trinh ----
     def load(self, d, exp):
@@ -124,6 +209,31 @@ class Runner:
                     ro["dmem"][a] = s.dmem.read(a)
             elif op == "stop":
                 s.stop()
+            elif op in ("fill", "verify"):                  # scenario 0: mau toan bo IMEM / DMEM
+                sp, words = st[1], C.pattern(st[1], st[2], st[3])
+                m = self.mem(sp)
+                if op == "fill":
+                    for i, w in enumerate(words):
+                        m.write(4 * i, w)
+                else:
+                    bad = [4 * i for i, w in enumerate(words) if m.read(4 * i) != w]
+                    ro["host"][st[4]] = len(bad)
+                    if bad:
+                        ro["host"][st[4] + "_at"] = bad[0]
+            elif op == "wmem":
+                self.write_sub(st[1], st[2], st[3], st[4])
+            elif op == "rmem":
+                ro["host"][st[3]] = self.mem(st[1]).read(st[2] & ~3)
+            elif op == "irq":
+                v = self.irq_pin()
+                if v is not None:
+                    ro["host"][st[1]] = v
+            elif op == "poll_irqst":
+                ro["host"][st[1]] = self.poll_irqst(mc)
+            elif op == "clock":
+                v = self.clock_khz(st[1])
+                if v is not None:
+                    ro["host"][st[2]] = v
             else:
                 raise ValueError("buoc khong biet: %r" % (st,))
         return ro
@@ -143,12 +253,12 @@ def list_dirs(root):
 
 def main(argv=None, soc=None, where="board"):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scenario", nargs="+", type=int, choices=[1, 2, 3], default=[1, 2, 3])
+    ap.add_argument("--scenario", nargs="+", type=int, choices=[0, 1, 2, 3, 4], default=[0, 1, 2, 3, 4])
     ap.add_argument("--only", nargs="+", help="chi chay cac test / bai co ten nay")
     ap.add_argument("--bit", help="nap bitstream bang PYNQ (Overlay) va dung PYNQ MMIO")
     ap.add_argument("--mhz", type=float, default=None, help="clock PL cua board (mac dinh trong manifest.json: 100)")
-    ap.add_argument("--f-soc", type=float, default=None, help="Fmax SoC co core ma tran, MHz (cot [b] scenario 3)")
-    ap.add_argument("--f-cpu", type=float, default=None, help="Fmax RV32IF mot minh, MHz (cot [b] scenario 3)")
+    ap.add_argument("--f-soc", type=float, default=None, help="Fmax SoC co core ma tran, MHz (thoi gian scenario 3)")
+    ap.add_argument("--f-cpu", type=float, default=None, help="Fmax RV32IF mot minh, MHz (thoi gian scenario 3)")
     ap.add_argument("--out", default=os.path.join(HERE, "results"))
     a = ap.parse_args(argv)
 
@@ -179,13 +289,23 @@ def main(argv=None, soc=None, where="board"):
         os.makedirs(os.path.dirname(logname), exist_ok=True)
         with open(logname, "w", encoding="utf-8") as f:
             f.write(C.test_log(exp, res, ro, where, sim, stamp))
+        comp = C.cycles_comparable(exp)
         same = sim is not None and sim.get("cycles") == res["cycles"]
-        allres.append(dict(C.summary_json(res), sim_cycles=(sim or {}).get("cycles"), cycles_match=same, dir=d))
+        allres.append(dict(C.summary_json(res), sim_cycles=(sim or {}).get("cycles") if comp else None,
+                           cycles_match=same, dir=d))
         print("  %-16s %-5s case %3d/%-3d diem %6d/%-6d CYCLES %9s (mo phong %s%s)" % (
             exp["name"], res["status"], res["case_pass"], res["case_total"], res["checks"] - res["bad"],
-            res["checks"], res["cycles"], (sim or {}).get("cycles"), "" if same else ", KHAC"))
+            res["checks"], res["cycles"], (sim or {}).get("cycles"), "" if same or not comp else ", KHAC"))
         return exp, res, sim
 
+    if 0 in a.scenario:
+        print("Scenario 0: phan quanh SoC (thanh ghi, BRAM qua AXI, 2 cong BRAM, IRQ, watchdog, clock)")
+        items = [one(os.path.join(HERE, "s0", n), os.path.join(a.out, "s0", n + ".log"))
+                 for n in man.get("s0", []) if want is None or n in want]
+        if items:
+            L, ok = C.report_s0(items, where)
+            report += L
+            summary.append("Scenario 0: %d / %d test PASS" % (ok, len(items)))
     if 1 in a.scenario:
         print("Scenario 1: tung lenh ma tran")
         items = [one(os.path.join(HERE, "s1", n), os.path.join(a.out, "s1", n + ".log"))
@@ -233,19 +353,28 @@ def main(argv=None, soc=None, where="board"):
             L, rows = C.report_s3(pairs, where, mhz, f_soc, f_cpu)
             report += L
             ok = sum(r["status"] == "PASS" for r in rows)
-            tm = sum(r["cycles_matrix"] for r in rows)
-            ts = sum(r["cycles_rv32if"] for r in rows)
-            summary.append("Scenario 3: %d / %d bai PASS, tong chu ky co %d / khong %d -> x%.1f, giam %.2f%% thoi gian"
-                           " (cung clock)" % (ok, len(rows), tm, ts, ts / tm if tm else 0, (1 - tm / ts) * 100 if ts else 0))
+            um = sum(r["us_matrix"] for r in rows)
+            us = sum(r["us_rv32if"] for r in rows)
+            summary.append("Scenario 3: %d / %d bai PASS, tong thoi gian theo Fmax co %.2f us / khong %.2f us -> x%.1f, "
+                           "giam %.2f%%" % (ok, len(rows), um, us, us / um if um else 0, (1 - um / us) * 100 if us else 0))
             with open(os.path.join(a.out, "s3_perf.csv"), "w", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
                 w.writeheader()
                 w.writerows(rows)
 
+    if 4 in a.scenario:
+        print("Scenario 4: chuong trinh ngau nhien (lenh + du lieu)")
+        items = [one(os.path.join(HERE, "s4", n), os.path.join(a.out, "s4", n + ".log"))
+                 for n in man.get("s4", []) if want is None or n in want]
+        if items:
+            L, ok = C.report_s4(items, where)
+            report += L
+            summary.append("Scenario 4: %d / %d chuong trinh ngau nhien PASS" % (ok, len(items)))
     mism = [r["name"] for r in allres if r["sim_cycles"] is not None and not r["cycles_match"]]
     report += ["", "#" * 118] + [" " + s for s in summary]
-    report.append(" CYCLES board = mo phong: %d / %d test%s" % (
-        len(allres) - len(mism), len(allres), "" if not mism else "  (khac: %s)" % ", ".join(mism)))
+    ncomp = sum(1 for r in allres if r["sim_cycles"] is not None)
+    report.append(" CYCLES board = mo phong: %d / %d test%s (khong so: scenario 0, t08 - phu thuoc thoi diem PS)" % (
+        ncomp - len(mism), ncomp, "" if not mism else "  (khac: %s)" % ", ".join(mism)))
     fails = [r["name"] for r in allres if r["status"] != "PASS"]
     report.append(" KET QUA CHUNG: %s" % ("PASS" if not fails else "FAIL (%s)" % ", ".join(fails)))
     report.append("#" * 118)

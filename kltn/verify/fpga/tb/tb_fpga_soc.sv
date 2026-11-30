@@ -21,6 +21,14 @@
 //       read_mreg            -> "RO mreg <reg> <hang> <beat> <val>" (8 x 4 x 4, qua MREG_SEL / MREG_DATA)
 //       read_dmem <addr> <n> -> "RO dmem <addr> <val>"
 //       stop                 CTRL = 0
+//     scenario 0 (phan quanh SoC; o day bo nho la backdoor, tb_fpga_bd.sv di qua AXI BRAM Controller that):
+//       fill <i|d> <mau> <seed>          PS ghi toan bo IMEM / DMEM theo mau (board/fpga_check.py pattern())
+//       verify <i|d> <mau> <seed> <tag>  PS doc lai, dem word sai -> "RO host <tag> <so word sai>"
+//       wmem <i|d> <dia chi> <gia tri> <1|2|4>   PS ghi 1 / 2 / 4 byte (byte lane theo dia chi)
+//       rmem <i|d> <dia chi> <tag>       PS doc 1 word -> "RO host <tag> <word>"
+//       irq <tag>                        muc chan irq -> "RO host <tag> 0|1"
+//       poll_irqst <tag>                 doc IRQ_STATUS toi khi != 0 (khong xoa) -> "RO host <tag> <gia tri>"
+//       clock <n> <tag>                  chi board (do pl_clk0): bo qua
 //   +trace        in "CT_INSN run=<k> pc=<pc> insn=<w> acc=<0|1> t=<chu ky vao EX> ex=<so chu ky o EX>
 //                 core=<matrix_valid -> matrix_done>" cho moi lenh ma tran (opcode 0x2B) qua CV-X-IF.
 //                 t, ex, core tinh bang chu ky clock tu luc core ra khoi reset (cung goc voi CYCLES).
@@ -141,11 +149,50 @@ module tb_fpga_soc;
 
     // ---------------- Job ----------------
     logic [31:0] img [0:DMEM_WORDS-1];
-    int          fd, max_cycles, guard, n;
-    string       jobfile, cmd, s1;
+    int          fd, max_cycles, guard, n, k1;
+    string       jobfile, cmd, s1, s2, s3;
     reg [8*512-1:0] line;                 // $fgets cua Icarus can bien reg
     logic [31:0] a1, a2, v;
     bit          ok;
+
+    // ---- scenario 0: mau bo nho, cung cong thuc voi pattern() cua board/fpga_check.py ----
+    task automatic mem_pattern(input string sp, input string pat, input logic [31:0] seed, input bit verify,
+                               input string tag);
+        logic [31:0] x, w, got, base, first;
+        int nw, nerr;
+        nw = (sp == "i") ? IMEM_WORDS : DMEM_WORDS;
+        base = (sp == "i") ? 32'hA001_0000 : 32'hA002_0000;
+        x = seed; nerr = 0; first = 0;
+        for (int i = 0; i < nw; i++) begin
+            if (pat == "addr")      w = base + 4 * i;
+            else if (pat == "inv")  w = ~(base + 4 * i);
+            else if (pat == "chk")  w = (i & 1) ? 32'hAAAA_AAAA : 32'h5555_5555;
+            else if (pat == "chkn") w = (i & 1) ? 32'h5555_5555 : 32'hAAAA_AAAA;
+            else begin x = x * 32'd1664525 + 32'd1013904223; w = x; end
+            if (!verify) begin
+                if (sp == "i") u_imem.mem[i] = w; else u_dmem.mem[i] = w;
+            end else begin
+                got = (sp == "i") ? u_imem.mem[i] : u_dmem.mem[i];
+                if (got !== w) begin
+                    if (nerr == 0) first = 4 * i;
+                    nerr++;
+                end
+            end
+        end
+        if (verify) begin
+            $display("RO host %s %08h", tag, nerr);
+            if (nerr) $display("RO host %s_at %08h", tag, first);
+        end
+    endtask
+
+    task automatic mem_write_sub(input string sp, input logic [31:0] a, input logic [31:0] val, input int nb);
+        int idx;
+        logic [31:0] w;
+        idx = (sp == "i") ? ((a & 32'h3FFF) >> 2) : ((a & 32'hFFFF) >> 2);
+        w = (sp == "i") ? u_imem.mem[idx] : u_dmem.mem[idx];
+        for (int b = 0; b < nb; b++) w[8 * ((a + b) & 3) +: 8] = val[8 * b +: 8];
+        if (sp == "i") u_imem.mem[idx] = w; else u_dmem.mem[idx] = w;
+    endtask
 
     task automatic load_file(input string f, input bit to_i, input bit to_d);
         for (int i = 0; i < DMEM_WORDS; i++) img[i] = 32'h0;
@@ -245,6 +292,29 @@ module tb_fpga_soc;
                     $display("RO dmem %08h %08h", a1 + 4 * i, u_dmem.mem[((a1 & 32'hFFFF) >> 2) + i]);
             end else if (cmd == "stop") begin
                 axi_write(CTRL, 0);
+            end else if (cmd == "fill") begin
+                void'($sscanf(line, "%s %s %s %h", cmd, s1, s2, a1));
+                mem_pattern(s1, s2, a1, 0, "");
+            end else if (cmd == "verify") begin
+                void'($sscanf(line, "%s %s %s %h %s", cmd, s1, s2, a1, s3));
+                mem_pattern(s1, s2, a1, 1, s3);
+            end else if (cmd == "wmem") begin
+                void'($sscanf(line, "%s %s %h %h %d", cmd, s1, a1, a2, k1));
+                mem_write_sub(s1, a1, a2, k1);
+            end else if (cmd == "rmem") begin
+                void'($sscanf(line, "%s %s %h %s", cmd, s1, a1, s2));
+                v = (s1 == "i") ? u_imem.mem[(a1 & 32'h3FFF) >> 2] : u_dmem.mem[(a1 & 32'hFFFF) >> 2];
+                $display("RO host %s %08h", s2, v);
+            end else if (cmd == "irq") begin
+                void'($sscanf(line, "%s %s", cmd, s1));
+                $display("RO host %s %08h", s1, {31'b0, irq});
+            end else if (cmd == "poll_irqst") begin
+                void'($sscanf(line, "%s %s", cmd, s1));
+                v = 0;
+                for (guard = 0; guard < max_cycles + 10000 && v == 0; guard++) axi_read(IRQ_STATUS, v);
+                $display("RO host %s %08h", s1, v);
+            end else if (cmd == "clock") begin
+                // chi board
             end else begin
                 $display("CT_ERROR lenh job khong biet: %s", cmd);
             end

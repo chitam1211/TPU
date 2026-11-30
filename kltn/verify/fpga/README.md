@@ -1,17 +1,20 @@
 # Verify/fpga — test nạp xuống FPGA (KR260, SoC RV32IF + CV-X-IF + core ma trận)
 
-Ba scenario chạy trên board Kria với bitstream `rv32if_xif_soc` (repo `C:\D\EA+\github\kltn`, nhánh
+Năm scenario (0–4) chạy trên board Kria với bitstream `rv32if_xif_soc` (repo `C:\D\EA+\github\kltn`, nhánh
 `soc-tile-ls-fast`, `fpga/soc_xif`). Lệnh và dữ liệu giống các testbench SV:
 
 | Scenario | Nội dung | Tương ứng testbench SV | Số test |
 |---|---|---|---|
+| 0 | Phần quanh SoC: thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cổng BRAM, IRQ, watchdog, clock | `tools/gen_board.py` (kỳ vọng theo mô tả thanh ghi của `rv32if_xif_soc.v`) | 5 test |
 | 1 | Từng lệnh ma trận (normal + edge) | `Verify/matrix/sv/<lệnh>/tb_*.sv` (qua test C `Verify/matrix/ctest/tests/<lệnh>/test.c`) | 58 lệnh, 582 case |
-| 2 | Hệ thống RV32IF + core ma trận nối qua CV-X-IF | `Verify/system/tb_system/tb_system.sv`, `Verify/system/tb_top/tb_top.sv` T05–T10 | 7 chương trình |
+| 2 | Hệ thống RV32IF + core ma trận nối qua CV-X-IF | `Verify/system/tb_system/tb_system.sv`, `Verify/system/tb_top/tb_top.sv` T05–T10, `t11_fpu_matrix` (FPU ↔ core ma trận) | 8 chương trình |
 | 3 | Nhân ma trận: RV32IF có core ma trận vs không có | `Verify/system/bench` (10 bài `kltn/sw/matrix`) | 10 bài × 2 bản |
+| 4 | Chương trình ngẫu nhiên (lệnh + dữ liệu), RV32IF + core ma trận | `tools/gen_random.py`, golden ISS | 100 chương trình × 200 lệnh |
 
 Phần RV32I / RV32F từng lệnh (và `tb_top` T01–T04, chỉ có lệnh scalar) không nằm trong thư mục này.
 
 Mục tiêu:
+- **Scenario 0**: đường PS → SmartConnect → thanh ghi / AXI BRAM Controller → BRAM, chân irq, watchdog và clock của board hoạt động đúng (điều kiện để tin kết quả 1–3).
 - **Scenario 1, 2**: kết quả đúng (so từng word với golden) và số chu kỳ của từng lệnh.
 - **Scenario 3**: thời gian chạy khi có và khi không có core ma trận, nhanh hơn bao nhiêu lần và cải thiện bao nhiêu %.
 
@@ -39,9 +42,15 @@ là 87 chu kỳ ở đó, còn trên RTL của bitstream là 41.
 |---|---|
 | `tools/build_fpga.py` | (PC) build C / sinh chương trình, mô phỏng SoC, kiểm tra, đóng gói vào `board/`, ghi `sim_report.txt` |
 | `tools/gen_system.py` | (PC) chương trình scenario 2 (chuyển từ `tb_system` / `tb_top`) + golden ISS Python |
+| `tools/gen_random.py` | (PC) scenario 4: sinh chương trình ngẫu nhiên có ràng buộc theo seed, loại chương trình mà golden không xác định |
+| `tools/gen_board.py` | (PC) scenario 0: 5 test phần quanh SoC (thanh ghi, BRAM qua AXI, 2 cổng BRAM, watchdog / IRQ, clock) |
+| `tools/bd_sim.py` | (PC) chạy mọi job của `board/` trên **block design của board** (Vivado xsim, PS = VIP), kiểm bằng `fpga_check.py` |
+| `bd/sim_board_bd.tcl` | (Vivado) dựng block design bằng `kltn/fpga/soc_xif/tcl/build_soc_xif.tcl` chế độ `bd`, gắn `tb_fpga_bd.sv`, chạy xsim |
+| `tb/tb_fpga_bd.sv` | testbench block design: đóng vai phần mềm trên ARM qua API của Zynq UltraScale+ VIP (HPM0, `pl_ps_irq0`) |
 | `tools/board_sim.py` | (PC) chạy **chính** `board/fpga_run.py` trên RTL (`SimSoc` của repo) để thử script board |
 | `tb/tb_fpga_soc.sv` | testbench: `rv32if_xif_soc` + `bram_tdp_model`, đóng vai PS, chạy cùng các bước như board, trace chu kỳ |
 | `board/` | **chép cả thư mục này lên board**: `fpga_run.py`, `fpga_check.py`, `soc_host.py` (bản chép từ repo), `manifest.json`, `s1/`, `s2/`, `s3/` |
+| `board/s0/<test>/` | `image.hex` (hoặc `imem.hex` + `dmem.hex`), `expect.json`, `sim.json` |
 | `board/s1/<lệnh>/` | `image.hex`, `expect.json` (golden), `sim.json` (CYCLES + chu kỳ từng lệnh khi mô phỏng) |
 | `board/s2/<tên>/` | `imem.hex`, `dmem.hex`, `prog.lst` (listing), `expect.json`, `sim.json` |
 | `board/s3/<bài>/` | `bench.json`, `matrix/` và `rv32if/` (mỗi thư mục: `image.hex`, `expect.json`, `sim.json`) |
@@ -57,7 +66,18 @@ trong WSL và Icarus Verilog 12 (`C:\msys64\ucrt64\bin`).
 cd C:\D\EA+\KLTN
 python Verify\fpga\tools\build_fpga.py -j 6       # ~10 phút, -> board/, sim_report.txt, KET QUA MO PHONG: PASS
 python Verify\fpga\tools\board_sim.py             # thử fpga_run.py trên RTL (bỏ qua t08 / t09)
+python Verify\fpga\tools\bd_sim.py                # mọi job trên block design của board (Vivado xsim, chạy riêng)
 ```
+
+### Mô phỏng block design của board (`bd_sim.py`)
+
+`tb_fpga_soc.sv` (Icarus) mô phỏng SoC với mô hình BRAM, PS đọc / ghi bộ nhớ bằng backdoor. `bd_sim.py` chạy
+**cùng job, cùng `expect.json`, cùng code kiểm** trên đúng block design dùng để build bitstream
+(`build_soc_xif.tcl` chế độ `bd`): PS là Zynq UltraScale+ VIP, còn SmartConnect, AXI BRAM Controller,
+Block Memory Generator, proc_sys_reset là IP thật. Mọi thao tác của PS đi qua HPM0 32 bit như trên board:
+nạp chương trình bằng burst rồi đọc lại, đọc kết quả DMEM, ghi byte / halfword (WSTRB), thanh ghi qua
+SmartConnect; kết thúc chờ bằng chân `pl_ps_irq0` của PS. `CYCLES` được so với Icarus (`sim.json`).
+Kết quả: `build/bd_sim/report.txt` (cùng định dạng `board_report.txt`). Chạy Vivado một mình (16 GB RAM).
 
 `build_fpga.py --only <tên ...>` chỉ build lại vài test. Danh sách test trong `manifest.json` chỉ
 được cập nhật khi chạy không có `--only`.
@@ -73,7 +93,7 @@ Bản này build từ `857249c` cộng 4 file FP MAC chưa commit; 4 file đó �
 ```bash
 scp -r Verify/fpga/board ubuntu@<ip-board>:~/fpga_test        # từ PC (hoặc chép bằng USB)
 cd ~/fpga_test
-sudo python3 fpga_run.py                         # cả 3 scenario (~1-2 phút)
+sudo python3 fpga_run.py                         # cả 5 scenario (~2-3 phút)
 sudo python3 fpga_run.py --scenario 3            # chỉ scenario 3
 sudo python3 fpga_run.py --only mfmacc.s sys58   # vài test
 ```
@@ -85,12 +105,12 @@ Kết quả nằm trong `results/`:
 
 | File | Nội dung |
 |---|---|
-| `board_report.txt` | bảng tổng kết 3 scenario + chi tiết chu kỳ từng case / từng lệnh |
+| `board_report.txt` | bảng tổng kết scenario 0–3 + chi tiết chu kỳ từng case / từng lệnh |
 | `board_results.json` | từng test: PASS/FAIL, số case / điểm đúng, CYCLES board, CYCLES mô phỏng, khớp hay không |
 | `s1_cycles.csv` | scenario 1: lệnh, case, EX, core (lệnh được kiểm tra của từng case) |
 | `s2_cycles.csv` | scenario 2: mọi lệnh ma trận đã chạy (PC, lệnh, chu kỳ vào EX, EX, core) |
-| `s3_perf.csv` | scenario 3: chu kỳ / thời gian có và không có core ma trận, x, % |
-| `s1/*.log`, `s2/*.log`, `s3/*.log` | PASS/FAIL từng case, từng word sai (expected / actual) |
+| `s3_perf.csv` | scenario 3: chu kỳ, Fmax, thời gian có và không có core ma trận, x, % |
+| `s0/*.log`, `s1/*.log`, `s2/*.log`, `s3/*.log` | PASS/FAIL từng case, từng word sai (expected / actual) |
 
 Một test PASS khi mọi điểm kiểm tra đúng, SoC báo halted, không timeout và `EXIT_CODE = 1`.
 Kết luận chung đọc ở cuối `board_report.txt`: `KET QUA CHUNG` và `CYCLES board = mo phong: n / n test`.
@@ -104,6 +124,23 @@ Kết luận chung đọc ở cuối `board_report.txt`: `KET QUA CHUNG` và `CY
   trên A53 (ghi trong log, dòng `Thong tin: stop_status / stop_mdone`), nên không tính PASS/FAIL theo nó.
 
 ## Các scenario
+
+### Scenario 0 — phần quanh SoC trên board
+
+Kiểm phần mà scenario 1–3 đi qua nhưng không kiểm riêng. Giá trị mong đợi viết theo mô tả thanh ghi ở đầu
+`kltn/rtl/core_matrix_xif/rv32if_xif_soc.v`, không lấy từ mô phỏng. Chương trình của `b03` có golden ISS.
+
+| Test | Kiểm tra gì |
+|---|---|
+| `b01_regs` | ID, CONFIG, giá trị khi core trong reset; thanh ghi RW đọc lại đúng (bit không dùng = 0); thanh ghi RO bỏ qua lệnh ghi; offset ≥ 0x40 đọc 0; RUN; IRQ_STATUS done và W1C từng bit; bit exit giữ sau RUN = 0; chạy lại không nạp lại → cùng CYCLES; chân irq theo IRQ_EN |
+| `b02_mem` | PS ghi / đọc **toàn bộ** IMEM 16 KB và DMEM 64 KB với 5 mẫu (địa chỉ, đảo, bàn cờ ×2, LCG), IMEM ghi trước DMEM để phát hiện hai vùng đè nhau; ghi byte / halfword / word (WSTRB) và word lân cận không đổi |
+| `b03_dualport` | BRAM 2 cổng: PS ghi (cổng A, cả byte / halfword) → core đọc (cổng B) bằng `lw/lb/lbu/lh/lhu`; core ghi `sb/sh/sw` (cả cuối DMEM 0xFFFx) → PS đọc; PS đọc DMEM 2 lần trong lúc core đang ghi chính ô đó |
+| `b04_watchdog_irq` | chương trình không kết thúc: MAX_CYCLES → timeout (core vẫn chạy), IRQ_STATUS / STATUS, W1C, IRQ_EN che / mở chân irq, MAX_CYCLES = 0 tắt watchdog |
+| `b05_clock` | (chỉ board) tần số `pl_clk0` = MAX_CYCLES / thời gian thực, phải 100 MHz ± 2 % |
+
+Case `IRQ_PIN` và `CLK` là tùy chọn: nơi chạy không đo được thì ghi SKIP, không tính FAIL. Trên board, chân irq
+được đọc qua cờ pending của GIC (ID 121, `GICD_ISPENDR3` bit 25) nếu Linux cho map `/dev/mem` vùng GIC.
+Trên board, `wmem` là lệnh ghi 8 / 16 bit thật của A53; trên block design là 1 beat 32 bit với WSTRB từng phần.
 
 ### Scenario 1 — từng lệnh
 
@@ -131,11 +168,29 @@ bằng đoạn kết thúc. Đoạn này ghi x1..x31 ra 0x604.., f0..f31 ra 0x68
 | `t08_host_mreg` | T08 | PS ghi tr0 / tr1 qua `MREG_SEL` / `MREG_DATA` khi chương trình đang chờ cờ, đọc lại, truy cập ngoài phạm vi |
 | `t09_reset` | T09 | PS hạ RUN khi `mmacc` đang chạy, kiểm tra trạng thái reset, chạy lại → kết quả đúng |
 | `t10_illegal` | T10 | tile M = 5: `mmacc` / `msce32` illegal không ghi; 2 `mmacc` giống hệt liên tiếp |
+| `t11_fpu_matrix` | mới (`gen_system.py`) | FPU ↔ core ma trận: `fmul.s`/`fadd.s` + `fsw` rồi `mlae32`/`mlbe32` ngay sau; `fdiv.s`/`fsqrt.s`/`fmadd.s` ngay trước / sau lệnh ma trận, giá trị `f` giữ qua lệnh ma trận; `msce32` rồi `flw` ngay sau, `fmadd.s`/`fcvt.w.s`/`fcvt.s.w` trên kết quả |
 
-Golden là ISS Python (RV32I + `flw` / `fsw` / `fadd.s` / `fcvt.w.s` + 58 lệnh ma trận qua `ctgen.MxState`).
+Golden là ISS Python (RV32I + RV32F qua `fp32_ref.py` + 58 lệnh ma trận qua `ctgen.MxState`).
 Với `sys58`, trạng thái 8 thanh ghi ma trận sau từng lệnh trong 68 lệnh khớp hoàn toàn
 `Verify/system/tb_system/dut_trace.txt` (lần chạy lockstep PASS của `tb_system`). Điểm kiểm tra gồm
 GPR, FPR đã ghi, DMEM 0x000–0x3FF, 8 thanh ghi ma trận (đọc qua MREG), CSR tile, `MDONE_CNT`.
+
+### Scenario 4 — chương trình ngẫu nhiên
+
+`tools/gen_random.py` sinh mỗi chương trình từ một seed (ghi trong `expect.json`, tái tạo được):
+- **Mở đầu:** `x25` = stride tile (16 / 32 / 64), `x26`/`x27`/`x28` = 3 vùng tile (DMEM 0x000 / 0x100 / 0x200), `x30` = vùng scalar
+  (0x300), mọi GPR khác = giá trị ngẫu nhiên, `f0..f31` = `flw` từ 0x300.., 8 thanh ghi ma trận nạp đầy (tile 4×4×4).
+- **Thân (200 lệnh):** RV32I (ALU, `lui`/`auipc`, load / store byte / half / word, nhánh / `jal` nhảy tới), RV32F đủ loại với rm
+  ngẫu nhiên, đủ 58 lệnh ma trận: tile ngẫu nhiên (cả vượt giới hạn), load / store 8 / 32 bit, `mmacc*` / `mfmacc.s`, 27 lệnh EW,
+  misc / slide / `mrelease`. Thêm cặp lệnh kề nhau: store ma trận → `lw`/`flw` cùng vùng, store scalar → load ma trận cùng
+  vùng, `mmovw.x.m` → lệnh dùng ngay kết quả.
+- **Dữ liệu:** DMEM 1 KB ngẫu nhiên: số 32 bit, số nhỏ, byte int8, FP32 thường và đặc biệt (±0, ±inf, NaN, subnormal).
+- **Ràng buộc:** địa chỉ luôn trong 0x000–0x3FF (thanh ghi cơ sở không bị ghi đè), nhánh chỉ nhảy tới, lớp thanh ghi ma trận
+  đúng như test từng lệnh. Chương trình có nhánh / lệnh ma trận phụ thuộc phần tử agnostic bị loại, sinh lại với seed khác.
+
+100 chương trình phủ đủ 58 / 58 loại lệnh ma trận, ~4500 lệnh RV32F, ~900 nhánh, ~1000 cặp hazard ở trên. Điểm kiểm tra như
+scenario 2 (GPR, FPR, DMEM 0x000–0x3FF, 8 thanh ghi ma trận, CSR tile, `MDONE_CNT`). Đổi số lượng: `build_fpga.py --s4-count N
+--s4-len L --s4-seed S`.
 
 ### Scenario 3 — có / không có core ma trận
 
@@ -143,13 +198,18 @@ GPR, FPR đã ghi, DMEM 0x000–0x3FF, 8 thanh ghi ma trận (đọc qua MREG), 
 - **có core ma trận**: `kltn/sw/matrix/matmul.c`, chạy lệnh ma trận qua CV-X-IF.
 - **không có**: `matmul_scalar.c`, chỉ lệnh RV32IF. Int8 nhân bằng `__mulsi3` vì core không có extension M; fp32 dùng một `fmadd.s` cho mỗi tích. Bản này kiểm thêm `MDONE_CNT = 0`.
 
-Kết quả C của cả hai bản được so từng bit. Báo cáo có hai cách tính thời gian:
+Kết quả C của cả hai bản được so từng bit. RV32IF một mình (không có core ma trận) đạt Fmax cao hơn, nên so
+**thời gian thực thi, mỗi hệ ở Fmax của mình**, không so số chu kỳ ở cùng clock:
 
 | | có core ma trận | không có core ma trận |
 |---|---|---|
-| **[a]** đo trên board, cùng clock | CYCLES / 100 MHz | CYCLES / 100 MHz |
-| **[b]** mỗi hệ ở Fmax của mình | CYCLES / 105.4 MHz (Fmax SoC, run `20261125_194009`, WNS 0.514 ns @ 100 MHz) | CYCLES / 154.2 MHz (Fmax RV32IF một mình, OOC, run `20261125_142834`) |
+| Fmax (Vivado) | 105.4 MHz (SoC, run `20261125_194009`, WNS 0.514 ns @ 100 MHz) | 154.2 MHz (RV32IF một mình, OOC, run `20261125_142834`) |
+| thời gian | `t_có = CYCLES / 105.4 MHz` | `t_không = CYCLES / 154.2 MHz` |
 
-`x = t_không / t_có`, `cải thiện % = (1 − t_có / t_không) × 100`. Có thể đổi Fmax bằng
-`fpga_run.py --f-soc ... --f-cpu ...` (hoặc `build_fpga.py`). Lưu ý: 154.2 MHz là kết quả OOC của
-riêng core, chưa có bộ nhớ và AXI của SoC.
+`x = t_không / t_có`, `cải thiện % = (1 − t_có / t_không) × 100`. CYCLES đo trên board (cả 2 bản chạy cùng
+bitstream ở `pl_clk0` 100 MHz; số chu kỳ không phụ thuộc clock), Fmax lấy từ báo cáo timing. Đổi Fmax bằng
+`fpga_run.py --f-soc ... --f-cpu ...` (hoặc `build_fpga.py`, `run_bench.py`). 154.2 MHz là kết quả OOC của riêng
+core, chưa có bộ nhớ và AXI của SoC, nên phép so đang ưu ái phía RV32IF (% cải thiện thực tế chỉ bằng hoặc tốt hơn).
+
+Kết quả (mô phỏng = board): tổng 10 bài 114.50 µs so với 5674.70 µs, nhanh hơn 49.6 lần, giảm 97.98 % thời gian;
+core ma trận nhanh hơn ở mọi bài, ít lợi nhất `f32_5x7x9` (nhanh hơn 3.0 lần, giảm 67.2 %).

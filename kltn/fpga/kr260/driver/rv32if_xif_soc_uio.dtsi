@@ -1,0 +1,55 @@
+// Overlay rv32if_xif_soc + UIO cho FPGA_Driver.c (Kria KR260 / KV260).
+// = kltn/fpga/soc_xif/sw/linux/rv32if_xif_soc.dtsi (nap bitstream, pl_clk0 100 MHz, HPM0 32 bit)
+//   + 3 node "generic-uio": rvm_regs (thanh ghi + ngat pl_ps_irq0[0] = SPI 89, muc cao), rvm_imem, rvm_dmem.
+// Bien dich tren board:  dtc -@ -O dtb -o rv32if_xif_soc_uio.dtbo rv32if_xif_soc_uio.dtsi
+// Can: uio_pdrv_genirq voi of_id=generic-uio TRUOC khi nap overlay (xem README.md).
+// soc_host.py / fpga_run.py (dung /dev/mem) van chay duoc voi overlay nay.
+/dts-v1/;
+/plugin/;
+/ {
+    fragment@0 {
+        target = <&fpga_full>;
+        overlay0: __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            firmware-name = "rv32if_xif_soc.bin";
+            pid = <0x0>;
+            resets = <&zynqmp_reset 116>, <&zynqmp_reset 117>, <&zynqmp_reset 118>, <&zynqmp_reset 119>;
+            uid = <0x0>;
+        };
+    };
+    fragment@1 {
+        target = <&amba>;
+        overlay1: __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            afi0: afi0 {
+                compatible = "xlnx,afi-fpga";
+                config-afi = <0 0>, <1 0>, <2 0>, <3 0>, <4 0>, <5 0>, <6 0>, <7 0>,
+                             <8 0>, <9 0>, <10 0>, <11 0>, <12 0>, <13 0>, <14 0x0>, <15 0x0>;
+            };
+            clocking0: clocking0 {
+                #clock-cells = <0>;
+                assigned-clock-rates = <100000000>;
+                assigned-clocks = <&zynqmp_clk 71>;
+                clock-output-names = "fabric_clk";
+                clocks = <&zynqmp_clk 71>;
+                compatible = "xlnx,fclk";
+            };
+            rvm_regs: rvm_regs@a0000000 {
+                compatible = "generic-uio";
+                reg = <0x0 0xa0000000 0x0 0x1000>;
+                interrupt-parent = <&gic>;
+                interrupts = <0 89 4>;            /* SPI 89 = ID 121 = pl_ps_irq0[0], level high */
+            };
+            rvm_imem: rvm_imem@a0010000 {
+                compatible = "generic-uio";
+                reg = <0x0 0xa0010000 0x0 0x4000>;
+            };
+            rvm_dmem: rvm_dmem@a0020000 {
+                compatible = "generic-uio";
+                reg = <0x0 0xa0020000 0x0 0x10000>;
+            };
+        };
+    };
+};

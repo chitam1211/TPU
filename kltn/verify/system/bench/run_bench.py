@@ -16,7 +16,8 @@ Thoi gian = CYCLES / tan so. Tan so lay tu bao cao Vivado (--f-soc, --f-cpu, MHz
   --f-soc  Fmax cua SoC co core ma tran (reports/vivado/runs/*soc_xif*/soc_summary.txt)
   --f-cpu  Fmax cua RV32IF mot minh (run_vivado_kv260.ps1 -core_if_xif)
 
-  python Verify\system\bench\run_bench.py --f-soc 103.0 --f-cpu 150
+  python Verify\system\bench\run_bench.py                          # Fmax mac dinh 105.4 / 154.2 MHz
+  python Verify\system\bench\run_bench.py --f-soc 105.4 --f-cpu 154.2
 Ket qua: Verify/system/bench/results.csv, bench.log; chuong trinh trong Verify/system/bench/build/.
 """
 import argparse
@@ -35,7 +36,11 @@ import run_ctests as R  # noqa: E402
 
 REPO = R.REPO
 sys.path.insert(0, os.path.join(REPO, "scripts"))
-from run_matrix_sw import CASES, make_case, fma32  # noqa: E402
+from run_matrix_sw import CASES as _ALL_CASES, make_case, fma32  # noqa: E402
+
+# Chi cac bai GEMM (i8 / f32) co ca ban scalar; bo cac bai mix_* (FPU + ma tran, khong co ban chi RV32IF).
+# Cac bai mix_* nam sau 10 bai GEMM trong CASES cua repo, nen chuoi so ngau nhien cua 10 bai khong doi.
+CASES = {n: v for n, v in _ALL_CASES.items() if v[0] in ("i8", "f32")}
 
 SW = os.path.join(REPO, "sw", "matrix")
 BUILD = os.path.join(HERE, "build")
@@ -59,6 +64,9 @@ def make(name, rng):
     """make_case cua repo + lay lai A, B (cung chuoi so ngau nhien) de tinh ket qua scalar."""
     state = rng.getstate()
     src, expect_mx, (M, N, K) = make_case(name, rng)
+    if isinstance(expect_mx, dict):                             # repo moi: {"C": [M*N word]}
+        flat = expect_mx["C"]
+        expect_mx = [flat[i * N:(i + 1) * N] for i in range(M)]
     after = rng.getstate()
     rng2 = random.Random()
     rng2.setstate(state)
@@ -107,8 +115,8 @@ def build(tools, d, src, lib):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cases", nargs="*")
-    ap.add_argument("--f-soc", type=float, default=None, help="MHz cua SoC co core ma tran")
-    ap.add_argument("--f-cpu", type=float, default=None, help="MHz cua RV32IF mot minh")
+    ap.add_argument("--f-soc", type=float, default=105.4, help="Fmax SoC co core ma tran, MHz (Vivado)")
+    ap.add_argument("--f-cpu", type=float, default=154.2, help="Fmax RV32IF mot minh, MHz (Vivado)")
     ap.add_argument("--max-cycles", type=int, default=20_000_000)
     a = ap.parse_args()
 
@@ -135,17 +143,13 @@ def main():
         ok = bm == 0 and bs == 0 and em and es and ns_ == 0
         fails += not ok
         row = {"case": name, "M": M, "N": N, "K": K, "status": "PASS" if ok else "FAIL",
-               "cycles_matrix": cm, "cycles_scalar": cs, "speedup_cycles": cs / cm if cm else 0,
-               "matrix_insns": nm_, "C_wrong_matrix": bm, "C_wrong_scalar": bs}
-        if a.f_soc and a.f_cpu:
-            row["us_matrix"] = cm / a.f_soc
-            row["us_scalar"] = cs / a.f_cpu
-            row["speedup_time"] = row["us_scalar"] / row["us_matrix"]
+               "cycles_matrix": cm, "cycles_scalar": cs, "matrix_insns": nm_, "C_wrong_matrix": bm, "C_wrong_scalar": bs,
+               "us_matrix": cm / a.f_soc, "us_scalar": cs / a.f_cpu}
+        row["speedup_time"] = row["us_scalar"] / row["us_matrix"] if cm else 0
+        row["improve_pct"] = (1 - row["us_matrix"] / row["us_scalar"]) * 100 if cs else 0
         rows.append(row)
-        line = "%-13s %-4s  matrix %7d chu ky  scalar %8d chu ky  x%5.1f (chu ky)" % (
-            name, row["status"], cm, cs, row["speedup_cycles"])
-        if "us_matrix" in row:
-            line += "   %8.2f us vs %9.2f us  x%5.1f (thoi gian)" % (row["us_matrix"], row["us_scalar"], row["speedup_time"])
+        line = "%-13s %-4s  matrix %7d chu ky = %8.2f us   scalar %8d chu ky = %9.2f us   x%5.1f, giam %6.2f%%" % (
+            name, row["status"], cm, row["us_matrix"], cs, row["us_scalar"], row["speedup_time"], row["improve_pct"])
         if not ok:
             line += "   [C sai: matrix %d, scalar %d; ket thuc: %s/%s; lenh ma tran trong scalar: %d]" % (bm, bs, em, es, ns_)
         print(line)
@@ -153,12 +157,14 @@ def main():
 
     tm = sum(r["cycles_matrix"] for r in rows)
     ts = sum(r["cycles_scalar"] for r in rows)
-    tail = ["TONG %d bai: matrix %d chu ky, scalar %d chu ky, x%.1f (chu ky)" % (len(rows), tm, ts, ts / tm)]
-    if a.f_soc and a.f_cpu:
-        tail.append("Thoi gian: matrix %.2f us @ %.1f MHz, scalar %.2f us @ %.1f MHz, x%.1f" % (
-            tm / a.f_soc, a.f_soc, ts / a.f_cpu, a.f_cpu, (ts / a.f_cpu) / (tm / a.f_soc)))
-        slow = [r["case"] for r in rows if r["speedup_time"] <= 1.0]
-        tail.append("Core ma tran nhanh hon o moi bai" if not slow else "CHAM HON scalar o: " + ", ".join(slow))
+    um, us = tm / a.f_soc, ts / a.f_cpu
+    tail = ["Thoi gian = chu ky / Fmax: matrix @ %.1f MHz (SoC), scalar @ %.1f MHz (RV32IF mot minh)" % (a.f_soc, a.f_cpu),
+            "TONG %d bai: matrix %.2f us, scalar %.2f us, x%.1f, giam %.2f%% thoi gian" % (
+                len(rows), um, us, us / um, (1 - um / us) * 100)]
+    slow = [r["case"] for r in rows if r["speedup_time"] <= 1.0]
+    worst = min(rows, key=lambda r: r["speedup_time"])
+    tail.append(("Core ma tran nhanh hon o moi bai" if not slow else "CHAM HON scalar o: " + ", ".join(slow)) +
+                "; it loi nhat %s (x%.1f, giam %.1f%%)" % (worst["case"], worst["speedup_time"], worst["improve_pct"]))
     tail.append("BENCH_PASS" if not fails else "BENCH_FAIL (%d bai)" % fails)
     for t in tail:
         print(t)
