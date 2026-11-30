@@ -1,98 +1,143 @@
-# verify/rv32if — kiểm tra CPU RV32IF (RV32I + RV32F)
+# verify/rv32if — kiểm tra CPU RV32IF
 
-DUT: CPU `rtl/core_if_xif` (RV32I + RV32F + CSR `fflags`/`frm`/`fcsr`, có cổng CV-X-IF), trong SoC
-`rtl/core_matrix_xif/rv32if_xif_soc.v`. Đây là cùng bộ file RTL dùng để build bitstream (`tb/soc_xif/run.sh`).
-Phần core ma trận nằm ở `verify/matrix/`, phần CPU + core ma trận nằm ở `verify/system/` và `verify/fpga/` (S2, S4).
+Thư mục này chứa phần kiểm tra CPU RV32IF (RV32I + RV32F) của SoC `rv32if_xif_soc`.
+Lệnh ma trận được kiểm tra ở `verify/matrix/`. Phần kết hợp CPU + core ma trận nằm ở `verify/system/`
+và `verify/fpga/` (S2, S4).
 
-## Tiến độ (để partner theo dõi)
+## 1. Tóm tắt trạng thái
 
-RTL: commit **3ae4b2c** (nhánh `SoC` = `fpga-architecture`, đã có tile load/store liên tục và FP MAC theo hàng).
+- Cập nhật: 2026-11-30. RTL kiểm tra: commit `3ae4b2c` (có tile load/store liên tục và FP MAC theo hàng).
+  Thư mục này được thêm ở commit `b0795eb`; ở thời điểm đó hai nhánh `SoC` và `fpga-architecture` trỏ cùng commit.
+- Mọi lớp kiểm tra bằng mô phỏng đều PASS trên RTL `3ae4b2c`.
+- Còn mở (chi tiết ở mục 7): ACT4 trên netlist cho `3ae4b2c`, đưa `ctest/` vào gói board S1, chạy trên board,
+  bật checker CV-X-IF trong các flow ma trận.
 
-| # | Lớp | Nội dung | Trạng thái | Ngày |
-|---|---|---|---|---|
-| 1 | Unit | Từng khối: ALU, register file GPR/FPR, decode, CSR, 6 khối FPU (add/sub, mul, fma, div/sqrt, compare/minmax, convert); các chương trình nhỏ e2e (hazard, CSR, stall) | **PASS** 220/220 | 2026-11-30 |
-| 2 | Compliance | ACT4 (riscv-arch-test, so với Sail): 39 ELF RV32I + 80 ELF RV32F | **PASS** 119/119 (RTL) | 2026-11-30 |
-| 2b | Compliance netlist | ACT4 trên netlist sau tổng hợp của `core_if_xif`, so cả số chu kỳ với RTL | đang chạy (đêm 2026-11-30) | |
-| 3 | Ngẫu nhiên vi sai | 200 chương trình ngẫu nhiên, so với core tham chiếu, 2 cấu hình độ trễ bộ nhớ | **PASS** 200/200 | 2026-11-30 |
-| 4 | Giao tiếp CV-X-IF phía CPU | `tb/xif/xif_checker.sv` (7 luật giao thức) + CPU giả với ready/accept/kill/độ trễ ngẫu nhiên | **PASS** 5 seed, 0 lỗi | 2026-11-30 |
-| 5 | Từng lệnh trên SoC (`ctest/`) | 64 test: 37 lệnh RV32I, 26 lệnh RV32F, CSR `fcsr`; so kết quả và fflags; chạy được trên board | **PASS** 64/64 test, 51 147/51 147 điểm (2 chế độ BRAM) | 2026-11-30 |
-| 6 | Đóng gói board (S1) | đưa `ctest/` vào `verify/fpga/tools/build_fpga.py` | **chưa làm** — cần thống nhất với partner (file của partner) | |
-| 7 | Board | chạy gói S1 RV32IF trên KR260 | **chưa làm** — chờ bitstream 3ae4b2c (đang build) | |
+| # | Lớp | Nội dung | Kết quả trên `3ae4b2c` |
+|---|---|---|---|
+| 1 | Unit | Từng khối: ALU, register file GPR/FPR, decode, CSR fp, 6 khối FPU (add/sub, mul, fma, div/sqrt, compare/minmax, convert), chương trình nhỏ end-to-end (hazard, CSR, stall) | PASS 220/220 |
+| 2 | Compliance | ACT4 (riscv-arch-test, so với Sail): 39 ELF RV32I + 80 ELF RV32F, trên RTL | PASS 119/119 |
+| 2b | Compliance netlist | ACT4 trên netlist sau tổng hợp của `core_if_xif`, so cả số chu kỳ với RTL | chưa chạy trên `3ae4b2c` (lần gần nhất: 65 ELF PASS, RTL trước merge, 2026-11-01) |
+| 3 | Ngẫu nhiên vi sai | 200 chương trình ngẫu nhiên, so trạng thái với core tham chiếu, 2 cấu hình độ trễ bộ nhớ | PASS 200/200 |
+| 4 | Giao tiếp CV-X-IF phía CPU | `tb/xif/xif_checker.sv` (7 luật giao thức) với CPU giả có ready/accept/kill/độ trễ ngẫu nhiên | PASS 5 seed, 0 vi phạm |
+| 5 | Từng lệnh trên SoC (`ctest/`) | 64 test (37 lệnh RV32I, 26 lệnh RV32F, CSR `fcsr`), so kết quả và `fflags`, chương trình chạy được trên board | PASS 64/64 test, 388/388 case, 51 147/51 147 điểm, cả 2 chế độ BRAM |
+| 6 | Gói board S1 | đưa test lớp 5 vào `verify/fpga/tools/build_fpga.py` | chưa làm |
+| 7 | Board | chạy gói S1 RV32IF trên KR260 | chưa làm |
 
-Chạy lại tất cả (WSL, từ `kltn/`):
+## 2. DUT
+
+- CPU: `rtl/core_if_xif/` (RV32I + RV32F, CSR `fflags` 0x001, `frm` 0x002, `fcsr` 0x003; cổng CV-X-IF ra core ma trận).
+  Không có CSR nào khác, không có trap (ecall/ebreak/illegal instruction), không có lệnh M/C.
+- SoC: `rtl/core_matrix_xif/rv32if_xif_soc.v`. Thanh ghi AXI4-Lite, IMEM 16 KB, DMEM 64 KB, TOHOST 0x3FF0 → `EXIT_CODE`.
+  Lớp 5 dùng cùng bộ file RTL với bitstream (danh sách file như `tb/soc_xif/run.sh`).
+- `rtl/core_if/` (bản không XIF) chỉ khác `rtl/core_if_xif/` ở `Core.v`. Các khối ALU/FPU/CSR/decode giống hệt,
+  nên unit test của lớp 1 (chạy trên `rtl/core_if`) có giá trị cho cả `core_if_xif`.
+
+## 3. Cấu trúc và phụ thuộc
+
+```
+verify/rv32if/
+├── README.md
+├── run_rv32if.sh                    # chạy các lớp 1–5, in bảng PASS/FAIL
+└── ctest/                           # lớp 5
+    ├── tests/test_list.txt          # 64 tên test
+    ├── tests/<lệnh>/test.c          # FILE SINH: chương trình C, danh sách case ở đầu file
+    ├── tests/<lệnh>/expect.json     # FILE SINH: giá trị mong đợi (định dạng giống verify/matrix/ctest)
+    └── tools/
+        ├── gen_rv32if_ctests.py     # sinh tests/ (seed cố định, chạy lại ra cùng file)
+        └── run_rv32if_ctests.py     # biên dịch + mô phỏng SoC (iverilog) + so sánh
+```
+
+Các file bên ngoài thư mục này được dùng lại (không chép):
+
+| File | Dùng cho |
+|---|---|
+| `scripts/run_core_if_tests.py`, `tb/core_if/*.v` | lớp 1 |
+| `scripts/run_act4_rtl.py` | lớp 2 (cần riscv-arch-test cài ở `~/tools/riscv-arch-test`, không nằm trong repo) |
+| `scripts/run_core_diff.py` | lớp 3 |
+| `scripts/run_xif_adapter.py`, `tb/xif/tb_xif_adapter.sv`, `tb/xif/xif_checker.sv` | lớp 4; checker cũng được bật trong lớp 5 |
+| `verify/matrix/ctest/runtime/start.S`, `runtime/link.ld` | lớp 5: khởi động bare-metal, bản đồ bộ nhớ (code 0x0, TOHOST 0x3FF0, dữ liệu 0x4000–0xDFFF, stack 0x10000) |
+| `verify/matrix/ctest/tb/tb_ctest_soc.sv` | lớp 5: SoC + BRAM model, trình tự AXI như `fpga/soc_xif/sw/soc_host.py` |
+| `verify/matrix/ctest/tools/run_ctests.py` | lớp 5: các hàm `Tools`, `soc_sources`, `simulate`, `compare` |
+| `scripts/fp32_ref.py` | lớp 5: golden RV32F (`verify/matrix/ctest/tools/fp32_ref.py` là bản sao) |
+
+## 4. Cách chạy
+
+Công cụ: Python 3, `riscv64-unknown-elf-gcc` (đã dùng 13.2), Icarus Verilog 12.
+
+WSL / Linux, từ thư mục `kltn/`:
 
 ```bash
-bash verify/rv32if/run_rv32if.sh                 # 5 lớp, ~40 phút (ACT4 lâu nhất)
-bash verify/rv32if/run_rv32if.sh unit ctest      # chỉ một số lớp: unit act4 diff xif ctest
+bash verify/rv32if/run_rv32if.sh                    # cả 5 lớp, khoảng 40 phút (ACT4 lâu nhất)
+bash verify/rv32if/run_rv32if.sh unit diff xif ctest   # bỏ ACT4 nếu chưa cài riscv-arch-test
 ```
 
-Chỉ lớp 5 trên Windows (giống `verify/matrix/ctest`: gcc qua WSL, iverilog trong PATH), đã thử chạy được:
+Kết quả: `verify/rv32if/build/summary.txt`, mỗi lớp một dòng `PASS`/`FAIL`, dòng cuối `RV32IF_VERIFY_PASS`.
+Log từng lớp: `verify/rv32if/build/<lớp>.log`.
+
+| Lớp | Lệnh do `run_rv32if.sh` gọi | Dấu hiệu PASS trong log |
+|---|---|---|
+| unit | `python3 scripts/run_core_if_tests.py --report-dir verify/rv32if/build/unit_report` | `CORE_IF_F26_TESTS_PASS (220/220)` |
+| act4 | `python3 scripts/run_act4_rtl.py --all --core_if_xif` | `ACT4_RTL_TESTS_PASS (119/119)` |
+| diff | `python3 scripts/run_core_diff.py --core_if_xif` | `CORE_DIFF_PASS` |
+| xif | `python3 scripts/run_xif_adapter.py` | `XIF_ADAPTER_ALL_PASS` |
+| ctest | `python3 verify/rv32if/ctest/tools/run_rv32if_ctests.py` | `RV32IF_CTEST_PASS` |
+
+Lớp 5 cũng chạy được trên Windows (gcc gọi qua WSL, iverilog trong PATH, giống `verify/matrix/ctest`):
 
 ```
-python verify\rv32if\ctest\tools\run_rv32if_ctests.py            # 64 test, ~4 phút
-python verify\rv32if\ctest\tools\run_rv32if_ctests.py fadd.s lw   # một số lệnh
+python verify\rv32if\ctest\tools\run_rv32if_ctests.py               # 64 test, khoảng 4 phút
+python verify\rv32if\ctest\tools\run_rv32if_ctests.py fadd.s lw      # chỉ một số test
+python verify\rv32if\ctest\tools\run_rv32if_ctests.py --bram no_change
+python verify\rv32if\ctest\tools\run_rv32if_ctests.py --no-xif-checker
 ```
 
-Log ở `verify/rv32if/build/` (không commit), tổng hợp ở `verify/rv32if/build/summary.txt`.
-Các lớp 1–4 gọi script và testbench có sẵn trong repo (`scripts/`, `tb/`), không chép sang đây.
-Lưu ý lớp 1: unit TB chạy trên `rtl/core_if`; `core_if` và `core_if_xif` chỉ khác `Core.v` (cổng XIF),
-mọi khối ALU / FPU / CSR / decode là cùng file nội dung.
+Kết quả lớp 5: `verify/rv32if/ctest/build/summary.log` (mỗi test: kết quả, case, điểm kiểm tra, chu kỳ),
+`verify/rv32if/ctest/build/<lệnh>/<lệnh>.log` (từng case, từng điểm sai), `build/results.json`.
+Thư mục `build/` không được commit (`verify/.gitignore`).
 
-## Lớp 5 — test từng lệnh trên SoC (`ctest/`)
+Sinh lại test sau khi sửa bộ sinh: `python3 verify/rv32if/ctest/tools/gen_rv32if_ctests.py [tên test ...]`.
+`test.c` và `expect.json` là file sinh: muốn sửa thì sửa bộ sinh, không sửa trực tiếp.
 
-```
-ctest/
-├── tests/<lệnh>/test.c        # chương trình C (FILE SINH), danh sách case ở đầu file
-├── tests/<lệnh>/expect.json   # giá trị mong đợi từng điểm kiểm tra (cùng định dạng verify/matrix/ctest)
-├── tests/test_list.txt
-└── tools/
-    ├── gen_rv32if_ctests.py   # sinh tests/ (seed cố định: chạy lại ra đúng file cũ)
-    └── run_rv32if_ctests.py   # biên dịch + mô phỏng SoC (iverilog) + so sánh
-```
+## 5. Lớp 5 (`ctest/`): cách hoạt động
 
-Dùng lại hạ tầng của `verify/matrix/ctest` (không chép): `runtime/start.S`, `runtime/link.ld`
-(code 0x0, TOHOST 0x3FF0, dữ liệu 0x4000–0xDFFF), `tb/tb_ctest_soc.sv` (SoC + BRAM model, trình tự AXI
-như `soc_host.py`), và các hàm `soc_sources` / `simulate` / `compare` của `tools/run_ctests.py`.
+**Chương trình.** Mỗi case là một vòng lặp đọc bảng toán hạng trong DMEM và chạy đúng một lệnh cần test
+bằng inline asm. Thanh ghi, rm, imm, offset nằm cố định trong mã lệnh. Kết quả ghi vào mảng `ct_out[]`.
+Với lệnh F: xóa `fflags` trước lệnh, đọc `fflags` sau lệnh; mỗi vector cho 2 điểm kiểm tra (giá trị, cờ).
+`ct_out[0]` = số case đã chạy xong. Lệnh `start.S` ghi 1 vào TOHOST khi `main` trả về.
 
-**Cách test.** Mỗi case là một vòng lặp đọc bảng toán hạng trong DMEM, chạy **đúng một lệnh** cần test
-(inline asm; thanh ghi, rm, imm, offset cố định trong mã lệnh), ghi kết quả vào `ct_out[]`. Lệnh F: xóa
-`fflags` trước lệnh, đọc `fflags` sau lệnh, nên mỗi điểm kiểm tra gồm cả giá trị và cờ.
-`ct_out[0]` = số case đã chạy xong. Test PASS khi mọi điểm đúng, chương trình kết thúc
-(halted, EXIT_CODE = 1, không timeout) và checker CV-X-IF báo 0 lỗi.
+**So sánh.** `expect.json` có `cases[].checks[] = [chỉ số word trong ct_out, giá trị, mask, nhãn]`.
+Một test PASS khi đủ 4 điều kiện:
+1. mọi điểm kiểm tra đúng;
+2. SoC báo halted;
+3. `EXIT_CODE` = 1 và không timeout;
+4. checker CV-X-IF in `XIF_CHECK summary ... errors 0` (trừ khi chạy với `--no-xif-checker`).
 
 **Golden.**
-- RV32I: mô hình Python vài dòng mỗi lệnh trong `gen_rv32if_ctests.py`.
-- RV32F: `kltn/scripts/fp32_ref.py` (tính chính xác bằng phân số, làm tròn một lần, có fflags; đã đối
-  chiếu với Sail qua ACT4). `verify/matrix/ctest/tools/fp32_ref.py` là bản sao của file này.
+- RV32I: mô hình Python trong `gen_rv32if_ctests.py` (`R_OPS`, `I_OPS`, `BR`, và các hàm cho load/store).
+- RV32F: `scripts/fp32_ref.py`. Tính chính xác bằng phân số, làm tròn một lần, trả cả `fflags`
+  (tininess sau làm tròn, NaN chuẩn 0x7FC00000). Đã đối chiếu với Sail qua các testcase ACT4.
 
-**Nội dung case** (chi tiết trong đầu mỗi `test.c`):
+**Nội dung case** (danh sách đầy đủ ở đầu mỗi `test.c`):
 
 | Nhóm | Lệnh | Case |
 |---|---|---|
-| R-type | add sub sll slt sltu xor srl sra or and | 16×16 giá trị biên (0, ±1, INT_MIN/MAX, mẫu bit, 31/32 cho dịch), 64 ngẫu nhiên, rd=rs1=rs2, rd=x0, 3 lệnh phụ thuộc liên tiếp (forwarding) |
-| I-type | addi slti sltiu xori ori andi slli srli srai | 8 imm (0, ±1, 2047, −2048, …) hoặc 7 shamt (0..31) × 32 giá trị rs1, rd=rs1, rd=x0 |
-| U-type | lui auipc | imm biên, cặp lui+addi âm, auipc so với pc |
-| Branch | beq bne blt bge bltu bgeu | 64 cặp biên (có/không dấu khác nhau) nhảy tới và nhảy lùi, 32 ngẫu nhiên, offset ~2.8 KB, rs1=rs2 |
-| Jump | jal jalr | link = pc+4, lệnh bị nhảy qua không chạy, nhảy lùi, offset 4 KB, jalr imm ±/2047/−2048, đích lẻ (bit 0 bị xóa), rd=rs1, rs1 vừa forwarding, rd=x0 |
-| Load | lb lh lw lbu lhu | mọi vị trí byte/half/word trong 32 byte mẫu, mở rộng dấu, imm đến 2047/−2048, rd=x0, load-use, rd=rs1 |
-| Store | sb sh sw | mọi vị trí, kiểm tra cả 16 byte quanh đích (không lan sang byte khác), store→lw ngay, 2 store chồng nhau, ghi x0 |
-| F tính toán | fadd fsub fmul fdiv | 19×19 giá trị đặc biệt (±0, subnormal, ±max, ±inf, qNaN, sNaN, payload) × 5 rm tĩnh; 96 cặp có chủ đích (triệt tiêu, gần tràn, kết quả subnormal) × 5 rm; rm=dyn với frm = 5 chế độ |
-| FMA | fmadd fmsub fnmsub fnmadd | 10³ bộ đặc biệt (rne), 80 bộ ngẫu nhiên (1/3 triệt tiêu) × 5 rm, dyn × 5 |
-| fsqrt | fsqrt.s | đặc biệt, số chính phương, subnormal, số âm (NV) × 5 rm, dyn × 5 |
-| Chuyển đổi | fcvt.w.s fcvt.wu.s fcvt.s.w fcvt.s.wu | biên ±2³¹, 2³², tie 0.5/1.5/2.5, 2²⁴+1, INT_MIN × 5 rm, dyn × 5 |
-| Không làm tròn | fsgnj* fmin fmax feq flt fle fclass | 19×19 đặc biệt (NaN payload, ±0, sNaN → NV) + 64 ngẫu nhiên |
-| Di chuyển | flw fsw fmv.x.w fmv.w.x | giữ nguyên NaN payload, imm biên, fsw không lan sang word khác, dùng ngay sau flw, fflags = 0 |
-| CSR | fcsr | 14 lệnh đủ 6 dạng (csrrw/s/c, csrrwi/si/ci) trên fflags/frm/fcsr, bit ngoài mask, rs1=x0/uimm=0 không ghi; fflags cộng dồn (DZ, NX, NV, OF, UF); frm quyết định rm=dyn, rm tĩnh không bị frm ảnh hưởng |
+| R-type | add sub sll slt sltu xor srl sra or and | 16×16 giá trị biên (0, ±1, INT_MIN/MAX, mẫu bit, 31/32 cho dịch), 64 cặp ngẫu nhiên, rd=rs1=rs2, rd=x0, 3 lệnh phụ thuộc liên tiếp (forwarding) |
+| I-type | addi slti sltiu xori ori andi slli srli srai | 8 giá trị imm (0, ±1, 2047, −2048, 0x555, −0x556, 0x7F) hoặc 7 shamt (0..31), mỗi giá trị × 32 giá trị rs1; rd=rs1; rd=x0 |
+| U-type | lui auipc | imm biên, cặp lui+addi âm, auipc so với pc của lệnh kế tiếp |
+| Branch | beq bne blt bge bltu bgeu | 64 cặp biên (có dấu và không dấu cho kết quả khác nhau), nhảy tới và nhảy lùi; 32 cặp ngẫu nhiên; offset ~2.8 KB; rs1=rs2 |
+| Jump | jal jalr | link = pc+4, lệnh bị nhảy qua không chạy, nhảy lùi, offset 4 KB; jalr với imm 0/12/−16/2047/−2048, đích lẻ (bit 0 bị xóa), rd=rs1, rs1 vừa được forwarding, rd=x0 |
+| Load | lb lh lw lbu lhu | mọi vị trí byte/half/word trong 32 byte mẫu, mở rộng dấu/không dấu, imm đến 2047/−2048, rd=x0, load-use, rd=rs1 |
+| Store | sb sh sw | mọi vị trí trong 16 byte (nền 0xA5), kiểm tra cả 16 byte; store rồi lw ngay; 2 store chồng nhau; ghi x0 |
+| F tính toán | fadd.s fsub.s fmul.s fdiv.s | 19×19 giá trị đặc biệt (±0, subnormal, ±max, ±inf, qNaN, sNaN, NaN có payload) × 5 rm tĩnh; 96 cặp có chủ đích (triệt tiêu, gần tràn, kết quả subnormal) × 5 rm; rm=dyn với frm lần lượt 5 chế độ |
+| FMA | fmadd.s fmsub.s fnmsub.s fnmadd.s | 10×10×10 bộ đặc biệt (rne); 80 bộ ngẫu nhiên (1/3 có fs3 ≈ −fs1·fs2) × 5 rm; rm=dyn × 5 |
+| Căn | fsqrt.s | giá trị đặc biệt, số chính phương, subnormal, số âm (NV) × 5 rm; rm=dyn × 5 |
+| Chuyển đổi | fcvt.w.s fcvt.wu.s fcvt.s.w fcvt.s.wu | biên ±2³¹, 2³², tie 0.5/1.5/2.5, 2²⁴+1, INT_MIN × 5 rm; rm=dyn × 5 |
+| Không làm tròn | fsgnj.s fsgnjn.s fsgnjx.s fmin.s fmax.s feq.s flt.s fle.s fclass.s | 19×19 giá trị đặc biệt + 64 cặp ngẫu nhiên (fclass: 19 + 64 giá trị) |
+| Di chuyển | flw fsw fmv.x.w fmv.w.x | giữ nguyên NaN payload, imm biên, fsw không ghi lan sang word khác, dùng ngay sau flw, fflags = 0 |
+| CSR | fcsr | 14 lệnh đủ 6 dạng (csrrw/csrrs/csrrc/csrrwi/csrrsi/csrrci) trên fflags/frm/fcsr, bit ngoài mask, rs1=x0/uimm=0 không ghi; fflags cộng dồn (DZ, NX, NV, OF, UF); frm quyết định rm=dyn, rm tĩnh không bị frm ảnh hưởng |
 
-Ngoài phạm vi (ghi vào giới hạn của báo cáo): `fence`, `ecall`, `ebreak` (core không có trap),
-truy cập lệch địa chỉ (misaligned), rm dự trữ 5/6 và frm không hợp lệ (spec: illegal instruction),
-lệnh không hợp lệ nói chung (core không có trap illegal instruction).
-
-### Kết quả
-
-2026-11-30, RTL 3ae4b2c, iverilog 12, có `xif_checker` (0 lỗi ở mọi test). Hai chế độ cổng BRAM như
-`tb/soc_xif/run.sh`: WRITE_FIRST (mặc định của Block Memory Generator) và NO_CHANGE: **cả hai 64/64 PASS**.
-Thời gian chạy ~4 phút cho 64 test.
+**Kết quả** (2026-11-30, RTL `3ae4b2c`, iverilog 12, checker CV-X-IF bật: 0 vi phạm ở mọi test; cổng BRAM
+WRITE_FIRST và NO_CHANGE cho cùng kết quả):
 
 | Nhóm | Test PASS | Case PASS | Điểm kiểm tra đúng | Chu kỳ (tổng) |
 |---|---|---|---|---|
@@ -105,39 +150,68 @@ Thời gian chạy ~4 phút cho 64 test.
 | Store | 3/3 | 6/6 | 121/121 | 2,939 |
 | F tính toán | 4/4 | 60/60 | 19240/19240 | 469,531 |
 | FMA | 4/4 | 44/44 | 12000/12000 | 288,104 |
-| fsqrt | 1/1 | 10/10 | 1080/1080 | 35,425 |
+| Căn | 1/1 | 10/10 | 1080/1080 | 35,425 |
 | Chuyển đổi | 4/4 | 40/40 | 3780/3780 | 78,028 |
 | Không làm tròn | 9/9 | 17/17 | 7222/7222 | 142,831 |
 | Di chuyển | 4/4 | 6/6 | 238/238 | 4,274 |
 | CSR | 1/1 | 3/3 | 67/67 | 1,132 |
 | **Tổng** | **64/64** | **388/388** | **51147/51147** | 1,202,876 |
 
-Kiểm tra bộ test không "PASS rỗng": sửa 1 giá trị mong đợi (fflags của `fadd.s rne +0,+0`) → runner báo
-FAIL đúng điểm đó; sinh lại → file giống hệt bản cũ (cùng md5, seed cố định).
+**Kiểm tra độ nhạy của bộ test.** Sửa một giá trị mong đợi (fflags của `fadd.s`, rne, +0 + +0)
+→ runner báo FAIL đúng điểm đó. Sinh lại → file giống hệt bản cũ (cùng md5).
 
-Từng lệnh (số chu kỳ, case): `verify/rv32if/ctest/build/summary.log`; chi tiết từng điểm sai (nếu có):
-`verify/rv32if/ctest/build/<lệnh>/<lệnh>.log`.
+**Ngoài phạm vi:**
+- `fence`, `ecall`, `ebreak` (core không có trap);
+- truy cập lệch địa chỉ (misaligned);
+- rm dự trữ 5/6 và frm không hợp lệ (spec yêu cầu illegal instruction, core không có trap);
+- giá trị `fcsr` lúc reset (điểm này có mask 0 trong test `fcsr`).
 
-## Đối chiếu với `verify/system/tb_top` T01–T04
+## 6. Quan hệ với các phần khác của `verify/`
 
-T01–T04 là 4 kịch bản scalar (viết tay, chạy trên `core_matrix` không có XIF, bộ nhớ 1 KB) và không nằm
-trong `verify/fpga`. Lớp 5 thay vai trò đó trên SoC hiện tại và trên board:
+`verify/system/tb_top` có T01–T04, là 4 kịch bản chỉ gồm lệnh scalar. Chúng chạy trên `core_matrix`
+(không XIF, bộ nhớ 1 KB) và không có trong `verify/fpga`. Lớp 5 bao phủ cùng nội dung trên SoC hiện tại:
 
-| tb_top | Nội dung | Ở lớp 5 |
+| tb_top | Nội dung | Test tương ứng ở lớp 5 |
 |---|---|---|
-| T01 RV32I ALU | R/I/U-type, chuỗi phụ thuộc | test R-type, I-type, `lui`, `auipc` (case "3 lệnh phụ thuộc liên tiếp") |
-| T02 Load/store | byte/half/word, có/không dấu, offset âm | `lb lh lw lbu lhu sb sh sw` (mọi vị trí, imm âm đến −2048) |
-| T03 Branch/jump | 6 loại nhảy/không nhảy, vòng lặp, jal/jalr | 6 test branch (tới, lùi, offset lớn), `jal`, `jalr` |
-| T04 RV32F | flw/fsw, add/sub/mul/div/sqrt, FMA, min/max, sgnj, so sánh, cvt nhiều rm, fmv, fclass, fcsr/fflags | 26 test RV32F + `fcsr`, mỗi lệnh đủ 5 rm và fflags |
+| T01 RV32I ALU | R/I/U-type, chuỗi phụ thuộc | 10 test R-type (case "3 lệnh phụ thuộc liên tiếp"), 9 test I-type, `lui`, `auipc` |
+| T02 Load/store | byte/half/word, có/không dấu, offset âm | `lb lh lw lbu lhu sb sh sw` |
+| T03 Branch/jump | 6 loại nhảy/không nhảy, vòng lặp, jal/jalr | 6 test branch, `jal`, `jalr` |
+| T04 RV32F | flw/fsw, add/sub/mul/div/sqrt, FMA, min/max, sgnj, so sánh, cvt nhiều rm, fmv, fclass, fcsr/fflags | 26 test RV32F + `fcsr` |
 
-→ Đề nghị partner **không cần** chuyển T01–T04 sang SoC.
+Vì vậy không cần chuyển T01–T04 sang SoC.
 
-## Việc cần phối hợp với partner
+## 7. Việc còn mở
 
-1. **S1 trên board**: `verify/fpga/tools/build_fpga.py` hiện chỉ lấy `verify/matrix/ctest` (`kind == "matrix"`).
-   `rv32if/ctest` dùng cùng định dạng (`test.c` + `expect.json`, `kind` = `rv32i` / `rv32f`, cùng runtime),
-   nên chỉ cần `build_s1` đọc thêm `verify/rv32if/ctest/tests/test_list.txt` và biên dịch không có
-   `runtime/ctest.c`. Mình sẽ gửi đề xuất sửa; partner đồng ý thì mới sửa file đó.
-2. **Checker CV-X-IF** (`tb/xif/xif_checker.sv`, `+define+XIF_CHECKER`): `run_rv32if_ctests.py` đã bật mặc định.
-   Đề nghị bật thêm trong `matrix/ctest` và S2/S4 (thêm file vào `soc_sources()` + `-DXIF_CHECKER`, đọc dòng
-   `XIF_CHECK summary ... errors 0` trong log) — khi đó luật giao thức được kiểm tra trên toàn bộ test ma trận.
+1. **ACT4 trên netlist cho `3ae4b2c`.**
+   - Cần Vivado:
+     `./scripts/run_vivado_kv260.sh 10 netlist --core_if_xif`, rồi `python3 scripts/run_act4_netlist.py all --core_if_xif`.
+   - Kết quả ghi vào `reports/act4_netlist/results_default_core_if_xif.csv`.
+
+2. **Đưa lớp 5 vào gói board S1** (`verify/fpga/tools/build_fpga.py`). Hiện `build_s1` chỉ đọc
+   `verify/matrix/ctest/tests/test_list.txt` và lọc `kind == "matrix"`. Thay đổi cần làm:
+   - đọc thêm `verify/rv32if/ctest/tests/test_list.txt`, với `kind` = `rv32i` / `rv32f`;
+   - biên dịch `runtime/start.S` + `verify/rv32if/ctest/tests/<t>/test.c` với `runtime/link.ld`.
+     `runtime/ctest.c` không cần nhưng thêm vào cũng không lỗi;
+   - `label_s1` tách lệnh ma trận theo `.word` trong `test.c`. Test RV32IF không có `.word` nên sẽ có cảnh báo
+     "khong khop duoc .word". Phần tính chu kỳ từng lệnh của `tb_fpga_soc.sv` cũng chỉ áp dụng cho lệnh qua CV-X-IF.
+     Với test RV32IF chỉ cần kết quả đúng và `CYCLES` toàn chương trình khớp mô phỏng;
+   - mọi chương trình lớp 5 đều vừa IMEM 16 KB / DMEM 64 KB (đã kiểm tra lúc build: link.ld có ASSERT).
+
+   Chưa sửa vì `build_fpga.py` thuộc phần `verify/fpga`; cần thống nhất trước khi sửa.
+
+3. **Chạy trên board.** Cần bitstream build từ đúng RTL đã mô phỏng (`3ae4b2c`, ví dụ
+   `./scripts/run_vivado_soc_xif.sh 115 full` → pl_clk0 111.11 MHz). So `CYCLES` của board với `sim.json`.
+
+4. **Bật checker CV-X-IF trong các flow ma trận** (`verify/matrix/ctest`, S2/S4 trong `verify/fpga`). Cách làm:
+   - thêm `tb/xif/xif_checker.sv` ngay sau `cvxif_pkg.sv` trong danh sách file;
+   - biên dịch với `-DXIF_CHECKER`;
+   - đọc dòng `XIF_CHECK summary: ... errors N` ở cuối log, PASS khi N = 0 và không có dòng `XIF_CHECK_ERRORS`.
+
+   Xem `build_tb` trong `ctest/tools/run_rv32if_ctests.py` để có ví dụ.
+
+## 8. Lịch sử
+
+- 2026-11-30 (`b0795eb`):
+  - thêm `ctest/`, `run_rv32if.sh` và README này;
+  - sửa `tb/core_if/tb_fp_mem_decode.v`: bỏ hai cổng `valid` / `load_control` mà commit `55f7481`
+    đã xóa khỏi `controlunit`. Trước bản sửa, lớp 1 không biên dịch được.
