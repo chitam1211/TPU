@@ -1,0 +1,23 @@
+{
+"name": "auipc",
+"kind": "rv32i",
+"group": "RV32I cong PC (U-type)",
+"syntax": "auipc rd, imm20",
+"semantics": "rd = pc + (imm20 << 12)",
+"out_words": 10,
+"cases": [
+{"id": "01", "kind": "normal", "desc": "auipc rd, imm roi auipc t0, 0 o lenh ke tiep: rd - t0 = (imm << 12) - 4", "checks": [
+[1, 4294967292, 4294967295, "imm20=0x00000"],
+[2, 4092, 4294967295, "imm20=0x00001"],
+[3, 2147479548, 4294967295, "imm20=0x7ffff"],
+[4, 2147483644, 4294967295, "imm20=0x80000"],
+[5, 4294963196, 4294967295, "imm20=0xfffff"],
+[6, 305418236, 4294967295, "imm20=0x12345"],
+[7, 2882396156, 4294967295, "imm20=0xabcde"],
+[8, 8388604, 4294967295, "imm20=0x00800"]
+]},
+{"id": "02", "kind": "edge", "desc": "auipc 0 hai lan cach nhau 3 lenh: hieu = 12", "checks": [
+[9, 12, 4294967295, "pc+12"]
+]}
+]
+}

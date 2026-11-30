@@ -1,0 +1,25 @@
+{
+"name": "jal",
+"kind": "rv32i",
+"group": "RV32I nhay vo dieu kien (J-type)",
+"syntax": "jal rd, offset",
+"semantics": "rd = pc + 4; pc = pc + offset",
+"out_words": 6,
+"cases": [
+{"id": "01", "kind": "normal", "desc": "jal toi: link - pc(auipc truoc do) = 8, lenh bi nhay qua khong chay", "checks": [
+[1, 8, 4294967295, "jal +8"]
+]},
+{"id": "02", "kind": "normal", "desc": "jal lui (offset am)", "checks": [
+[2, 20, 4294967295, "jal lui"]
+]},
+{"id": "03", "kind": "edge", "desc": "offset lon +4004 byte (bit 11, 12 cua imm), 1000 lenh 'li t0,0' o giua", "checks": [
+[3, 8, 4294967295, "jal +4004"]
+]},
+{"id": "04", "kind": "edge", "desc": "jal x0 (j): khong ghi link", "checks": [
+[4, 7, 4294967295, "jal x0"]
+]},
+{"id": "05", "kind": "edge", "desc": "dung link ngay sau jal (phu thuoc WB->EX)", "checks": [
+[5, 8, 4294967295, "link dung ngay"]
+]}
+]
+}

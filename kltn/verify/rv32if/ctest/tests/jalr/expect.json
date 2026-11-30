@@ -1,0 +1,30 @@
+{
+"name": "jalr",
+"kind": "rv32i",
+"group": "RV32I nhay gian tiep (I-type)",
+"syntax": "jalr rd, imm(rs1)",
+"semantics": "rd = pc + 4; pc = (rs1 + sext(imm)) & ~1",
+"out_words": 11,
+"cases": [
+{"id": "01", "kind": "normal", "desc": "dich = rs1 + imm voi imm 0, 12, -16, 2047, -2048; link - pc(auipc) = 8", "checks": [
+[1, 8, 4294967295, "imm=0"],
+[2, 8, 4294967295, "imm=12"],
+[3, 8, 4294967295, "imm=-16"],
+[4, 8, 4294967295, "imm=2047"],
+[5, 8, 4294967295, "imm=-2048"]
+]},
+{"id": "02", "kind": "edge", "desc": "dich le (rs1 + imm co bit 0 = 1): bit 0 bi xoa", "checks": [
+[6, 8, 4294967295, "rs1 le"],
+[7, 8, 4294967295, "imm le"]
+]},
+{"id": "03", "kind": "edge", "desc": "rd = rs1: dich tinh tu rs1 CU", "checks": [
+[8, 8, 4294967295, "rd=rs1"]
+]},
+{"id": "04", "kind": "edge", "desc": "jalr x0 (ret): khong ghi link", "checks": [
+[9, 5, 4294967295, "jalr x0"]
+]},
+{"id": "05", "kind": "edge", "desc": "rs1 vua tinh o lenh truoc (forwarding vao dich nhay)", "checks": [
+[10, 12, 4294967295, "rs1 forwarding"]
+]}
+]
+}

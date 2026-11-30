@@ -1,0 +1,49 @@
+{
+"name": "sh",
+"kind": "rv32i",
+"group": "RV32I ghi bo nho",
+"syntax": "sh rs2, imm(rs1)",
+"semantics": "mem[rs1 + sext(imm)] = rs2[15:0]; cac byte khac khong doi",
+"out_words": 36,
+"cases": [
+{"id": "01", "kind": "normal", "desc": "ghi vao moi vi tri trong 16 byte (nen 0xA5), kiem tra ca 16 byte: dung byte, khong lan sang byte khac", "checks": [
+[1, 2779081305, 4294967295, "off=0 val=8c7b6a59 imm=0 word0"],
+[2, 2779096485, 4294967295, "off=0 val=8c7b6a59 imm=0 word1"],
+[3, 2779096485, 4294967295, "off=0 val=8c7b6a59 imm=0 word2"],
+[4, 2779096485, 4294967295, "off=0 val=8c7b6a59 imm=0 word3"],
+[5, 1164420517, 4294967295, "off=2 val=01234567 imm=1 word0"],
+[6, 2779096485, 4294967295, "off=2 val=01234567 imm=1 word1"],
+[7, 2779096485, 4294967295, "off=2 val=01234567 imm=1 word2"],
+[8, 2779096485, 4294967295, "off=2 val=01234567 imm=1 word3"],
+[9, 2779096485, 4294967295, "off=4 val=ffffffff imm=-1 word0"],
+[10, 2779119615, 4294967295, "off=4 val=ffffffff imm=-1 word1"],
+[11, 2779096485, 4294967295, "off=4 val=ffffffff imm=-1 word2"],
+[12, 2779096485, 4294967295, "off=4 val=ffffffff imm=-1 word3"],
+[13, 2779096485, 4294967295, "off=6 val=00000000 imm=2 word0"],
+[14, 42405, 4294967295, "off=6 val=00000000 imm=2 word1"],
+[15, 2779096485, 4294967295, "off=6 val=00000000 imm=2 word2"],
+[16, 2779096485, 4294967295, "off=6 val=00000000 imm=2 word3"],
+[17, 2779096485, 4294967295, "off=8 val=7fff8001 imm=-3 word0"],
+[18, 2779096485, 4294967295, "off=8 val=7fff8001 imm=-3 word1"],
+[19, 2779086849, 4294967295, "off=8 val=7fff8001 imm=-3 word2"],
+[20, 2779096485, 4294967295, "off=8 val=7fff8001 imm=-3 word3"],
+[21, 2779096485, 4294967295, "off=10 val=deadbeef imm=2047 word0"],
+[22, 2779096485, 4294967295, "off=10 val=deadbeef imm=2047 word1"],
+[23, 3203376549, 4294967295, "off=10 val=deadbeef imm=2047 word2"],
+[24, 2779096485, 4294967295, "off=10 val=deadbeef imm=2047 word3"],
+[25, 2779096485, 4294967295, "off=12 val=00000080 imm=-2048 word0"],
+[26, 2779096485, 4294967295, "off=12 val=00000080 imm=-2048 word1"],
+[27, 2779096485, 4294967295, "off=12 val=00000080 imm=-2048 word2"],
+[28, 2779054208, 4294967295, "off=12 val=00000080 imm=-2048 word3"],
+[29, 2779096485, 4294967295, "off=14 val=a55a5aa5 imm=7 word0"],
+[30, 2779096485, 4294967295, "off=14 val=a55a5aa5 imm=7 word1"],
+[31, 2779096485, 4294967295, "off=14 val=a55a5aa5 imm=7 word2"],
+[32, 1520805285, 4294967295, "off=14 val=a55a5aa5 imm=7 word3"]
+]},
+{"id": "02", "kind": "edge", "desc": "ghi roi doc ngay (lw sau store cung dia chi), 2 store lien tiep chong nhau, ghi x0", "checks": [
+[33, 2779081305, 4294967295, "store->lw"],
+[34, 2779058449, 4294967295, "sh+sb chong nhau ->lw"],
+[35, 2779054080, 4294967295, "ghi x0 ->lw"]
+]}
+]
+}

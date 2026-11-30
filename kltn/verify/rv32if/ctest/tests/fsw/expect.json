@@ -1,0 +1,39 @@
+{
+"name": "fsw",
+"kind": "rv32f",
+"group": "RV32F ghi so thuc",
+"syntax": "fsw fs2, imm(rs1)",
+"semantics": "mem[rs1 + sext(imm)] = fs2 (32 bit, giu NaN payload)",
+"out_words": 26,
+"cases": [
+{"id": "01", "kind": "normal", "desc": "6 gia tri (NaN payload, sNaN, -0, subnormal) vao 4 vi tri, nen 0xA5: chi word dich doi", "checks": [
+[1, 2143289344, 4294967295, "qNaN off=0 imm=0 word0"],
+[2, 2779096485, 4294967295, "qNaN off=0 imm=0 word1"],
+[3, 2779096485, 4294967295, "qNaN off=0 imm=0 word2"],
+[4, 2779096485, 4294967295, "qNaN off=0 imm=0 word3"],
+[5, 2779096485, 4294967295, "sNaN off=4 imm=4 word0"],
+[6, 2139095041, 4294967295, "sNaN off=4 imm=4 word1"],
+[7, 2779096485, 4294967295, "sNaN off=4 imm=4 word2"],
+[8, 2779096485, 4294967295, "sNaN off=4 imm=4 word3"],
+[9, 2779096485, 4294967295, "-qNaN(payload) off=8 imm=-4 word0"],
+[10, 2779096485, 4294967295, "-qNaN(payload) off=8 imm=-4 word1"],
+[11, 4290847557, 4294967295, "-qNaN(payload) off=8 imm=-4 word2"],
+[12, 2779096485, 4294967295, "-qNaN(payload) off=8 imm=-4 word3"],
+[13, 2779096485, 4294967295, "-0 off=12 imm=2044 word0"],
+[14, 2779096485, 4294967295, "-0 off=12 imm=2044 word1"],
+[15, 2779096485, 4294967295, "-0 off=12 imm=2044 word2"],
+[16, 2147483648, 4294967295, "-0 off=12 imm=2044 word3"],
+[17, 1, 4294967295, "+minsub off=0 imm=-2048 word0"],
+[18, 2779096485, 4294967295, "+minsub off=0 imm=-2048 word1"],
+[19, 2779096485, 4294967295, "+minsub off=0 imm=-2048 word2"],
+[20, 2779096485, 4294967295, "+minsub off=0 imm=-2048 word3"],
+[21, 2779096485, 4294967295, "1 off=4 imm=12 word0"],
+[22, 1065353216, 4294967295, "1 off=4 imm=12 word1"],
+[23, 2779096485, 4294967295, "1 off=4 imm=12 word2"],
+[24, 2779096485, 4294967295, "1 off=4 imm=12 word3"]
+]},
+{"id": "02", "kind": "edge", "desc": "fsw roi lw ngay (cung dia chi)", "checks": [
+[25, 2139095041, 4294967295, "fsw->lw sNaN"]
+]}
+]
+}

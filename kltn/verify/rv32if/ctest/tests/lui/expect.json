@@ -1,0 +1,27 @@
+{
+"name": "lui",
+"kind": "rv32i",
+"group": "RV32I hang so lon (U-type)",
+"syntax": "lui rd, imm20",
+"semantics": "rd = imm20 << 12",
+"out_words": 12,
+"cases": [
+{"id": "01", "kind": "normal", "desc": "8 gia tri imm20 (0, 1, bien dau 0x7FFFF/0x80000, 0xFFFFF, mau bit)", "checks": [
+[1, 0, 4294967295, "imm20=0x00000"],
+[2, 4096, 4294967295, "imm20=0x00001"],
+[3, 2147479552, 4294967295, "imm20=0x7ffff"],
+[4, 2147483648, 4294967295, "imm20=0x80000"],
+[5, 4294963200, 4294967295, "imm20=0xfffff"],
+[6, 305418240, 4294967295, "imm20=0x12345"],
+[7, 2882396160, 4294967295, "imm20=0xabcde"],
+[8, 8388608, 4294967295, "imm20=0x00800"]
+]},
+{"id": "02", "kind": "edge", "desc": "lui roi addi am (cap lui/addi cua li): 0x12345FFF = lui 0x12346 + addi -1", "checks": [
+[9, 305422335, 4294967295, "lui+addi -1"],
+[10, 2147481600, 4294967295, "lui 0x80000 + addi -2048"]
+]},
+{"id": "03", "kind": "edge", "desc": "rd = x0", "checks": [
+[11, 0, 4294967295, "x0"]
+]}
+]
+}

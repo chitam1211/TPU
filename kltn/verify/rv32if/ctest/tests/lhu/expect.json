@@ -1,0 +1,38 @@
+{
+"name": "lhu",
+"kind": "rv32i",
+"group": "RV32I nap tu bo nho",
+"syntax": "lhu rd, imm(rs1)",
+"semantics": "rd = zext(mem[rs1 + sext(imm)], 2 byte)",
+"out_words": 21,
+"cases": [
+{"id": "01", "kind": "normal", "desc": "moi vi tri 2 byte trong 32 byte mau (bit dau 0/1 o moi byte), imm thay doi (ca 2047, -2048)", "checks": [
+[1, 32513, 4294967295, "off=0 imm=0"],
+[2, 33023, 4294967295, "off=2 imm=1"],
+[3, 32768, 4294967295, "off=4 imm=-1"],
+[4, 32767, 4294967295, "off=6 imm=2"],
+[5, 22136, 4294967295, "off=8 imm=-2"],
+[6, 4660, 4294967295, "off=10 imm=3"],
+[7, 47768, 4294967295, "off=12 imm=5"],
+[8, 65244, 4294967295, "off=14 imm=-6"],
+[9, 0, 4294967295, "off=16 imm=2047"],
+[10, 0, 4294967295, "off=18 imm=-2048"],
+[11, 65535, 4294967295, "off=20 imm=100"],
+[12, 65535, 4294967295, "off=22 imm=-100"],
+[13, 127, 4294967295, "off=24 imm=0"],
+[14, 32768, 4294967295, "off=26 imm=1"],
+[15, 384, 4294967295, "off=28 imm=-1"],
+[16, 384, 4294967295, "off=30 imm=2"]
+]},
+{"id": "02", "kind": "edge", "desc": "rd = x0: khong ghi", "checks": [
+[17, 0, 4294967295, "x0"]
+]},
+{"id": "03", "kind": "edge", "desc": "dung ket qua ngay lenh sau (load-use: stall + forwarding)", "checks": [
+[18, 32514, 4294967295, "load-use +1"],
+[19, 66046, 4294967295, "load-use x2"]
+]},
+{"id": "04", "kind": "edge", "desc": "rs1 = rd (ghi de chinh thanh ghi dia chi)", "checks": [
+[20, 32768, 4294967295, "rd=rs1"]
+]}
+]
+}

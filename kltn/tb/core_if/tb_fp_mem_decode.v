@@ -3,8 +3,6 @@ module tb_fp_mem_decode;
     reg  [6:0] opcode;
     reg  [2:0] fun3;
     reg        fun7;
-    reg        valid;
-    reg        load_control;
 
     wire       reg_write;
     wire       fp_reg_write;
@@ -24,15 +22,12 @@ module tb_fp_mem_decode;
     wire       matrix_decode;
 
     integer errors;
-    integer gate_case;
     integer format_case;
 
     controlunit dut (
         .opcode(opcode),
         .fun3(fun3),
         .fun7(fun7),
-        .valid(valid),
-        .load_control(load_control),
 
         .reg_write(reg_write),
         .fp_reg_write(fp_reg_write),
@@ -102,8 +97,6 @@ module tb_fp_mem_decode;
 
     initial begin
         errors       = 0;
-        valid        = 1'b0;
-        load_control = 1'b0;
         fun7         = 1'b0;
 
         // ------------------------------------------------------------
@@ -227,43 +220,15 @@ module tb_fp_mem_decode;
             end
         end
 
-        // Preserve the legacy load gating for both LW and FLW.
-        // load_control still contributes to integer reg_write independently;
-        // classification of a completed FP load belongs to the later pipeline step.
-        $display("\nTEST load gating and release");
-        for (gate_case = 1; gate_case < 4; gate_case = gate_case + 1) begin
-            opcode = 7'b0000111;
-            fun3 = 3'b010;
-            valid = 1'b0;
-            load_control = 1'b0;
-            #1;
-            check_bit(fp_load, 1'b1, "FLW before gating");
-            valid = gate_case[0];
-            load_control = gate_case[1];
-            #1;
-            check_bit(Load,         1'b0, "gated FLW Load");
-            check_bit(fp_load,      1'b0, "gated fp_load");
-            check_bit(fp_reg_write, 1'b0, "gated FP write-back");
-            check_bit(reg_write, load_control, "legacy load_control GPR enable");
-
-            opcode = 7'b0000011;
-            #1;
-            check_bit(Load,    1'b0, "gated LW Load");
-            check_bit(fp_load, 1'b0, "gated LW not FP");
-            valid = 1'b0;
-            load_control = 1'b0;
-            #1;
-            check_bit(Load,      1'b1, "LW after gate release");
-            check_bit(reg_write, 1'b1, "LW write-back after gate release");
-            opcode = 7'b0000111;
-            #1;
-            check_bit(fp_load,      1'b1, "FLW after gate release");
-            check_bit(fp_reg_write, 1'b1, "FLW write-back after gate release");
-            check_bit(reg_write,    1'b0, "FLW after release must not write GPR");
-        end
+        // (The legacy valid / load_control gating test was removed: commit 55f7481 "decode
+        // cleanup" took both inputs out of controlunit, the stall is handled in the pipeline.)
 
         // A normal integer instruction must clear the preceding FP load.
         $display("\nTEST FLW to ADDI transition");
+        opcode = 7'b0000111;
+        fun3 = 3'b010;
+        #1;
+        check_bit(fp_load, 1'b1, "FLW before ADDI");
         opcode = 7'b0010011;
         fun3 = 3'b000;
         #1;

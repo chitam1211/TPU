@@ -1,0 +1,33 @@
+{
+"name": "sw",
+"kind": "rv32i",
+"group": "RV32I ghi bo nho",
+"syntax": "sw rs2, imm(rs1)",
+"semantics": "mem[rs1 + sext(imm)] = rs2[31:0]; cac byte khac khong doi",
+"out_words": 20,
+"cases": [
+{"id": "01", "kind": "normal", "desc": "ghi vao moi vi tri trong 16 byte (nen 0xA5), kiem tra ca 16 byte: dung byte, khong lan sang byte khac", "checks": [
+[1, 2356898393, 4294967295, "off=0 val=8c7b6a59 imm=0 word0"],
+[2, 2779096485, 4294967295, "off=0 val=8c7b6a59 imm=0 word1"],
+[3, 2779096485, 4294967295, "off=0 val=8c7b6a59 imm=0 word2"],
+[4, 2779096485, 4294967295, "off=0 val=8c7b6a59 imm=0 word3"],
+[5, 2779096485, 4294967295, "off=4 val=01234567 imm=1 word0"],
+[6, 19088743, 4294967295, "off=4 val=01234567 imm=1 word1"],
+[7, 2779096485, 4294967295, "off=4 val=01234567 imm=1 word2"],
+[8, 2779096485, 4294967295, "off=4 val=01234567 imm=1 word3"],
+[9, 2779096485, 4294967295, "off=8 val=ffffffff imm=-1 word0"],
+[10, 2779096485, 4294967295, "off=8 val=ffffffff imm=-1 word1"],
+[11, 4294967295, 4294967295, "off=8 val=ffffffff imm=-1 word2"],
+[12, 2779096485, 4294967295, "off=8 val=ffffffff imm=-1 word3"],
+[13, 2779096485, 4294967295, "off=12 val=00000000 imm=2 word0"],
+[14, 2779096485, 4294967295, "off=12 val=00000000 imm=2 word1"],
+[15, 2779096485, 4294967295, "off=12 val=00000000 imm=2 word2"],
+[16, 0, 4294967295, "off=12 val=00000000 imm=2 word3"]
+]},
+{"id": "02", "kind": "edge", "desc": "ghi roi doc ngay (lw sau store cung dia chi), 2 store lien tiep chong nhau, ghi x0", "checks": [
+[17, 2356898393, 4294967295, "store->lw"],
+[18, 4369, 4294967295, "sw+sb chong nhau ->lw"],
+[19, 0, 4294967295, "ghi x0 ->lw"]
+]}
+]
+}
