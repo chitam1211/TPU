@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""gen_system: chuong trinh scenario 2 (he thong RV32IF + core ma tran qua CV-X-IF) cho FPGA.
+r"""gen_system: chuong trinh scenario system (he thong RV32IF + core ma tran qua CV-X-IF) cho FPGA.
 
 Moi chuong trinh la ban chuyen sang SoC rv32if_xif_soc cua mot testbench SV he thong, giu
 DUNG chuoi lenh, DUNG du lieu (cung LCG / seed), DUNG dia chi:
@@ -161,7 +161,7 @@ class ISS:
         self.f = [0] * 32
         self.fw = set()                       # FPR da ghi
         self.fc = [M32] * 32                  # care cua FPR (0 = phu thuoc phan tu agnostic)
-        self.unsafe = []                      # nhanh / lenh ma tran doc GPR khong xac dinh (S4 sinh lai)
+        self.unsafe = []                      # nhanh / lenh ma tran doc GPR khong xac dinh (random sinh lai)
         self.frm = 0
         self.n_matrix = 0
         self.steps = 0
@@ -714,7 +714,7 @@ def p_t10(D):
 
 
 def p_t11():
-    """FPU scalar <-> core ma tran qua CV-X-IF, 3 kieu tuong tac ma S2 chua co:
+    """FPU scalar <-> core ma tran qua CV-X-IF, 3 kieu tuong tac ma cac chuong trinh system khac chua co:
     1. FPU ghi -> ma tran nap: A = X * s (fmul.s + fsw), B = Y + s (fadd.s + fsw), mlae32 / mlbe32 ngay sau fsw cuoi;
     2. lenh FPU nhieu chu ky (fdiv.s, fsqrt.s, fmadd.s) ngay truoc / sau lenh ma tran, gia tri f20..f30 giu qua
        cac lenh ma tran;
@@ -848,7 +848,7 @@ def make(p, max_cycles=2_000_000):
     dmax = max(list(p.dmem) + [CHECK_LO + 4 * CHECK_WORDS - 4])
     dmem_words = [p.dmem.get(4 * i, 0) for i in range(dmax // 4 + 1)]
     exp = {
-        "name": p.name, "scenario": 2, "title": p.title, "source": p.source, "desc": p.desc,
+        "name": p.name, "scenario": "system", "title": p.title, "source": p.source, "desc": p.desc,
         "files": {"imem": "imem.hex", "dmem": "dmem.hex"},
         "max_cycles": max_cycles,
         "steps": p.host or [["run"], ["wait_done"]],
@@ -872,7 +872,7 @@ def write_hex(path, words):
 
 if __name__ == "__main__":
     import json
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(VERIFY, "fpga_test", "build", "s2_gen")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(VERIFY, "fpga", "build", "system_gen")
     for p in programs():
         exp, imem, dmem = make(p)
         d = os.path.join(out, p.name)

@@ -29,7 +29,7 @@ SKIP = {"t08_host_mreg", "t09_reset"}
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", nargs="+")
-    ap.add_argument("--scenario", nargs="+", default=["1", "2", "3"])
+    ap.add_argument("--scenario", nargs="+", default=["matrix_insn", "rv32if_insn", "system", "gemm_speedup"])
     a = ap.parse_args()
     tools = R.Tools()
     os.environ["PATH"] = tools.env["PATH"]                   # SimSoc goi "vvp" theo ten
@@ -48,7 +48,7 @@ def main():
     from pathlib import Path
     soc = host_sim.SimSoc(Path(vvp), Path(work) / "runs")
     man = json.load(open(os.path.join(BOARD, "manifest.json")))
-    names = a.only or [n for k in ("s1", "s2", "s3") for n in man.get(k, []) if n not in SKIP]
+    names = a.only or [n for k in a.scenario for n in man.get(k, []) if n not in SKIP]
     argv = ["--out", work, "--scenario"] + a.scenario + ["--only"] + names
     sys.exit(fpga_run.main(argv, soc=soc, where="SimSoc (RTL thay board)"))
 

@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
-r"""fpga_run: chay test scenario 0-3 tren board Kria (KR260 / KV260) voi bitstream rv32if_xif_soc.
+r"""fpga_run: chay cac scenario test tren board Kria (KR260 / KV260) voi bitstream rv32if_xif_soc.
 
 Chep ca thu muc board/ len board (cung cap voi soc_host.py, da co san trong thu muc nay), nap
-bitstream (xem README.md cua Verify/fpga_test), roi:
+bitstream (xem Verify/fpga/README.md), roi:
 
-  sudo python3 fpga_run.py                    # ca 5 scenario
-  sudo python3 fpga_run.py --scenario 0       # 0, 1, 2, 3 va / hoac 4
-  sudo python3 fpga_run.py --only madd.w.mm sys58 i8_8x8x8
+  sudo python3 fpga_run.py                                  # ca 6 scenario, theo thu tu duoi day
+  sudo python3 fpga_run.py --scenario gemm_speedup          # 1 hoac vai scenario (theo ten)
+  sudo python3 fpga_run.py --only madd.w.mm fadd.s sys58 i8_8x8x8 hazard_03
   sudo -E python3 fpga_run.py --bit rv32if_xif_soc.bit     # Kria-PYNQ (.hwh cung thu muc)
-  sudo python3 fpga_run.py --f-soc 105.4 --f-cpu 154.2      # Fmax dung de tinh thoi gian scenario 3
+  sudo python3 fpga_run.py --f-soc 105.4 --f-cpu 154.2      # Fmax dung de tinh thoi gian gemm_speedup
 
-  0  quanh SoC         : s0/<test>/   image.hex (hoac imem / dmem.hex) + expect.json + sim.json
-                         thanh ghi, BRAM qua AXI BRAM Controller (mau, byte / halfword), 2 cong BRAM,
-                         watchdog, IRQ (chan irq doc qua GIC, SKIP neu Linux chan), clock pl_clk0
-  1  tung lenh ma tran : s1/<lenh>/   image.hex + expect.json + sim.json   (58 lenh)
-  2  he thong          : s2/<ten>/    imem.hex + dmem.hex + expect.json + sim.json + prog.lst
-  3  nhan ma tran      : s3/<bai>/{matrix,rv32if}/ image.hex + expect.json + sim.json, bench.json
-  4  ngau nhien        : s4/r<k>/     imem.hex + dmem.hex + expect.json + sim.json + prog.lst (seed trong expect.json)
+  soc_infra     phan quanh SoC     : soc_infra/<test>/   image.hex (hoac imem / dmem.hex) + expect.json + sim.json
+                                     thanh ghi, BRAM qua AXI BRAM Controller (mau, byte / halfword), 2 cong BRAM,
+                                     watchdog, IRQ (chan irq doc qua GIC, SKIP neu Linux chan), clock pl_clk0
+  matrix_insn   tung lenh ma tran  : matrix_insn/<lenh>/ image.hex + expect.json + sim.json   (58 lenh)
+  rv32if_insn   tung lenh RV32IF   : rv32if_insn/<lenh>/ image.hex + expect.json + sim.json   (64 test: 37 RV32I,
+                                     26 RV32F + fcsr; ket qua + fflags, 5 rm tinh + dyn; MDONE_CNT = 0)
+  system        he thong CV-X-IF   : system/<ten>/       imem.hex + dmem.hex + expect.json + sim.json + prog.lst
+  gemm_speedup  co / khong core MT : gemm_speedup/<bai>/{matrix,rv32if}/ image.hex + expect.json + sim.json, bench.json
+  random        ngau nhien         : random/<nhom>_<k>/  imem.hex + dmem.hex + expect.json + sim.json + prog.lst
+                                     (nhom: mix, int8_mac, fp32_mac, ew, tile_cfg, hazard, branch; seed trong expect.json)
 
 Moi test: PS nap IMEM / DMEM qua AXI BRAM Controller, chay cac buoc trong expect.json (RUN, cho
 IRQ_STATUS, thao tac MREG / reset neu co), doc thanh ghi / MREG / DMEM, so voi golden. So CYCLES
@@ -24,10 +27,10 @@ cua board voi CYCLES mo phong (sim.json): khop nghia la so chu ky tung lenh tron
 trong mo phong RTL) cung dung cho phan cung nay.
 
 Ket qua (thu muc --out, mac dinh results/):
-  board_report.txt    bang tong ket 3 scenario (giong sim_report.txt cua mo phong)
+  board_report.txt    bang tong ket cac scenario (giong sim_report.txt cua mo phong)
   board_results.json  ket qua tung test, CYCLES board / mo phong
-  s1_cycles.csv, s2_cycles.csv, s3_perf.csv
-  s1/<lenh>.log, s2/<ten>.log, s3/<bai>_<ban>.log   chi tiet tung case, tung word sai
+  matrix_insn_cycles.csv, system_cycles.csv, gemm_speedup_perf.csv
+  <scenario>/<test>.log   chi tiet tung case, tung word sai (gemm_speedup: <bai>_<ban>.log)
 """
 import argparse
 import csv
@@ -209,7 +212,7 @@ class Runner:
                     ro["dmem"][a] = s.dmem.read(a)
             elif op == "stop":
                 s.stop()
-            elif op in ("fill", "verify"):                  # scenario 0: mau toan bo IMEM / DMEM
+            elif op in ("fill", "verify"):                  # soc_infra: mau toan bo IMEM / DMEM
                 sp, words = st[1], C.pattern(st[1], st[2], st[3])
                 m = self.mem(sp)
                 if op == "fill":
@@ -253,12 +256,13 @@ def list_dirs(root):
 
 def main(argv=None, soc=None, where="board"):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scenario", nargs="+", type=int, choices=[0, 1, 2, 3, 4], default=[0, 1, 2, 3, 4])
+    ap.add_argument("--scenario", nargs="+", choices=C.SCENARIOS, default=list(C.SCENARIOS),
+                    help="scenario can chay (mac dinh: ca 6)")
     ap.add_argument("--only", nargs="+", help="chi chay cac test / bai co ten nay")
     ap.add_argument("--bit", help="nap bitstream bang PYNQ (Overlay) va dung PYNQ MMIO")
     ap.add_argument("--mhz", type=float, default=None, help="clock PL cua board (mac dinh trong manifest.json: 100)")
-    ap.add_argument("--f-soc", type=float, default=None, help="Fmax SoC co core ma tran, MHz (thoi gian scenario 3)")
-    ap.add_argument("--f-cpu", type=float, default=None, help="Fmax RV32IF mot minh, MHz (thoi gian scenario 3)")
+    ap.add_argument("--f-soc", type=float, default=None, help="Fmax SoC co core ma tran, MHz (thoi gian gemm_speedup)")
+    ap.add_argument("--f-cpu", type=float, default=None, help="Fmax RV32IF mot minh, MHz (thoi gian gemm_speedup)")
     ap.add_argument("--out", default=os.path.join(HERE, "results"))
     a = ap.parse_args(argv)
 
@@ -298,23 +302,25 @@ def main(argv=None, soc=None, where="board"):
             res["checks"], res["cycles"], (sim or {}).get("cycles"), "" if same or not comp else ", KHAC"))
         return exp, res, sim
 
-    if 0 in a.scenario:
-        print("Scenario 0: phan quanh SoC (thanh ghi, BRAM qua AXI, 2 cong BRAM, IRQ, watchdog, clock)")
-        items = [one(os.path.join(HERE, "s0", n), os.path.join(a.out, "s0", n + ".log"))
-                 for n in man.get("s0", []) if want is None or n in want]
+    def simple(sc):
+        """scenario co 1 thu muc / test: board/<sc>/<test>/ -> results/<sc>/<test>.log"""
+        print("Scenario %s: %s" % (sc, C.SCEN_TITLE[sc]))
+        return [one(os.path.join(HERE, sc, n), os.path.join(a.out, sc, n + ".log"))
+                for n in man.get(sc, []) if want is None or n in want]
+
+    if "soc_infra" in a.scenario:
+        items = simple("soc_infra")
         if items:
-            L, ok = C.report_s0(items, where)
+            L, ok = C.report_soc_infra(items, where)
             report += L
-            summary.append("Scenario 0: %d / %d test PASS" % (ok, len(items)))
-    if 1 in a.scenario:
-        print("Scenario 1: tung lenh ma tran")
-        items = [one(os.path.join(HERE, "s1", n), os.path.join(a.out, "s1", n + ".log"))
-                 for n in man.get("s1", []) if want is None or n in want]
+            summary.append("soc_infra: %d / %d test PASS" % (ok, len(items)))
+    if "matrix_insn" in a.scenario:
+        items = simple("matrix_insn")
         if items:
-            L, ok = C.report_s1(items, where)
+            L, ok = C.report_matrix_insn(items, where)
             report += L
-            summary.append("Scenario 1: %d / %d lenh PASS" % (ok, len(items)))
-            with open(os.path.join(a.out, "s1_cycles.csv"), "w", newline="") as f:
+            summary.append("matrix_insn: %d / %d lenh PASS" % (ok, len(items)))
+            with open(os.path.join(a.out, "matrix_insn_cycles.csv"), "w", newline="") as f:
                 w = csv.writer(f)
                 w.writerow(["lenh", "case", "kind", "case_status", "lenh_chay", "EX_chu_ky", "core_chu_ky", "accepted"])
                 for exp, res, sim in items:
@@ -324,56 +330,59 @@ def main(argv=None, soc=None, where="board"):
                         if i.get("role") == "test":
                             w.writerow([exp["name"], i["case"], kinds.get(i["case"]), st.get(i["case"]), i["asm"],
                                         i["ex"], i["core"], i["acc"]])
-    if 2 in a.scenario:
-        print("Scenario 2: he thong RV32IF + core ma tran (CV-X-IF)")
-        items = [one(os.path.join(HERE, "s2", n), os.path.join(a.out, "s2", n + ".log"))
-                 for n in man.get("s2", []) if want is None or n in want]
+    if "rv32if_insn" in a.scenario:
+        items = simple("rv32if_insn")
         if items:
-            L, ok = C.report_s2(items, where)
+            L, ok = C.report_rv32if_insn(items, where)
             report += L
-            summary.append("Scenario 2: %d / %d chuong trinh PASS" % (ok, len(items)))
-            with open(os.path.join(a.out, "s2_cycles.csv"), "w", newline="") as f:
+            summary.append("rv32if_insn: %d / %d lenh PASS" % (ok, len(items)))
+    if "system" in a.scenario:
+        items = simple("system")
+        if items:
+            L, ok = C.report_system(items, where)
+            report += L
+            summary.append("system: %d / %d chuong trinh PASS" % (ok, len(items)))
+            with open(os.path.join(a.out, "system_cycles.csv"), "w", newline="") as f:
                 w = csv.writer(f)
                 w.writerow(["chuong_trinh", "lan_chay", "pc", "lenh", "t_vao_EX", "EX_chu_ky", "core_chu_ky", "accepted"])
                 for exp, res, sim in items:
                     for i in (sim or {}).get("insns", []):
                         w.writerow([exp["name"], i.get("run", 1), "0x%04x" % i["pc"], i["asm"], i["t"], i["ex"],
                                     i["core"], i["acc"]])
-    if 3 in a.scenario:
-        print("Scenario 3: nhan ma tran, co / khong co core ma tran")
+    if "gemm_speedup" in a.scenario:
+        sc = "gemm_speedup"
+        print("Scenario %s: %s" % (sc, C.SCEN_TITLE[sc]))
         pairs = []
-        for n in man.get("s3", []):
+        for n in man.get(sc, []):
             if want is not None and n not in want:
                 continue
-            meta = C.load_json(os.path.join(HERE, "s3", n, "bench.json"))
-            _, rm, _ = one(os.path.join(HERE, "s3", n, "matrix"), os.path.join(a.out, "s3", n + "_matrix.log"))
-            _, rs, _ = one(os.path.join(HERE, "s3", n, "rv32if"), os.path.join(a.out, "s3", n + "_rv32if.log"))
+            meta = C.load_json(os.path.join(HERE, sc, n, "bench.json"))
+            _, rm, _ = one(os.path.join(HERE, sc, n, "matrix"), os.path.join(a.out, sc, n + "_matrix.log"))
+            _, rs, _ = one(os.path.join(HERE, sc, n, "rv32if"), os.path.join(a.out, sc, n + "_rv32if.log"))
             pairs.append((meta, rm, rs))
         if pairs:
-            L, rows = C.report_s3(pairs, where, mhz, f_soc, f_cpu)
+            L, rows = C.report_gemm_speedup(pairs, where, mhz, f_soc, f_cpu)
             report += L
             ok = sum(r["status"] == "PASS" for r in rows)
             um = sum(r["us_matrix"] for r in rows)
             us = sum(r["us_rv32if"] for r in rows)
-            summary.append("Scenario 3: %d / %d bai PASS, tong thoi gian theo Fmax co %.2f us / khong %.2f us -> x%.1f, "
+            summary.append("gemm_speedup: %d / %d bai PASS, tong thoi gian theo Fmax co %.2f us / khong %.2f us -> x%.1f, "
                            "giam %.2f%%" % (ok, len(rows), um, us, us / um if um else 0, (1 - um / us) * 100 if us else 0))
-            with open(os.path.join(a.out, "s3_perf.csv"), "w", newline="") as f:
+            with open(os.path.join(a.out, "gemm_speedup_perf.csv"), "w", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
                 w.writeheader()
                 w.writerows(rows)
 
-    if 4 in a.scenario:
-        print("Scenario 4: chuong trinh ngau nhien (lenh + du lieu)")
-        items = [one(os.path.join(HERE, "s4", n), os.path.join(a.out, "s4", n + ".log"))
-                 for n in man.get("s4", []) if want is None or n in want]
+    if "random" in a.scenario:
+        items = simple("random")
         if items:
-            L, ok = C.report_s4(items, where)
+            L, ok = C.report_random(items, where)
             report += L
-            summary.append("Scenario 4: %d / %d chuong trinh ngau nhien PASS" % (ok, len(items)))
+            summary.append("random: %d / %d chuong trinh ngau nhien PASS" % (ok, len(items)))
     mism = [r["name"] for r in allres if r["sim_cycles"] is not None and not r["cycles_match"]]
     report += ["", "#" * 118] + [" " + s for s in summary]
     ncomp = sum(1 for r in allres if r["sim_cycles"] is not None)
-    report.append(" CYCLES board = mo phong: %d / %d test%s (khong so: scenario 0, t08 - phu thuoc thoi diem PS)" % (
+    report.append(" CYCLES board = mo phong: %d / %d test%s (khong so: soc_infra, t08 - phu thuoc thoi diem PS)" % (
         ncomp - len(mism), ncomp, "" if not mism else "  (khac: %s)" % ", ".join(mism)))
     fails = [r["name"] for r in allres if r["status"] != "PASS"]
     report.append(" KET QUA CHUNG: %s" % ("PASS" if not fails else "FAIL (%s)" % ", ".join(fails)))

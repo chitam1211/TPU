@@ -108,7 +108,7 @@ module tb_fpga_bd;
         if (to_d) load_region(DMEM_PS, DMEM_WORDS);
     endtask
 
-    // ---------------- scenario 0 ----------------
+    // ---------------- scenario soc_infra ----------------
     task automatic mem_pattern(input string sp, input string pat, input logic [31:0] seed, input bit verify,
                                input string tag);
         logic [31:0] x, w, base, first;

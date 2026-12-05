@@ -21,7 +21,7 @@
 //       read_mreg            -> "RO mreg <reg> <hang> <beat> <val>" (8 x 4 x 4, qua MREG_SEL / MREG_DATA)
 //       read_dmem <addr> <n> -> "RO dmem <addr> <val>"
 //       stop                 CTRL = 0
-//     scenario 0 (phan quanh SoC; o day bo nho la backdoor, tb_fpga_bd.sv di qua AXI BRAM Controller that):
+//     scenario soc_infra (phan quanh SoC; o day bo nho la backdoor, tb_fpga_bd.sv di qua AXI BRAM Controller that):
 //       fill <i|d> <mau> <seed>          PS ghi toan bo IMEM / DMEM theo mau (board/fpga_check.py pattern())
 //       verify <i|d> <mau> <seed> <tag>  PS doc lai, dem word sai -> "RO host <tag> <so word sai>"
 //       wmem <i|d> <dia chi> <gia tri> <1|2|4>   PS ghi 1 / 2 / 4 byte (byte lane theo dia chi)
@@ -155,7 +155,7 @@ module tb_fpga_soc;
     logic [31:0] a1, a2, v;
     bit          ok;
 
-    // ---- scenario 0: mau bo nho, cung cong thuc voi pattern() cua board/fpga_check.py ----
+    // ---- scenario soc_infra: mau bo nho, cung cong thuc voi pattern() cua board/fpga_check.py ----
     task automatic mem_pattern(input string sp, input string pat, input logic [31:0] seed, input bit verify,
                                input string tag);
         logic [31:0] x, w, got, base, first;

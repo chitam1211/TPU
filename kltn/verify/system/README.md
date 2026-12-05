@@ -2,7 +2,7 @@
 
 Testbench và benchmark cho cả hệ thống: CPU RV32IF và core ma trận chạy chung một chương trình.
 Test từng khối riêng nằm ở `Verify/matrix/` (core ma trận) và `Verify/rv32if/` (CPU).
-Gói nạp FPGA cho scenario 2 và 3 dùng lại chương trình của thư mục này (`Verify/fpga/`).
+Gói nạp FPGA cho scenario `system` và `gemm_speedup` dùng lại chương trình của thư mục này (`Verify/fpga/`).
 
 ## Cấu trúc
 
@@ -18,7 +18,7 @@ system/
 │   ├── tb_top.sv
 │   ├── rv32if_asm.svh      # hàm mã hóa lệnh RV32I/F + ma trận dùng chung
 │   └── top_test.log
-└── bench/                  # GEMM: có core ma trận vs chỉ RV32IF (scenario 3)
+└── bench/                  # GEMM: có core ma trận vs chỉ RV32IF (scenario gemm_speedup)
     ├── run_bench.py
     ├── results.csv, bench.log
     └── build/              # sinh khi chạy

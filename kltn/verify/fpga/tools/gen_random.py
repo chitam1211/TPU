@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""gen_random: scenario 4 - chuong trinh NGAU NHIEN (lenh ngau nhien + du lieu ngau nhien) cho RV32IF + core ma tran.
+"""gen_random: scenario random - chuong trinh NGAU NHIEN (lenh + du lieu ngau nhien) cho RV32IF + core ma tran.
+
+Chuong trinh chia thanh 7 NHOM theo trong tam (PROFILES); ten = <nhom>_<so thu tu>, vd. hazard_03. Moi nhom
+dung cung bo sinh nhung nhan trong so cua vai nhom lenh (va vai tham so rieng), nen van tron du moi loai lenh:
+  mix       trong so goc (mix_00..mix_19 trung voi r000..r019 cua ban truoc)
+  int8_mac  mmacc* int8 + load / store tile 8 bit       fp32_mac  mfmacc.s + tile 32 bit + lenh FPU scalar
+  ew        element-wise int / FP, mmov, slide, mdupw    tile_cfg  msettile vuot gioi han / = 0, mrelease
+  hazard    cap lenh ke nhau qua bo nho / GPR            branch    nhanh / jal nhay qua lenh ma tran
 
 Moi chuong trinh sinh tu 1 seed (tai tao duoc):
   mo dau   x25 = stride tile (16 / 32 / 64), x26 / x27 / x28 = 3 vung tile (DMEM 0x000 / 0x100 / 0x200),
@@ -59,6 +66,44 @@ WEIGHTS = [("alu_rr", 9), ("alu_ri", 7), ("shift_i", 3), ("lui", 2), ("load", 6)
            ("mfmacc", 3), ("ew_int", 7), ("ew_fp", 4), ("mzero", 1), ("mmov", 2), ("mmovw_x_m", 2),
            ("mmovw_m_x", 2), ("mdupw", 2), ("slide", 3)]
 
+# Nhom trong tam: (ten, so chuong trinh trong bo 100, mo ta, he so nhan trong so WEIGHTS, tham so rieng).
+# Tham so rieng: mld_w / mst_w = trong so chon trong MLD / MST; k_w = trong so gia tri K (tile_val);
+# tile_wild = tile M / N / K vuot gioi han / = 0 thuong xuyen hon; p_hazard = xac suat chen cap lenh hazard.
+PROFILES = [
+    ("mix", 20, "tron deu moi nhom lenh (trong so goc)", {}, {}),
+    ("int8_mac", 14, "mmacc* int8 + load / store tile 8 bit, K toi 16",
+     {"mmac": 5, "mld": 2, "mst": 1.5, "cfg": 1.5}, {"mld_w": [3, 1, 3, 1, 2], "mst_w": [3, 1, 3, 1, 2]}),
+    ("fp32_mac", 14, "mfmacc.s + load / store tile 32 bit + lenh FPU scalar (FPU <-> core ma tran)",
+     {"mfmacc": 5, "mld": 2, "ew_fp": 1.5, "fp2": 1.5, "fr4": 2, "flw": 1.5, "fsw": 1.5},
+     {"mld_w": [1, 3, 1, 3, 2], "mst_w": [1, 3, 1, 3, 2], "k_w": [15, 15, 15, 45, 3, 2, 3, 1, 1, 1]}),
+    ("ew", 14, "element-wise int / FP (.mm, .mv.i), mmov, slide, mdupw, mzero, mmovw.m.x",
+     {"ew_int": 3, "ew_fp": 3, "mmov": 2, "slide": 3, "mdupw": 2, "mzero": 2, "mmovw_m_x": 2}, {}),
+    ("tile_cfg", 12, "msettile vuot gioi han / = 0 / gia tri la, mrelease: lenh illegal khong ghi",
+     {"cfg": 3, "cfg_reg": 4, "mrelease": 4}, {"tile_wild": True}),
+    ("hazard", 14, "store ma tran -> lw / flw, store -> load ma tran, mmovw.x.m -> dung ngay rd",
+     {"store": 2, "fsw": 2, "mst": 2, "mmovw_x_m": 3}, {"p_hazard": 0.9}),
+    ("branch", 12, "nhanh / jal nhay qua lenh ma tran va lenh FPU",
+     {"branch": 4, "jal": 4}, {}),
+]
+PROFILE = {p[0]: p for p in PROFILES}
+
+
+def plan(count=100):
+    """-> [(ten, nhom, chi so)]: count chuong trinh chia theo ty le PROFILES. Chi so (0..count-1, theo thu tu nhom)
+    quyet dinh seed, nen count = 100 luon cho dung bo chuong trinh nay."""
+    base = sum(p[1] for p in PROFILES)
+    if count < len(PROFILES):
+        ns = [1 if i < count else 0 for i in range(len(PROFILES))]
+    else:
+        ns = [max(1, round(count * p[1] / base)) for p in PROFILES]
+        ns[0] += count - sum(ns)                         # sai so lam tron vao nhom mix
+    out, idx = [], 0
+    for (g, *_), n in zip(PROFILES, ns):
+        for j in range(n):
+            out.append(("%s_%02d" % (g, j), g, idx))
+            idx += 1
+    return out
+
 
 def fp_special(r):
     return r.choice([0x00000000, 0x80000000, 0x7F800000, 0xFF800000, 0x7FC00000, 0x7F800001, 0xFFC12345,
@@ -81,11 +126,25 @@ def rand_word(r, kind=None):
 
 
 class Gen:
-    def __init__(self, name, seed, length):
+    def __init__(self, name, seed, length, group="mix"):
         self.r = random.Random(seed)
         self.seed, self.length = seed, length
         self.p = S.Prog(name, "", "", "")
         self.n = 0                                  # so lenh than da sinh
+        _, _, _, mult, opt = PROFILE[group]
+        self.kinds = [k for k, _ in WEIGHTS]
+        self.weights = [w * mult[k] if k in mult else w for k, w in WEIGHTS]
+        self.opt = opt
+        self.p_hazard = opt.get("p_hazard")         # None: xac suat goc cua tung cap (0.4 / 0.4 / 0.5)
+
+    def chance(self, base):
+        """True voi xac suat base (hoac p_hazard cua nhom)."""
+        return self.r.random() < (self.p_hazard if self.p_hazard is not None else base)
+
+    def pick(self, lst, key):
+        """Chon 1 phan tu cua lst: deu (nhu ban goc) hoac theo trong so opt[key] cua nhom."""
+        w = self.opt.get(key)
+        return self.r.choices(lst, w)[0] if w else self.r.choice(lst)
 
     def put(self, w, asm):
         self.p.put(w, asm)
@@ -125,8 +184,7 @@ class Gen:
         return self.r.randrange(0, 256 - size + 1, size)
 
     def one(self):
-        r = self.r
-        kind = r.choices([k for k, _ in WEIGHTS], [w for _, w in WEIGHTS])[0]
+        kind = self.r.choices(self.kinds, self.weights)[0]
         getattr(self, "g_" + kind)()
 
     def g_alu_rr(self):
@@ -165,7 +223,7 @@ class Gen:
         self.after_scalar_store(base)
 
     def after_scalar_store(self, base):
-        if base in BASES and self.r.random() < 0.4:          # hazard: store scalar -> load ma tran cung vung
+        if base in BASES and self.chance(0.4):               # hazard: store scalar -> load ma tran cung vung
             self.g_mld(base)
 
     def g_branch(self):
@@ -244,10 +302,12 @@ class Gen:
 
     # ---- ma tran ----
     def tile_val(self, which):
-        r = self.r
+        r, wild = self.r, self.opt.get("tile_wild")
         if which in "mn":
-            return r.choices([1, 2, 3, 4, 0, 5, 7], [15, 15, 15, 40, 3, 4, 2])[0]
-        return r.choices([1, 2, 3, 4, 8, 12, 16, 0, 17, 20], [10, 10, 10, 30, 8, 6, 15, 2, 3, 2])[0]
+            return r.choices([1, 2, 3, 4, 0, 5, 7], [10, 10, 10, 25, 15, 15, 15] if wild else [15, 15, 15, 40, 3, 4, 2])[0]
+        kw = ([5, 5, 5, 15, 5, 5, 10, 15, 15, 20] if wild else
+              self.opt.get("k_w") or [10, 10, 10, 30, 8, 6, 15, 2, 3, 2])
+        return r.choices([1, 2, 3, 4, 8, 12, 16, 0, 17, 20], kw)[0]
 
     def g_cfg(self):
         w = self.r.choice("mnk")
@@ -257,7 +317,8 @@ class Gen:
 
     def g_cfg_reg(self):
         w = self.r.choice("mnk")
-        v = self.tile_val(w) if self.r.random() < 0.85 else self.r.choice([0x10004, 0xFFFFFFFF, 0x80000004])
+        keep = 0.6 if self.opt.get("tile_wild") else 0.85    # con lai: gia tri thanh ghi la (bit cao != 0)
+        v = self.tile_val(w) if self.r.random() < keep else self.r.choice([0x10004, 0xFFFFFFFF, 0x80000004])
         self.li(TMP, v)
         f4 = {"m": 0b0010, "n": 0b0011, "k": 0b0001}[w]
         self.put(S.enc_cfg(f4, 1, 0, TMP), "msettile%s x29          # = 0x%x" % (w, v))
@@ -266,17 +327,17 @@ class Gen:
         self.put(S.enc_cfg(0, 0, 0, 0), "mrelease")
 
     def g_mld(self, base=None):
-        nm, f4, ds = self.r.choice(MLD)
+        nm, f4, ds = self.pick(MLD, "mld_w")
         md = self.r.choice(ACC if f4 == 2 else TR)
         base = base if base is not None else self.r.choice(BASES)
         self.put(G.enc_ls(f4, 0, STRIDE, base, ds, md), "%-6s %s, (x%d), x25" % (nm, RN[md], base))
 
     def g_mst(self):
-        nm, f4, ds = self.r.choice(MST)
+        nm, f4, ds = self.pick(MST, "mst_w")
         ms = self.r.choice(ACC if f4 == 2 else TR)
         base = self.r.choice(BASES)
         self.put(G.enc_ls(f4, 1, STRIDE, base, ds, ms), "%-6s %s, (x%d), x25" % (nm, RN[ms], base))
-        if self.r.random() < 0.4:                            # hazard: store ma tran -> load scalar cung vung
+        if self.chance(0.4):                                 # hazard: store ma tran -> load scalar cung vung
             off = self.r.randrange(0, 16, 4)
             if self.r.random() < 0.5:
                 rd = self.dst()
@@ -300,9 +361,13 @@ class Gen:
         if self.r.random() < 0.5:
             self.put(S.enc_ew(f4, 1, 7, ms2, ms1, md), "%s.w.mm %s, %s, %s" % (EW_INT[f4], RN[md], RN[ms2], RN[ms1]))
         else:
+            # imm3 = 7 la ma cua dang .mm (ctrl = 7) -> ghi dung ten .mm; van rut 0..7 de giu nguyen chuoi ngau nhien
             row = self.r.randrange(8)
-            self.put(S.enc_ew(f4, 1, row, ms2, ms1, md),
-                     "%s.w.mv.i %s, %s, %s[%d]" % (EW_INT[f4], RN[md], RN[ms2], RN[ms1], row))
+            if row == 7:
+                asm = "%s.w.mm %s, %s, %s" % (EW_INT[f4], RN[md], RN[ms2], RN[ms1])
+            else:
+                asm = "%s.w.mv.i %s, %s, %s[%d]" % (EW_INT[f4], RN[md], RN[ms2], RN[ms1], row)
+            self.put(S.enc_ew(f4, 1, row, ms2, ms1, md), asm)
 
     def g_ew_fp(self):
         f4 = self.r.randrange(5)
@@ -320,7 +385,7 @@ class Gen:
     def g_mmovw_x_m(self):
         rd, ms2, idx = self.dst(), self.r.randrange(8), self.src()
         self.put(G.enc_mmovw_x_m(rd, ms2, idx), "mmovw.x.m x%d, %s, x%d" % (rd, RN[ms2], idx))
-        if rd and self.r.random() < 0.5:                     # hazard: dung ngay rd
+        if rd and self.chance(0.5):                          # hazard: dung ngay rd
             rd2, b = self.dst(), self.src()
             self.put(S.e_add(rd2, rd, b), "add   x%d, x%d, x%d   # dung ngay ket qua mmovw.x.m" % (rd2, rd, b))
 
@@ -349,32 +414,33 @@ class Gen:
         return self.p
 
 
-def make_program(index, base_seed, length, tries=64):
-    """-> (Prog, seed) dau tien ma golden xac dinh (khong co nhanh / lenh ma tran doc GPR agnostic)."""
-    name = "r%03d" % index
+def make_program(name, group, index, base_seed, length, tries=64):
+    """-> Prog dau tien (seed theo chi so, lan thu k) ma golden xac dinh (khong co nhanh / lenh ma tran doc GPR
+    agnostic). p.group, p.seed duoc gan."""
+    desc = PROFILE[group][2]
     for k in range(tries):
         seed = (base_seed * 1000003 + index * 1009 + k) & 0xFFFFFFFF
-        p = Gen(name, seed, length).build()
+        p = Gen(name, seed, length, group).build()
         iss = S.ISS(p.dmem)                                  # than + jal x0,0 (doan ket thuc them sau, trong make)
         iss.run({i: w for i, w in enumerate(p.words + [S.JAL_SELF])})
         if not iss.unsafe:
-            p.title = "Chuong trinh ngau nhien %d lenh (seed 0x%08x)" % (length, seed)
-            p.source = "Verify/fpga/tools/gen_random.py (seed 0x%08x, golden ISS gen_system.py)" % seed
-            p.desc = ("lenh RV32I / RV32F / ma tran ngau nhien + du lieu ngau nhien; %d lenh ma tran da chay, %d lenh "
-                      "da chay" % (iss.n_matrix, iss.steps))
-            p.seed = seed
+            p.title = "Ngau nhien nhom %s, %d lenh (seed 0x%08x): %s" % (group, length, seed, desc)
+            p.source = "Verify/fpga/tools/gen_random.py (nhom %s, seed 0x%08x, golden ISS gen_system.py)" % (group, seed)
+            p.desc = ("nhom %s - %s; lenh RV32I / RV32F / ma tran + du lieu ngau nhien; %d lenh ma tran da chay, "
+                      "%d lenh da chay" % (group, desc, iss.n_matrix, iss.steps))
+            p.seed, p.group = seed, group
             return p
     raise RuntimeError("%s: %d lan sinh deu co nhanh / lenh ma tran phu thuoc gia tri agnostic" % (name, tries))
 
 
 def programs(count, length, base_seed):
-    return [make_program(i, base_seed, length) for i in range(count)]
+    return [make_program(n, g, i, base_seed, length) for n, g, i in plan(count)]
 
 
 if __name__ == "__main__":
     import sys
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 100
     for p in programs(n, 200, 0x5EED4):
         exp, imem, dmem = S.make(p)
-        print("%-5s seed 0x%08x  %4d word  %3d lenh ma tran  %5d diem kiem tra" % (
+        print("%-12s seed 0x%08x  %4d word  %3d lenh ma tran  %5d diem kiem tra" % (
             p.name, p.seed, len(imem), exp["end"]["mdone"], sum(len(c["checks"]) for c in exp["cases"])))

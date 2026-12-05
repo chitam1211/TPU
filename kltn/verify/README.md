@@ -9,20 +9,20 @@ Verify/
 ├── summary.log             # bảng PASS/FAIL của run_verify.ps1
 ├── docs/                   # test_cases.xlsx (bảng case + kết quả RTL/RVME), rvme_encoding.tsv
 │
-├── matrix/                 # CORE MA TRẬN: test từng lệnh (scenario 1)
+├── matrix/                 # CORE MA TRẬN: test từng lệnh (scenario matrix_insn)
 │   ├── sv/                 #   58 testbench SV, DUT = IP matrix_core_v2 (+ common/, tools/, rvme/)
 │   └── ctest/              #   58 test C, chạy từng lệnh qua CPU trên SoC RV32IF + CV-X-IF
 │
-├── rv32if/                 # CPU RV32IF: test từng lệnh RV32I / RV32F (scenario 1) - phần của bạn cùng nhóm
+├── rv32if/                 # CPU RV32IF: test từng lệnh RV32I / RV32F (scenario rv32if_insn) - bạn cùng nhóm viết
 │   ├── sv/
-│   └── ctest/
+│   └── ctest/              #   64 test C (37 RV32I, 26 RV32F, fcsr), từ nhánh fpga-architecture b0795eb
 │
-├── system/                 # HỆ THỐNG RV32IF + core ma trận (scenario 2, 3)
+├── system/                 # HỆ THỐNG RV32IF + core ma trận (scenario system, gemm_speedup)
 │   ├── tb_system/          #   chương trình 99 lệnh (cả 58 lệnh ma trận), lockstep với mini ISS
 │   ├── tb_top/             #   file top rv32if_matrix_microprocessor, 10 kịch bản T01-T10
 │   └── bench/              #   10 bài GEMM: có core ma trận vs chỉ RV32IF
 │
-├── fpga/                   # GÓI NẠP KR260 cho cả 3 scenario (build trên PC, chạy board/ trên board)
+├── fpga/                   # GÓI NẠP KR260 cho cả 6 scenario (build trên PC, chạy board/ trên board)
 └── archived/               # bản cũ, không dùng
 ```
 
@@ -30,14 +30,14 @@ Verify/
 
 | Scenario | Nội dung | Mô phỏng (PC) | FPGA |
 |---|---|---|---|
-| 0 | Phần quanh SoC trên board: thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cổng BRAM, IRQ, watchdog, clock | `fpga/tools/gen_board.py` (Icarus) + mô phỏng block design của board (`fpga/tools/bd_sim.py`) | `fpga/board/s0/` |
-| 1 | Từng lệnh ma trận | `matrix/sv/<lệnh>/`, `matrix/ctest/tests/<lệnh>/` | `fpga/board/s1/` |
-| 1 | Từng lệnh RV32I / RV32F | `rv32if/` | (chưa gộp vào `fpga/`) |
-| 2 | Hệ thống RV32IF + core ma trận | `system/tb_system/`, `system/tb_top/`, `fpga/tools/gen_system.py` (thêm `t11_fpu_matrix`: FPU ↔ core ma trận) | `fpga/board/s2/` |
-| 3 | Hiệu năng GEMM có / không có core ma trận | `system/bench/` | `fpga/board/s3/` |
-| 4 | Chương trình ngẫu nhiên: lệnh RV32I / RV32F / ma trận ngẫu nhiên + dữ liệu ngẫu nhiên (100 chương trình × 200 lệnh) | `fpga/tools/gen_random.py` (golden ISS) | `fpga/board/s4/` |
+| `soc_infra` | Phần quanh SoC trên board: thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cổng BRAM, IRQ, watchdog, clock | `fpga/tools/gen_board.py` (Icarus) + mô phỏng block design của board (`fpga/tools/bd_sim.py`) | `fpga/board/soc_infra/` |
+| `matrix_insn` | Từng lệnh ma trận | `matrix/sv/<lệnh>/`, `matrix/ctest/tests/<lệnh>/` | `fpga/board/matrix_insn/` |
+| `rv32if_insn` | Từng lệnh RV32I / RV32F (kết quả + `fflags`) | `rv32if/ctest/tests/<lệnh>/` (bạn cùng nhóm viết) | `fpga/board/rv32if_insn/` |
+| `system` | Hệ thống RV32IF + core ma trận | `system/tb_system/`, `system/tb_top/`, `fpga/tools/gen_system.py` (thêm `t11_fpu_matrix`: FPU ↔ core ma trận) | `fpga/board/system/` |
+| `gemm_speedup` | Hiệu năng GEMM có / không có core ma trận | `system/bench/` | `fpga/board/gemm_speedup/` |
+| `random` | Chương trình ngẫu nhiên theo 7 nhóm trọng tâm (`mix`, `int8_mac`, `fp32_mac`, `ew`, `tile_cfg`, `hazard`, `branch`): lệnh RV32I / RV32F / ma trận + dữ liệu ngẫu nhiên (100 chương trình × 200 lệnh) | `fpga/tools/gen_random.py` (golden ISS) | `fpga/board/random/` |
 
-Mọi job của `fpga/board/` (scenario 0-4) còn chạy được trên **block design của board** (Vivado xsim, PS = VIP,
+Mọi job của `fpga/board/` (cả 6 scenario) còn chạy được trên **block design của board** (Vivado xsim, PS = VIP,
 SmartConnect / AXI BRAM Controller / BMG / proc_sys_reset là IP thật): `python Verify\fpga\tools\bd_sim.py`.
 
 ## RTL mà mỗi phần chạy

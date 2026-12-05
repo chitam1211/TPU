@@ -5,8 +5,9 @@ tools/bd_sim.py).
   * steps(exp)              cac buoc PS cua 1 test: thao tac host (expect.json "steps") + doc ket qua
   * check(exp, ro)          so ket qua doc duoc (ro) voi gia tri mong doi -> dict ket qua
   * test_log(...)           log tung test (PASS/FAIL tung case, tung word sai)
-  * report_s0/s1/s2/s3(...) bang tong ket cac scenario (dung cho board_report.txt va sim_report.txt)
-  * pattern(...)            mau bo nho cua scenario 0 (cung cong thuc trong tb_fpga_soc.sv / tb_fpga_bd.sv)
+  * report_<scenario>(...)  bang tong ket tung scenario (dung cho board_report.txt va sim_report.txt)
+  * pattern(...)            mau bo nho cua scenario soc_infra (cung cong thuc trong tb_fpga_soc.sv / tb_fpga_bd.sv)
+  * SCENARIOS               ten 6 scenario = ten thu muc trong board/ va results/, key trong manifest.json
 
 ro (readout) = {"reg": {ten: gia tri}, "mreg": {(reg, hang, beat): gia tri}, "dmem": {dia chi: word},
                 "host": {tag: gia tri}}
@@ -22,7 +23,18 @@ import json
 
 M32 = 0xFFFFFFFF
 
-# ---- scenario 0: mau bo nho (PS ghi / doc toan bo IMEM, DMEM qua AXI BRAM Controller) ----
+# ---- 6 scenario, theo thu tu chay: ten = thu muc board/<ten>/, results/<ten>/, key manifest.json, --scenario ----
+SCENARIOS = ("soc_infra", "matrix_insn", "rv32if_insn", "system", "gemm_speedup", "random")
+SCEN_TITLE = {
+    "soc_infra": "phan quanh SoC (thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cong BRAM, IRQ, watchdog, clock)",
+    "matrix_insn": "tung lenh ma tran (58 lenh, case giong testbench SV)",
+    "rv32if_insn": "tung lenh RV32I / RV32F cua CPU (37 RV32I, 26 RV32F, CSR fcsr; ket qua + fflags)",
+    "system": "he thong RV32IF + core ma tran qua CV-X-IF (chuong trinh cua tb_system / tb_top)",
+    "gemm_speedup": "nhan ma tran GEMM: RV32IF co core ma tran vs khong co (thoi gian, so lan nhanh hon)",
+    "random": "chuong trinh ngau nhien theo nhom trong tam (lenh RV32I / RV32F / ma tran + du lieu)",
+}
+
+# ---- soc_infra: mau bo nho (PS ghi / doc toan bo IMEM, DMEM qua AXI BRAM Controller) ----
 MEM_BASE = {"i": 0xA0010000, "d": 0xA0020000}        # dia chi PS cua IMEM / DMEM
 MEM_WORDS = {"i": 16 * 1024 // 4, "d": 64 * 1024 // 4}
 PATTERNS = ("addr", "inv", "chk", "chkn", "lcg")
@@ -133,7 +145,7 @@ def check(exp, ro):
                 missing += 1
             if not ok:
                 bad.append((label, v, care, got, src, loc))
-        ran = done is None or done >= n
+        ran = done is None or c.get("after_end") or done >= n     # after_end: kiem sau khi chuong trinh xong
         skip = bool(c.get("optional")) and missing > 0
         cases.append({"id": c["id"], "kind": c["kind"], "desc": c["desc"], "ran": ran,
                       "status": "SKIP" if skip else "PASS" if ran and not bad else "FAIL",
@@ -142,7 +154,7 @@ def check(exp, ro):
     st = reg.get("STATUS", 0)
     msgs = []
     end = exp.get("end", {})
-    if end.get("check", True):                     # scenario 0: thanh ghi duoc kiem bang tung buoc
+    if end.get("check", True):                     # soc_infra: thanh ghi duoc kiem bang tung buoc
         if not irq & 1:
             msgs.append("khong co IRQ done (IRQ_STATUS = 0x%x%s)" % (irq, ", watchdog" if irq & 2 else ""))
         if not st & ST_HALTED:
@@ -165,9 +177,9 @@ def check(exp, ro):
 
 
 def cycles_comparable(exp):
-    """CYCLES co so duoc voi mo phong khong: khong voi scenario 0 (CYCLES con lai tu lan chay truoc / do PS
+    """CYCLES co so duoc voi mo phong khong: khong voi soc_infra (CYCLES con lai tu lan chay truoc / do PS
     dieu khien) va test ma chuong trinh cho PS (t08: cho co PS ghi -> phu thuoc toc do PS)."""
-    return exp.get("scenario") != 0 and exp.get("cycles_check", True)
+    return exp.get("scenario") != "soc_infra" and exp.get("cycles_check", True)
 
 
 def summary_json(res):
@@ -260,11 +272,11 @@ def _cyc_col(res, sim, where):
     return "%9s %9s %-4s" % (b, s, "khop" if b == s else "KHAC"), s
 
 
-def report_s0(items, where):
-    """items: [(exp, res, sim)] scenario 0 (phan quanh SoC: thanh ghi, BRAM qua AXI, IRQ, watchdog, clock)."""
+def report_soc_infra(items, where):
+    """items: [(exp, res, sim)] soc_infra (phan quanh SoC: thanh ghi, BRAM qua AXI, IRQ, watchdog, clock)."""
     L = ["", "=" * 118,
-         " SCENARIO 0 - PHAN QUANH SoC: thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cong BRAM, IRQ, watchdog  -  %s"
-         % where, "=" * 118,
+         " SCENARIO soc_infra - PHAN QUANH SoC: thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cong BRAM, IRQ, "
+         "watchdog  -  %s" % where, "=" * 118,
          "%-17s %-5s %13s %15s  %s" % ("Test", "KQ", "Case PASS", "Diem dung", "Noi dung"), "-" * 118]
     ok = 0
     for exp, res, sim in items:
@@ -273,7 +285,7 @@ def report_s0(items, where):
             exp["name"], res["status"], res["case_pass"], res["case_total"],
             " +%d SKIP" % res["case_skip"] if res.get("case_skip") else "        ",
             res["checks"] - res["bad"], res["checks"], exp.get("title", "")[:62]))
-    L += ["-" * 118, " Scenario 0: %d / %d test PASS" % (ok, len(items)), ""]
+    L += ["-" * 118, " soc_infra: %d / %d test PASS" % (ok, len(items)), ""]
     for exp, res, sim in items:
         L.append("  %s" % exp["name"])
         for c in res["cases"]:
@@ -281,11 +293,12 @@ def report_s0(items, where):
     return L, ok
 
 
-def report_s1(items, where):
-    """items: [(exp, res, sim)] scenario 1."""
+def report_matrix_insn(items, where):
+    """items: [(exp, res, sim)] matrix_insn (tung lenh ma tran)."""
     board = where != "mo phong"
     L = ["", "=" * 118,
-         " SCENARIO 1 - TUNG LENH MA TRAN (58 lenh, case giong testbench SV Verify/<lenh>/)  -  %s" % where,
+         " SCENARIO matrix_insn - TUNG LENH MA TRAN (58 lenh, case giong testbench SV Verify/matrix/sv/<lenh>/)  -  %s"
+         % where,
          "=" * 118,
          " Chu ky cua lenh (lay tu mo phong RTL cung ban build voi bitstream, doi chieu bang CYCLES):",
          "   EX   = so chu ky lenh giu tang EX cua CPU qua CV-X-IF (CPU cho ket qua) = chi phi lenh voi chuong trinh",
@@ -306,7 +319,7 @@ def report_s1(items, where):
             exp["name"], res["status"], res["case_pass"], res["case_total"], res["checks"] - res["bad"], res["checks"],
             cyc, _rng([i["ex"] for i in c01]), _rng([i["ex"] for i in tst]),
             _rng([i["core"] for i in c01]), _rng([i["core"] for i in tst])))
-    L += ["-" * 118, " Scenario 1: %d / %d lenh PASS" % (ok, len(items)), ""]
+    L += ["-" * 118, " matrix_insn: %d / %d lenh PASS" % (ok, len(items)), ""]
     # chi tiet tung case
     L.append(" Chi tiet chu ky tung case (lenh duoc kiem tra):")
     for exp, res, sim in items:
@@ -319,10 +332,49 @@ def report_s1(items, where):
     return L, ok
 
 
-def report_s2(items, where):
+def report_rv32if_insn(items, where):
+    """items: [(exp, res, sim)] rv32if_insn (tung lenh RV32I / RV32F, test cua Verify/rv32if/ctest)."""
+    L = ["", "=" * 118,
+         " SCENARIO rv32if_insn - TUNG LENH RV32I / RV32F CUA CPU (Verify/rv32if/ctest: ket qua + fflags, 5 rm tinh + dyn)"
+         "  -  %s" % where,
+         "=" * 118,
+         " Chuong trinh chi co lenh RV32IF (MDONE_CNT phai = 0); CYCLES = ca chuong trinh (moi case nhieu lan chay lenh).",
+         "-" * 118,
+         "%-11s %-6s %-5s %9s %17s %s  %s" % ("Lenh", "Loai", "KQ", "Case", "Diem dung",
+                                             ("CYCLES   mo phong khop" if where != "mo phong" else "   CYCLES"),
+                                             "Nhom"),
+         "-" * 118]
+    ok = 0
+    kinds = {}
+    for exp, res, sim in items:
+        ok += res["status"] == "PASS"
+        k = exp.get("kind", "?")
+        n = kinds.setdefault(k, [0, 0, 0, 0])
+        n[0] += 1
+        n[1] += res["status"] == "PASS"
+        n[2] += res["checks"] - res["bad"]
+        n[3] += res["checks"]
+        cyc, _ = _cyc_col(res, sim, where)
+        L.append("%-11s %-6s %-5s %4d / %-3d %7d / %-7d %s  %s" % (
+            exp["name"], k, res["status"], res["case_pass"], res["case_total"], res["checks"] - res["bad"],
+            res["checks"], cyc, exp.get("title", "")[:46]))
+    L += ["-" * 118]
+    for k, (n, p, cg, ct) in kinds.items():
+        L.append(" %-6s %2d / %-2d test PASS, diem kiem tra %d / %d" % (k, p, n, cg, ct))
+    L += [" rv32if_insn: %d / %d lenh PASS" % (ok, len(items)), "", " Chi tiet tung case:"]
+    for exp, res, sim in items:
+        L.append("  %s  (%s)" % (exp["name"], exp.get("syntax", "")))
+        for c in res["cases"]:
+            L.append("    %-6s %-4s %-100s" % (c["id"], c["status"], c["desc"][:100]))
+    return L, ok
+
+
+def report_system(items, where):
+    """items: [(exp, res, sim)] system (RV32IF + core ma tran qua CV-X-IF)."""
     board = where != "mo phong"
     L = ["", "=" * 118,
-         " SCENARIO 2 - HE THONG RV32IF + CORE MA TRAN QUA CV-X-IF (chuong trinh cua tb_system / tb_top)  -  %s" % where,
+         " SCENARIO system - HE THONG RV32IF + CORE MA TRAN QUA CV-X-IF (chuong trinh cua tb_system / tb_top)  -  %s"
+         % where,
          "=" * 118,
          "%-15s %-5s %13s %s %8s  %s" % ("Chuong trinh", "KQ", "Diem dung",
                                        ("CYCLES   mo phong khop" if board else "   CYCLES"), "MDONE", "Noi dung"),
@@ -333,7 +385,7 @@ def report_s2(items, where):
         cyc, _ = _cyc_col(res, sim, where)
         L.append("%-15s %-5s %6d / %-6d %s %8s  %s" % (exp["name"], res["status"], res["checks"] - res["bad"],
                                                     res["checks"], cyc, res.get("mdone"), exp.get("title", "")[:60]))
-    L += ["-" * 118, " Scenario 2: %d / %d chuong trinh PASS" % (ok, len(items)), ""]
+    L += ["-" * 118, " system: %d / %d chuong trinh PASS" % (ok, len(items)), ""]
     L.append(" Chu ky tung lenh ma tran trong chuong trinh (mo phong RTL; t = chu ky luc lenh vao EX, tinh tu luc chay):")
     for exp, res, sim in items:
         ins = (sim or {}).get("insns", [])
@@ -346,18 +398,29 @@ def report_s2(items, where):
     return L, ok
 
 
-def report_s4(items, where):
-    """items: [(exp, res, sim)] scenario 4 (chuong trinh ngau nhien: lenh + du lieu)."""
+def report_random(items, where):
+    """items: [(exp, res, sim)] random (chuong trinh ngau nhien theo nhom trong tam: lenh + du lieu)."""
     board = where != "mo phong"
     L = ["", "=" * 118,
-         " SCENARIO 4 - CHUONG TRINH NGAU NHIEN (lenh RV32I / RV32F / ma tran ngau nhien + du lieu ngau nhien)  -  %s" % where,
-         "=" * 118,
-         " Moi chuong trinh tu 1 seed (tai tao bang tools/gen_random.py); golden = ISS; so GPR, FPR, DMEM 0x000-0x3FF,",
-         " 8 thanh ghi ma tran, CSR tile, MDONE_CNT.",
-         "-" * 118,
-         "%-6s %-11s %-5s %15s %s %7s  %s" % ("Ten", "Seed", "KQ", "Diem dung", ("CYCLES   mo phong khop" if board else "   CYCLES"),
-                                            "MDONE", "Case sai"),
+         " SCENARIO random - CHUONG TRINH NGAU NHIEN THEO NHOM (lenh RV32I / RV32F / ma tran + du lieu ngau nhien)  -  %s"
+         % where, "=" * 118,
+         " Ten = <nhom>_<so thu tu>; moi chuong trinh tu 1 seed (tai tao bang tools/gen_random.py); golden = ISS;",
+         " so GPR, FPR, DMEM 0x000-0x3FF, 8 thanh ghi ma tran, CSR tile, MDONE_CNT.",
          "-" * 118]
+    groups = []                                        # thu tu nhom nhu thu tu chay
+    for exp, res, sim in items:
+        g = exp.get("group", "-")
+        if g not in [x[0] for x in groups]:
+            groups.append((g, exp.get("group_desc", "")))
+    L.append("%-10s %5s %6s %12s  %s" % ("Nhom", "So CT", "PASS", "Lenh ma tran", "Trong tam"))
+    for g, desc in groups:
+        mine = [(e, r) for e, r, _ in items if e.get("group", "-") == g]
+        L.append("%-10s %5d %6d %12d  %s" % (g, len(mine), sum(r["status"] == "PASS" for _, r in mine),
+                                             sum(r.get("mdone") or 0 for _, r in mine), desc[:80]))
+    L += ["-" * 118,
+          "%-12s %-11s %-5s %15s %s %7s  %s" % ("Ten", "Seed", "KQ", "Diem dung",
+                                               ("CYCLES   mo phong khop" if board else "   CYCLES"), "MDONE", "Case sai"),
+          "-" * 118]
     ok = 0
     for exp, res, sim in items:
         ok += res["status"] == "PASS"
@@ -365,10 +428,10 @@ def report_s4(items, where):
         bad = ", ".join("%s(%d)" % (c["id"], len(c["bad"])) for c in res["cases"] if c["status"] == "FAIL")
         if not res["end_ok"]:
             bad = (bad + "; " if bad else "") + res["end_msg"]
-        L.append("%-6s 0x%08x  %-5s %6d / %-6d %s %7s  %s" % (exp["name"], exp.get("seed", 0), res["status"],
-                                                           res["checks"] - res["bad"], res["checks"], cyc,
-                                                           res.get("mdone"), bad[:50]))
-    L += ["-" * 118, " Scenario 4: %d / %d chuong trinh PASS" % (ok, len(items)), ""]
+        L.append("%-12s 0x%08x  %-5s %6d / %-6d %s %7s  %s" % (exp["name"], exp.get("seed", 0), res["status"],
+                                                            res["checks"] - res["bad"], res["checks"], cyc,
+                                                            res.get("mdone"), bad[:44]))
+    L += ["-" * 118, " random: %d / %d chuong trinh PASS" % (ok, len(items)), ""]
     return L, ok
 
 
@@ -387,13 +450,13 @@ def perf_rows(pairs, f_board, f_soc, f_cpu):
     return rows
 
 
-def report_s3(pairs, where, f_board, f_soc, f_cpu):
-    """pairs: [(meta, res_matrix, res_rv32if)]"""
+def report_gemm_speedup(pairs, where, f_board, f_soc, f_cpu):
+    """pairs: [(meta, res_matrix, res_rv32if)] gemm_speedup (GEMM co / khong co core ma tran)."""
     rows = perf_rows(pairs, f_board, f_soc, f_cpu)
     W = 120
     L = ["", "=" * W,
-         " SCENARIO 3 - NHAN MA TRAN: RV32IF CO CORE MA TRAN (lenh ma tran qua CV-X-IF) vs RV32IF KHONG CO (chi lenh RV32IF)  -  %s"
-         % where, "=" * W,
+         " SCENARIO gemm_speedup - NHAN MA TRAN: RV32IF CO CORE MA TRAN (lenh ma tran qua CV-X-IF) vs KHONG CO (chi RV32IF)"
+         "  -  %s" % where, "=" * W,
          " Moi he chay o Fmax cua minh (bao cao timing Vivado): co core ma tran = SoC %.1f MHz, khong co = RV32IF mot minh"
          " %.1f MHz." % (f_soc, f_cpu),
          " Thoi gian t = chu ky / Fmax (chu ky = thanh ghi CYCLES, do tu luc tha reset toi jal x0,0; ket qua C so tung bit).",

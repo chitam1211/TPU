@@ -2,14 +2,15 @@
 
 Thư mục này chứa phần kiểm tra CPU RV32IF (RV32I + RV32F) của SoC `rv32if_xif_soc`.
 Lệnh ma trận được kiểm tra ở `verify/matrix/`. Phần kết hợp CPU + core ma trận nằm ở `verify/system/`
-và `verify/fpga/` (S2, S4).
+và `verify/fpga/` (scenario `system`, `random`).
 
 ## 1. Tóm tắt trạng thái
 
 - Cập nhật: 2026-11-30. RTL kiểm tra: commit `3ae4b2c` (có tile load/store liên tục và FP MAC theo hàng).
   Thư mục này được thêm ở commit `b0795eb`; ở thời điểm đó hai nhánh `SoC` và `fpga-architecture` trỏ cùng commit.
 - Mọi lớp kiểm tra bằng mô phỏng đều PASS trên RTL `3ae4b2c`.
-- Còn mở (chi tiết ở mục 7): ACT4 trên netlist cho `3ae4b2c`, đưa `ctest/` vào gói board S1, chạy trên board,
+- 2026-12-06: `ctest/` đã vào gói board, scenario `rv32if_insn` của `verify/fpga` (mô phỏng gói PASS 64/64).
+- Còn mở (chi tiết ở mục 7): ACT4 trên netlist cho `3ae4b2c`, chạy trên board,
   bật checker CV-X-IF trong các flow ma trận.
 
 | # | Lớp | Nội dung | Kết quả trên `3ae4b2c` |
@@ -20,8 +21,8 @@ và `verify/fpga/` (S2, S4).
 | 3 | Ngẫu nhiên vi sai | 200 chương trình ngẫu nhiên, so trạng thái với core tham chiếu, 2 cấu hình độ trễ bộ nhớ | PASS 200/200 |
 | 4 | Giao tiếp CV-X-IF phía CPU | `tb/xif/xif_checker.sv` (7 luật giao thức) với CPU giả có ready/accept/kill/độ trễ ngẫu nhiên | PASS 5 seed, 0 vi phạm |
 | 5 | Từng lệnh trên SoC (`ctest/`) | 64 test (37 lệnh RV32I, 26 lệnh RV32F, CSR `fcsr`), so kết quả và `fflags`, chương trình chạy được trên board | PASS 64/64 test, 388/388 case, 51 147/51 147 điểm, cả 2 chế độ BRAM |
-| 6 | Gói board S1 | đưa test lớp 5 vào `verify/fpga/tools/build_fpga.py` | chưa làm |
-| 7 | Board | chạy gói S1 RV32IF trên KR260 | chưa làm |
+| 6 | Gói board `rv32if_insn` | đưa test lớp 5 vào `verify/fpga/tools/build_fpga.py` (`build_rv32if_insn`, thêm case `MDONE_CNT = 0`) | xong 2026-12-06: mô phỏng gói (`tb_fpga_soc.sv`) PASS 64/64, 388 case, 51 147 điểm |
+| 7 | Board | `sudo python3 fpga_run.py --scenario rv32if_insn` trên KR260 | chưa làm |
 
 ## 2. DUT
 
@@ -187,7 +188,9 @@ Vì vậy không cần chuyển T01–T04 sang SoC.
      `./scripts/run_vivado_kv260.sh 10 netlist --core_if_xif`, rồi `python3 scripts/run_act4_netlist.py all --core_if_xif`.
    - Kết quả ghi vào `reports/act4_netlist/results_default_core_if_xif.csv`.
 
-2. **Đưa lớp 5 vào gói board S1** (`verify/fpga/tools/build_fpga.py`). Hiện `build_s1` chỉ đọc
+2. **Đưa lớp 5 vào gói board** — ĐÃ LÀM 2026-12-06: scenario `rv32if_insn` (`build_rv32if_insn` trong
+   `verify/fpga/tools/build_fpga.py`, báo cáo `report_rv32if_insn` trong `fpga_check.py`). Ghi chú cũ:
+   `build_s1` (nay là `build_matrix_insn`) chỉ đọc
    `verify/matrix/ctest/tests/test_list.txt` và lọc `kind == "matrix"`. Thay đổi cần làm:
    - đọc thêm `verify/rv32if/ctest/tests/test_list.txt`, với `kind` = `rv32i` / `rv32f`;
    - biên dịch `runtime/start.S` + `verify/rv32if/ctest/tests/<t>/test.c` với `runtime/link.ld`.
@@ -202,7 +205,7 @@ Vì vậy không cần chuyển T01–T04 sang SoC.
 3. **Chạy trên board.** Cần bitstream build từ đúng RTL đã mô phỏng (`3ae4b2c`, ví dụ
    `./scripts/run_vivado_soc_xif.sh 115 full` → pl_clk0 111.11 MHz). So `CYCLES` của board với `sim.json`.
 
-4. **Bật checker CV-X-IF trong các flow ma trận** (`verify/matrix/ctest`, S2/S4 trong `verify/fpga`). Cách làm:
+4. **Bật checker CV-X-IF trong các flow ma trận** (`verify/matrix/ctest`, `system` / `random` trong `verify/fpga`). Cách làm:
    - thêm `tb/xif/xif_checker.sv` ngay sau `cvxif_pkg.sv` trong danh sách file;
    - biên dịch với `-DXIF_CHECKER`;
    - đọc dòng `XIF_CHECK summary: ... errors N` ở cuối log, PASS khi N = 0 và không có dòng `XIF_CHECK_ERRORS`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""gen_board: scenario 0 - phan quanh SoC tren board (khong phai lenh / chuong trinh cua CPU, core ma tran).
+"""gen_board: scenario soc_infra - phan quanh SoC tren board (khong phai lenh / chuong trinh cua CPU, core ma tran).
 
-Kiem tra duong ma cac scenario 1-3 di qua nhung khong kiem rieng: PS --M_AXI_HPM0_FPD--> SmartConnect
+Kiem tra duong ma cac scenario khac (matrix_insn, system, gemm_speedup, random) di qua nhung khong kiem rieng: PS --M_AXI_HPM0_FPD--> SmartConnect
 --> khoi thanh ghi rv32if_xif_soc / AXI BRAM Controller --> Block Memory Generator (2 cong), chan irq
 --> pl_ps_irq0, watchdog, chay lai, clock pl_clk0.
 
@@ -63,7 +63,7 @@ def case(cid, desc, checks, optional=False):
 
 
 def base_exp(name, title, desc, files, steps, cases, end_check=False, read_dmem=(), max_cycles=1_000_000):
-    return {"name": name, "scenario": 0, "title": title, "source": SRC, "desc": desc, "files": files,
+    return {"name": name, "scenario": "soc_infra", "title": title, "source": SRC, "desc": desc, "files": files,
             "max_cycles": max_cycles, "steps": steps, "read": {"dmem": [list(x) for x in read_dmem], "mreg": False},
             "end": {"check": end_check, "exit_code": 1}, "progress": None, "cases": cases}
 
@@ -271,7 +271,7 @@ def b03_dualport():
             hrange("mid1", 1, N - 1, "lan doc 1: vong dang chay (0 < gia tri < %d)" % N),
             hrange("mid2", 1, N - 1, "lan doc 2: vong dang chay"),
             hcmp("mid1", "<", "mid2", "gia tri tang giua 2 lan doc")])]
-    exp.update({"scenario": 0, "title": "BRAM 2 cong: PS (cong A) <-> core (cong B), byte / halfword, cuoi DMEM, doc dong thoi",
+    exp.update({"scenario": "soc_infra", "title": "BRAM 2 cong: PS (cong A) <-> core (cong B), byte / halfword, cuoi DMEM, doc dong thoi",
                 "source": SRC, "desc": "PS ghi 16 word + byte / halfword vao 0x8000.., core cong / xor / lb / lh roi ghi lai; "
                                        "core ghi sb / sh / sw vao 0x200.. va 0xFFF0..; PS doc 0x300 khi core dang ghi",
                 "read": {"dmem": [[S.CHECK_LO, S.CHECK_WORDS], [S.GPR_DUMP, 64], [0xFFF0, 4]], "mreg": False},

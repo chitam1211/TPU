@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-r"""build_fpga: build + mo phong + dong goi test FPGA (scenario 0-3) vao Verify/fpga/board/.
+r"""build_fpga: build + mo phong + dong goi test FPGA (6 scenario) vao Verify/fpga/board/<scenario>/.
 
-  python Verify\fpga\tools\build_fpga.py                  # ca 4 scenario
-  python Verify\fpga\tools\build_fpga.py --scenario 0 1 3
-  python Verify\fpga\tools\build_fpga.py --only madd.w.mm sys58 i8_8x8x8
+  python Verify\fpga\tools\build_fpga.py                  # ca 6 scenario
+  python Verify\fpga\tools\build_fpga.py --scenario soc_infra matrix_insn gemm_speedup
+  python Verify\fpga\tools\build_fpga.py --only madd.w.mm sys58 i8_8x8x8 hazard_03
   python Verify\fpga\tools\build_fpga.py --bram no_change  # cong BRAM NO_CHANGE (mac dinh WRITE_FIRST)
   python Verify\fpga\tools\build_fpga.py -j 6              # so mo phong chay song song (mac dinh 4)
 
-Scenario 0 (phan quanh SoC): tools/gen_board.py (thanh ghi, BRAM qua AXI BRAM Controller, 2 cong BRAM,
+soc_infra (phan quanh SoC): tools/gen_board.py (thanh ghi, BRAM qua AXI BRAM Controller, 2 cong BRAM,
   IRQ, watchdog, clock); gia tri mong doi theo mo ta thanh ghi cua rv32if_xif_soc.v.
-Scenario 1 (58 lenh ma tran): chuong trinh C cua Verify/matrix/ctest/tests/<lenh>/test.c (case giong
-  testbench SV Verify/matrix/sv/<lenh>/), bien dich lai vao build/s1/<lenh>/.
-Scenario 2 (he thong): tools/gen_system.py (tb_system + tb_top T05-T10), golden ISS Python.
-Scenario 4 (ngau nhien): tools/gen_random.py, --s4-count chuong trinh x --s4-len lenh ngau nhien, golden ISS.
-Scenario 3 (GEMM co / khong co core ma tran): 10 bai cua Verify/system/bench/run_bench.py
+matrix_insn (58 lenh ma tran): chuong trinh C cua Verify/matrix/ctest/tests/<lenh>/test.c (case giong
+  testbench SV Verify/matrix/sv/<lenh>/), bien dich lai vao build/matrix_insn/<lenh>/.
+rv32if_insn (64 test RV32I / RV32F / fcsr): chuong trinh C cua Verify/rv32if/ctest/tests/<lenh>/test.c
+  (sinh boi gen_rv32if_ctests.py, golden fp32_ref.py), cung runtime start.S / link.ld voi matrix_insn.
+system (he thong): tools/gen_system.py (tb_system + tb_top T05-T10 + t11), golden ISS Python.
+gemm_speedup (GEMM co / khong co core ma tran): 10 bai cua Verify/system/bench/run_bench.py
   (kltn/sw/matrix: matmul.c qua CV-X-IF / matmul_scalar.c chi RV32IF).
+random (ngau nhien theo nhom): tools/gen_random.py, --random-count chuong trinh (chia 7 nhom) x --random-len
+  lenh ngau nhien, golden ISS.
 
 Moi test duoc mo phong tren SoC rv32if_xif_soc cua repo (cung bo file voi bitstream:
 kltn/tb/soc_xif/run.sh) bang tb/tb_fpga_soc.sv, chay DUNG cac buoc PS ma board/fpga_run.py se
@@ -36,8 +39,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)                               # Verify/fpga
 VERIFY = os.path.dirname(ROOT)
-CTEST = os.path.join(VERIFY, "matrix", "ctest")        # test C 58 lenh ma tran (S1)
-BENCH = os.path.join(VERIFY, "system", "bench")         # 10 bai GEMM (S3)
+CTEST = os.path.join(VERIFY, "matrix", "ctest")        # test C 58 lenh ma tran (matrix_insn)
+RVTEST = os.path.join(VERIFY, "rv32if", "ctest")        # test C 64 lenh RV32I / RV32F (rv32if_insn)
+BENCH = os.path.join(VERIFY, "system", "bench")         # 10 bai GEMM (gemm_speedup)
 BOARD = os.path.join(ROOT, "board")
 BUILD = os.path.join(ROOT, "build")
 sys.path.insert(0, os.path.join(CTEST, "tools"))
@@ -185,7 +189,7 @@ def compile_c(tools, out, srcs, cflags, ld, incs, libs=()):
 
 
 # =============================================================================
-# Scenario 1
+# matrix_insn: tung lenh ma tran
 # =============================================================================
 CASE_RE = re.compile(r"/\* ---- CASE (\S+) ")
 WORD_RE = re.compile(r"\.word 0x([0-9a-fA-F]{8})")
@@ -227,7 +231,7 @@ def main_words(dis):
     return out
 
 
-def label_s1(name, test_c, dis, trace):
+def label_matrix_insn(name, test_c, dis, trace):
     ops = parse_test_c(test_c)
     mw = main_words(dis)
     warn = None
@@ -256,17 +260,17 @@ def label_s1(name, test_c, dis, trace):
     return insns, warn
 
 
-def build_s1(tools, names):
+def build_matrix_insn(tools, names):
     jobs = []
     for name in names:
         exp0 = C.load_json(os.path.join(CTEST, "tests", name, "expect.json"))
-        out = os.path.join(BUILD, "s1", name)
+        out = os.path.join(BUILD, "matrix_insn", name)
         rt = os.path.join(CTEST, "runtime")
         hexf, dis, syms = compile_c(tools, out, [os.path.join(rt, "start.S"), os.path.join(rt, "ctest.c"),
                                                  os.path.join(CTEST, "tests", name, "test.c")],
                                     R.CFLAGS, os.path.join(rt, "link.ld"), [rt])
         ct = syms["ct_out"]
-        exp = {"name": name, "scenario": 1, "title": exp0["group"], "syntax": exp0["syntax"],
+        exp = {"name": name, "scenario": "matrix_insn", "title": exp0["group"], "syntax": exp0["syntax"],
                "source": "Verify/matrix/sv/%s/ (testbench SV) - Verify/matrix/ctest/tests/%s/test.c" % (name, name),
                "files": {"image": "image.hex"}, "max_cycles": 3_000_000, "steps": None,
                "read": {"dmem": [[ct, exp0["out_words"]]], "mreg": False},
@@ -274,23 +278,53 @@ def build_s1(tools, names):
                "cases": [{"id": c["id"], "kind": c["kind"], "desc": c["desc"],
                           "checks": [["dmem", ct + 4 * i, v, m, lab] for i, v, m, lab in c["checks"]]}
                          for c in exp0["cases"]]}
-        jobs.append({"scenario": 1, "name": name, "exp": exp, "files": [("image", hexf)],
-                     "copy": {"image.hex": hexf}, "dest": os.path.join(BOARD, "s1", name),
-                     "label": lambda tr, n=name, o=out: label_s1(n, os.path.join(CTEST, "tests", n, "test.c"),
-                                                                 open(os.path.join(o, "prog.dis"), encoding="utf-8").read(), tr)})
+        jobs.append({"scenario": "matrix_insn", "name": name, "exp": exp, "files": [("image", hexf)],
+                     "copy": {"image.hex": hexf}, "dest": os.path.join(BOARD, "matrix_insn", name),
+                     "label": lambda tr, n=name, o=out: label_matrix_insn(
+                         n, os.path.join(CTEST, "tests", n, "test.c"),
+                         open(os.path.join(o, "prog.dis"), encoding="utf-8").read(), tr)})
     return jobs
 
 
 # =============================================================================
-# Scenario 0
+# rv32if_insn: tung lenh RV32I / RV32F
 # =============================================================================
-def build_s0(names):
+def build_rv32if_insn(tools, names):
+    jobs = []
+    rt = os.path.join(CTEST, "runtime")
+    for name in names:
+        exp0 = C.load_json(os.path.join(RVTEST, "tests", name, "expect.json"))
+        out = os.path.join(BUILD, "rv32if_insn", name)
+        hexf, dis, syms = compile_c(tools, out, [os.path.join(rt, "start.S"), os.path.join(RVTEST, "tests", name, "test.c")],
+                                    R.CFLAGS, os.path.join(rt, "link.ld"), [rt])
+        ct = syms["ct_out"]
+        cases = [{"id": c["id"], "kind": c["kind"], "desc": c["desc"],
+                  "checks": [["dmem", ct + 4 * i, v, m, lab] for i, v, m, lab in c["checks"]]} for c in exp0["cases"]]
+        cases.append({"id": "MDONE", "kind": "normal", "after_end": True,
+                      "desc": "chuong trinh chi co lenh RV32IF: khong lenh ma tran nao",
+                      "checks": [["reg", "MDONE", 0, C.M32, "MDONE_CNT"]]})
+        exp = {"name": name, "scenario": "rv32if_insn", "kind": exp0["kind"], "title": exp0["group"],
+               "syntax": exp0["syntax"], "desc": exp0.get("semantics", ""),
+               "source": "Verify/rv32if/ctest/tests/%s/test.c (gen_rv32if_ctests.py)" % name,
+               "files": {"image": "image.hex"}, "max_cycles": 3_000_000, "steps": None,
+               "read": {"dmem": [[ct, exp0["out_words"]]], "mreg": False},
+               "end": {"exit_code": 1}, "progress": {"addr": ct, "cases": len(exp0["cases"])}, "cases": cases}
+        jobs.append({"scenario": "rv32if_insn", "name": name, "exp": exp, "files": [("image", hexf)],
+                     "copy": {"image.hex": hexf}, "dest": os.path.join(BOARD, "rv32if_insn", name),
+                     "label": lambda tr: ([dict(t, case=None, asm="", role="aux") for t in tr], None)})
+    return jobs
+
+
+# =============================================================================
+# soc_infra: phan quanh SoC
+# =============================================================================
+def build_soc_infra(names):
     import gen_board as B0
     jobs = []
     for exp, words in B0.tests():
         if names is not None and exp["name"] not in names:
             continue
-        out = os.path.join(BUILD, "s0", exp["name"])
+        out = os.path.join(BUILD, "soc_infra", exp["name"])
         os.makedirs(out, exist_ok=True)
         files, copy = [], {}
         for kind, fname, jkind in (("image", "image.hex", "image"), ("imem", "imem.hex", "imem"),
@@ -301,26 +335,25 @@ def build_s0(names):
                 files.append((jkind, path))
                 copy[fname] = path
                 exp["files"][kind] = fname
-        jobs.append({"scenario": 0, "name": exp["name"], "exp": exp, "files": files, "copy": copy,
-                     "dest": os.path.join(BOARD, "s0", exp["name"]),
+        jobs.append({"scenario": "soc_infra", "name": exp["name"], "exp": exp, "files": files, "copy": copy,
+                     "dest": os.path.join(BOARD, "soc_infra", exp["name"]),
                      "label": lambda tr: ([dict(t, case=None, asm="", role="aux") for t in tr], None)})
     return jobs
 
 
 # =============================================================================
-# Scenario 4
+# random: chuong trinh ngau nhien theo nhom
 # =============================================================================
-def build_s4(names, count, length, seed):
+def build_random(names, count, length, seed):
     import gen_random as R4
     jobs = []
-    for i in range(count):
-        name = "r%03d" % i
+    for name, group, idx in R4.plan(count):
         if names is not None and name not in names:
             continue
-        p = R4.make_program(i, seed, length)
+        p = R4.make_program(name, group, idx, seed, length)
         exp, imem, dmem = S2.make(p)
-        exp.update({"scenario": 4, "seed": p.seed})
-        out = os.path.join(BUILD, "s4", p.name)
+        exp.update({"scenario": "random", "seed": p.seed, "group": group, "group_desc": R4.PROFILE[group][2]})
+        out = os.path.join(BUILD, "random", p.name)
         os.makedirs(out, exist_ok=True)
         fi, fd = os.path.join(out, "imem.hex"), os.path.join(out, "dmem.hex")
         S2.write_hex(fi, imem)
@@ -328,27 +361,27 @@ def build_s4(names, count, length, seed):
         lstf = os.path.join(out, "prog.lst")
         with open(lstf, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(p.listing()) + "\n")
-        jobs.append({"scenario": 4, "name": p.name, "exp": exp, "files": [("imem", fi), ("dmem_file", fd)],
+        jobs.append({"scenario": "random", "name": p.name, "exp": exp, "files": [("imem", fi), ("dmem_file", fd)],
                      "copy": {"imem.hex": fi, "dmem.hex": fd, "prog.lst": lstf},
-                     "dest": os.path.join(BOARD, "s4", p.name), "label": lambda tr, e=exp: label_prog(e, tr)})
+                     "dest": os.path.join(BOARD, "random", p.name), "label": lambda tr, e=exp: label_prog(e, tr)})
     return jobs
 
 
 # =============================================================================
-# Scenario 2
+# system: RV32IF + core ma tran qua CV-X-IF
 # =============================================================================
 def label_prog(exp, trace):
     lst = exp["listing"]
     return [dict(t, case=None, asm=lst.get("%x" % t["pc"], "?"), role="prog") for t in trace], None
 
 
-def build_s2(tools, vvp, names):
+def build_system(tools, vvp, names):
     jobs = []
     for p in S2.programs():
         if names is not None and p.name not in names:
             continue
         exp, imem, dmem = S2.make(p)
-        out = os.path.join(BUILD, "s2", p.name)
+        out = os.path.join(BUILD, "system", p.name)
         os.makedirs(out, exist_ok=True)
         fi, fd = os.path.join(out, "imem.hex"), os.path.join(out, "dmem.hex")
         S2.write_hex(fi, imem)
@@ -369,16 +402,16 @@ def build_s2(tools, vvp, names):
                 if s[0] == "waitcyc":
                     s[1] = n
             exp["desc"] += " (PS doc CYCLES toi khi >= %d: mmacc vao EX o chu ky %d)" % (n, mm[0]["t"])
-        jobs.append({"scenario": 2, "name": p.name, "exp": exp, "files": files,
+        jobs.append({"scenario": "system", "name": p.name, "exp": exp, "files": files,
                      "copy": {"imem.hex": fi, "dmem.hex": fd, "prog.lst": lstf},
-                     "dest": os.path.join(BOARD, "s2", p.name), "label": lambda tr, e=exp: label_prog(e, tr)})
+                     "dest": os.path.join(BOARD, "system", p.name), "label": lambda tr, e=exp: label_prog(e, tr)})
     return jobs
 
 
 # =============================================================================
-# Scenario 3
+# gemm_speedup: GEMM co / khong co core ma tran
 # =============================================================================
-def build_s3(tools, names):
+def build_gemm_speedup(tools, names):
     sys.path.insert(0, BENCH)
     import run_bench as B
     jobs, metas = [], []
@@ -391,7 +424,7 @@ def build_s3(tools, names):
         metas.append({"case": case, "M": M, "N": N, "K": K, "kind": kind})
         for ver, tag in (("matrix", "matrix"), ("scalar", "rv32if")):
             src, expect, lib = progs[ver]
-            out = os.path.join(BUILD, "s3", case, tag)
+            out = os.path.join(BUILD, "gemm_speedup", case, tag)
             hexf, c_addr = B.build(tools, out, src, lib)
             chk = [["dmem", c_addr + 4 * (i * N + j), expect[i][j], C.M32, "C[%d][%d]" % (i, j)]
                    for i in range(M) for j in range(N)]
@@ -403,17 +436,17 @@ def build_s3(tools, names):
             title = ("GEMM %s %dx%dx%d, %s" % (kind, M, N, K,
                                                "co core ma tran (matmul.c, lenh ma tran qua CV-X-IF)" if tag == "matrix"
                                                else "khong co core ma tran (matmul_scalar.c, chi lenh RV32IF)"))
-            exp = {"name": "%s_%s" % (case, tag), "scenario": 3, "title": title,
+            exp = {"name": "%s_%s" % (case, tag), "scenario": "gemm_speedup", "title": title,
                    "source": "kltn/sw/matrix/%s + Verify/system/bench/run_bench.py" % lib,
                    "files": {"image": "image.hex"}, "max_cycles": 20_000_000, "steps": None,
                    "read": {"dmem": [[c_addr, M * N]], "mreg": False}, "end": {"exit_code": 1}, "progress": None,
                    "cases": cases}
-            jobs.append({"scenario": 3, "name": exp["name"], "case": case, "tag": tag, "exp": exp,
+            jobs.append({"scenario": "gemm_speedup", "name": exp["name"], "case": case, "tag": tag, "exp": exp,
                          "files": [("image", hexf)], "copy": {"image.hex": hexf},
-                         "dest": os.path.join(BOARD, "s3", case, tag),
+                         "dest": os.path.join(BOARD, "gemm_speedup", case, tag),
                          "label": lambda tr: ([dict(t, case=None, asm="", role="aux") for t in tr], None)})
     for m in metas:
-        d = os.path.join(BOARD, "s3", m["case"])
+        d = os.path.join(BOARD, "gemm_speedup", m["case"])
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "bench.json"), "w", newline="\n") as f:
             json.dump(m, f, indent=1)
@@ -422,11 +455,11 @@ def build_s3(tools, names):
 
 # =============================================================================
 def run_job(tools, vvp, j):
-    work = os.path.join(BUILD, "sim", "s%d" % j["scenario"], j["name"])
+    work = os.path.join(BUILD, "sim", j["scenario"], j["name"])
     ro, trace, errs = simulate(tools, vvp, work, j["exp"], j["files"])
     res = C.check(j["exp"], ro)
     insns, warn = j["label"](trace)
-    if j["scenario"] in (0, 3):
+    if j["scenario"] in ("soc_infra", "rv32if_insn", "gemm_speedup"):
         insns = []                                     # chi can tong chu ky
     sim = {"cycles": ro["reg"].get("CYCLES"), "mdone": ro["reg"].get("MDONE"), "status": res["status"],
            "insns": [{k: i[k] for k in ("run", "case", "pc", "insn", "asm", "role", "acc", "t", "ex", "core")}
@@ -456,10 +489,10 @@ def git_info():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scenario", nargs="+", type=int, choices=[0, 1, 2, 3, 4], default=[0, 1, 2, 3, 4])
-    ap.add_argument("--s4-count", type=int, default=100, help="so chuong trinh ngau nhien (scenario 4)")
-    ap.add_argument("--s4-len", type=int, default=200, help="so lenh ngau nhien moi chuong trinh")
-    ap.add_argument("--s4-seed", type=lambda v: int(v, 0), default=0x5EED4, help="seed goc scenario 4")
+    ap.add_argument("--scenario", nargs="+", choices=C.SCENARIOS, default=list(C.SCENARIOS))
+    ap.add_argument("--random-count", type=int, default=100, help="so chuong trinh ngau nhien (chia theo 7 nhom)")
+    ap.add_argument("--random-len", type=int, default=200, help="so lenh ngau nhien moi chuong trinh")
+    ap.add_argument("--random-seed", type=lambda v: int(v, 0), default=0x5EED4, help="seed goc scenario random")
     ap.add_argument("--only", nargs="+")
     ap.add_argument("--bram", choices=["write_first", "no_change"], default="write_first")
     ap.add_argument("-j", "--jobs", type=int, default=4)
@@ -471,39 +504,45 @@ def main():
     tools = R.Tools()
     vvp = build_tb(tools, a.bram)
     jobs, metas = [], []
-    s1_names = []
-    if 0 in a.scenario:
-        print("Scenario 0: phan quanh SoC (thanh ghi, BRAM qua AXI, IRQ, watchdog) ...")
-        jobs += build_s0(want)
-    if 1 in a.scenario:
+    insn_names, rv_names = [], []
+    if "soc_infra" in a.scenario:
+        print("soc_infra: phan quanh SoC (thanh ghi, BRAM qua AXI, IRQ, watchdog) ...")
+        jobs += build_soc_infra(want)
+    if "matrix_insn" in a.scenario:
         with open(os.path.join(CTEST, "tests", "test_list.txt"), encoding="utf-8") as f:
             allnames = [l.strip() for l in f if l.strip()]
-        s1_names = [n for n in allnames if C.load_json(os.path.join(CTEST, "tests", n, "expect.json"))["kind"] == "matrix"
-                    and (want is None or n in want)]
-        print("Scenario 1: bien dich %d chuong trinh C ..." % len(s1_names))
-        jobs += build_s1(tools, s1_names)
-    if 2 in a.scenario:
-        print("Scenario 2: sinh chuong trinh he thong ...")
-        jobs += build_s2(tools, vvp, want)
-    if 3 in a.scenario:
-        print("Scenario 3: bien dich GEMM matrix / rv32if ...")
-        j3, metas = build_s3(tools, want)
-        jobs += j3
-    if 4 in a.scenario:
-        print("Scenario 4: sinh %d chuong trinh ngau nhien (%d lenh, seed goc 0x%x) ..." % (a.s4_count, a.s4_len, a.s4_seed))
-        jobs += build_s4(want, a.s4_count, a.s4_len, a.s4_seed)
+        insn_names = [n for n in allnames if C.load_json(os.path.join(CTEST, "tests", n, "expect.json"))["kind"] == "matrix"
+                      and (want is None or n in want)]
+        print("matrix_insn: bien dich %d chuong trinh C ..." % len(insn_names))
+        jobs += build_matrix_insn(tools, insn_names)
+    if "rv32if_insn" in a.scenario:
+        with open(os.path.join(RVTEST, "tests", "test_list.txt"), encoding="utf-8") as f:
+            rv_names = [l.strip() for l in f if l.strip() and (want is None or l.strip() in want)]
+        print("rv32if_insn: bien dich %d chuong trinh C ..." % len(rv_names))
+        jobs += build_rv32if_insn(tools, rv_names)
+    if "system" in a.scenario:
+        print("system: sinh chuong trinh he thong ...")
+        jobs += build_system(tools, vvp, want)
+    if "gemm_speedup" in a.scenario:
+        print("gemm_speedup: bien dich GEMM matrix / rv32if ...")
+        jg, metas = build_gemm_speedup(tools, want)
+        jobs += jg
+    if "random" in a.scenario:
+        print("random: sinh %d chuong trinh ngau nhien theo nhom (%d lenh, seed goc 0x%x) ..." % (
+            a.random_count, a.random_len, a.random_seed))
+        jobs += build_random(want, a.random_count, a.random_len, a.random_seed)
     print("Mo phong %d job tren SoC (BRAM %s, %d song song) ..." % (len(jobs), a.bram, a.jobs))
     done = {}
     with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
         for j, ro, res, sim, errs, warn in ex.map(lambda j: run_job(tools, vvp, j), jobs):
             done[(j["scenario"], j["name"])] = (j, ro, res, sim)
             write_pkg(j, sim)
-            logd = os.path.join(BUILD, "sim_logs", "s%d" % j["scenario"])
+            logd = os.path.join(BUILD, "sim_logs", j["scenario"])
             os.makedirs(logd, exist_ok=True)
             with open(os.path.join(logd, j["name"] + ".log"), "w", encoding="utf-8") as f:
                 f.write(C.test_log(j["exp"], res, ro, "mo phong", sim, datetime.datetime.now().strftime("%Y-%m-%d %H:%M")))
             note = "".join("  [%s]" % e for e in errs) + ("  [canh bao: %s]" % warn if warn else "")
-            print("  s%d %-22s %-5s case %3d/%-3d diem %6d/%-6d CYCLES %s%s" % (
+            print("  %-12s %-22s %-5s case %3d/%-3d diem %6d/%-6d CYCLES %s%s" % (
                 j["scenario"], j["name"], res["status"], res["case_pass"], res["case_total"],
                 res["checks"] - res["bad"], res["checks"], res["cycles"], note))
 
@@ -515,50 +554,44 @@ def main():
     man.update({"built": stamp, "rtl": git_info(), "bram": a.bram, "f_board": F_BOARD, "f_soc": a.f_soc, "f_cpu": a.f_cpu,
                 "f_note": "f_soc: reports/vivado/runs/20261125_194009_soc_xif_full_100MHz (SoC, WNS 0.514 ns); "
                           "f_cpu: reports/vivado/runs/20261125_142834_full_6.5ns_core_if_xif (RV32IF OOC)"})
-    if 4 in a.scenario and want is None:
-        man["s4"] = [j["name"] for j in jobs if j["scenario"] == 4]
-        man["s4_gen"] = {"count": a.s4_count, "len": a.s4_len, "seed": a.s4_seed}
-    for sc, key in ((0, "s0"), (1, "s1"), (2, "s2"), (3, "s3")):
-        if sc in a.scenario and want is None:
-            man[key] = ([j["name"] for j in jobs if j["scenario"] == 0] if sc == 0 else
-                        [n for n in s1_names] if sc == 1 else
-                        [j["name"] for j in jobs if j["scenario"] == 2] if sc == 2 else [m["case"] for m in metas])
+    for old in ("s0", "s1", "s2", "s3", "s4", "s4_gen"):    # key cua ban dat ten s0..s4 truoc day
+        man.pop(old, None)
+    if want is None:
+        for sc in a.scenario:
+            man[sc] = (insn_names if sc == "matrix_insn" else rv_names if sc == "rv32if_insn" else
+                       [m["case"] for m in metas] if sc == "gemm_speedup" else
+                       [j["name"] for j in jobs if j["scenario"] == sc])
+        if "random" in a.scenario:
+            man["random_gen"] = {"count": a.random_count, "len": a.random_len, "seed": a.random_seed}
     with open(man_p, "w", newline="\n") as f:
         json.dump(man, f, indent=1)
 
-    # ---- bao cao mo phong (cung dinh dang board_report.txt) ----
+    # ---- bao cao mo phong (cung dinh dang board_report.txt), thu tu nhu thu tu job ----
     rep = ["#" * 118, " KET QUA MO PHONG (gia tri board phai ra)  -  %s  -  RTL %s, BRAM %s" % (stamp, man["rtl"], a.bram),
            "#" * 118]
     summ = []
-    items0 = [(j["exp"], res, sim) for (sc, _), (j, ro, res, sim) in sorted(done.items(), key=lambda x: x[0][1]) if sc == 0]
-    if items0:
-        L, ok = C.report_s0(items0, "mo phong")
-        rep += L
-        summ.append("Scenario 0: %d / %d test PASS" % (ok, len(items0)))
-    items1 = [(j["exp"], res, sim) for (sc, _), (j, ro, res, sim) in sorted(done.items(), key=lambda x: x[0][1]) if sc == 1]
-    items1.sort(key=lambda x: s1_names.index(x[0]["name"]))
-    if items1:
-        L, ok = C.report_s1(items1, "mo phong")
-        rep += L
-        summ.append("Scenario 1: %d / %d lenh PASS" % (ok, len(items1)))
-    order2 = [p.name for p in S2.programs()]
-    items2 = sorted([(j["exp"], res, sim) for (sc, _), (j, ro, res, sim) in done.items() if sc == 2],
-                    key=lambda x: order2.index(x[0]["name"]))
-    if items2:
-        L, ok = C.report_s2(items2, "mo phong")
-        rep += L
-        summ.append("Scenario 2: %d / %d chuong trinh PASS" % (ok, len(items2)))
+
+    def items(sc):
+        return [(j["exp"], done[(sc, j["name"])][2], done[(sc, j["name"])][3]) for j in jobs if j["scenario"] == sc]
+
+    for sc, fn, unit in (("soc_infra", C.report_soc_infra, "test"), ("matrix_insn", C.report_matrix_insn, "lenh"),
+                         ("rv32if_insn", C.report_rv32if_insn, "lenh"), ("system", C.report_system, "chuong trinh")):
+        it = items(sc)
+        if it:
+            L, ok = fn(it, "mo phong")
+            rep += L
+            summ.append("%s: %d / %d %s PASS" % (sc, ok, len(it), unit))
     if metas:
-        pairs = [(m, done[(3, m["case"] + "_matrix")][2], done[(3, m["case"] + "_rv32if")][2]) for m in metas]
-        L, rows = C.report_s3(pairs, "mo phong", F_BOARD, a.f_soc, a.f_cpu)
+        pairs = [(m, done[("gemm_speedup", m["case"] + "_matrix")][2], done[("gemm_speedup", m["case"] + "_rv32if")][2])
+                 for m in metas]
+        L, rows = C.report_gemm_speedup(pairs, "mo phong", F_BOARD, a.f_soc, a.f_cpu)
         rep += L
-        summ.append("Scenario 3: %d / %d bai PASS" % (sum(r["status"] == "PASS" for r in rows), len(rows)))
-    items4 = sorted([(j["exp"], res, sim) for (sc, _), (j, ro, res, sim) in done.items() if sc == 4],
-                    key=lambda x: x[0]["name"])
-    if items4:
-        L, ok = C.report_s4(items4, "mo phong")
+        summ.append("gemm_speedup: %d / %d bai PASS" % (sum(r["status"] == "PASS" for r in rows), len(rows)))
+    it = items("random")
+    if it:
+        L, ok = C.report_random(it, "mo phong")
         rep += L
-        summ.append("Scenario 4: %d / %d chuong trinh ngau nhien PASS" % (ok, len(items4)))
+        summ.append("random: %d / %d chuong trinh ngau nhien PASS" % (ok, len(it)))
     fails = [n for (_, n), (_, _, res, _) in done.items() if res["status"] != "PASS"]
     rep += ["", "#" * 118] + [" " + s for s in summ] + [" KET QUA MO PHONG: %s" % ("PASS" if not fails else "FAIL (%s)" % ", ".join(sorted(fails))),
                                                         "#" * 118]
