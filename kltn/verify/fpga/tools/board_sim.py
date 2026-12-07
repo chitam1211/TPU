@@ -29,7 +29,7 @@ SKIP = {"t08_host_mreg", "t09_reset"}
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", nargs="+")
-    ap.add_argument("--scenario", nargs="+", default=["matrix_insn", "rv32if_insn", "system", "gemm_speedup"])
+    ap.add_argument("--scenario", nargs="+", default=["matrix_insn", "rv32if_insn", "xif", "system", "gemm_speedup"])
     a = ap.parse_args()
     tools = R.Tools()
     os.environ["PATH"] = tools.env["PATH"]                   # SimSoc goi "vvp" theo ten

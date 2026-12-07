@@ -1,6 +1,6 @@
 # Verify/fpga — test nạp xuống FPGA (KR260, SoC RV32IF + CV-X-IF + core ma trận)
 
-Sáu scenario chạy trên board Kria với bitstream `rv32if_xif_soc` (repo `C:\D\EA+\github\kltn`, nhánh
+Bảy scenario chạy trên board Kria với bitstream `rv32if_xif_soc` (repo `C:\D\EA+\github\kltn`, nhánh
 `fpga-architecture`, `fpga/soc_xif`). Tên scenario cũng là tên thư mục trong `board/` và `results/`, key trong
 `manifest.json` và giá trị của `--scenario`. Lệnh và dữ liệu giống các testbench SV:
 
@@ -9,6 +9,7 @@ Sáu scenario chạy trên board Kria với bitstream `rv32if_xif_soc` (repo `C:
 | `soc_infra` | Phần quanh SoC: thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cổng BRAM, IRQ, watchdog, clock | `tools/gen_board.py` (kỳ vọng theo mô tả thanh ghi của `rv32if_xif_soc.v`) | 5 test |
 | `matrix_insn` | Từng lệnh ma trận (normal + edge) | `Verify/matrix/sv/<lệnh>/tb_*.sv` (qua test C `Verify/matrix/ctest/tests/<lệnh>/test.c`) | 58 lệnh, 582 case |
 | `rv32if_insn` | Từng lệnh RV32I / RV32F của CPU (kết quả + `fflags`, 5 chế độ làm tròn tĩnh + `dyn`) | `Verify/rv32if/ctest/tests/<lệnh>/test.c` (sinh bởi `gen_rv32if_ctests.py`, golden `fp32_ref.py`) | 64 test (37 RV32I, 26 RV32F, `fcsr`), 388 case, 51 147 điểm |
+| `xif` | Giao diện CV-X-IF giữa CPU và core ma trận: issue / nhận – từ chối, register (rs1 / rs2), result (ghi GPR), memory, flush sau nhánh | `tools/gen_xif.py` (golden ISS + quy tắc nhận / từ chối chép từ `matrix_dispatch.sv`; trong mô phỏng thêm `kltn/tb/xif/xif_checker.sv`) | 6 chương trình, 2618 điểm |
 | `system` | Hệ thống RV32IF + core ma trận nối qua CV-X-IF | `Verify/system/tb_system/tb_system.sv`, `Verify/system/tb_top/tb_top.sv` T05–T10, `t11_fpu_matrix` (FPU ↔ core ma trận) | 8 chương trình |
 | `gemm_speedup` | Nhân ma trận: RV32IF có core ma trận vs không có | `Verify/system/bench` (10 bài `kltn/sw/matrix`) | 10 bài × 2 bản |
 | `random` | Chương trình ngẫu nhiên (lệnh + dữ liệu) theo 7 nhóm trọng tâm, RV32IF + core ma trận | `tools/gen_random.py`, golden ISS | 100 chương trình × 200 lệnh |
@@ -19,6 +20,7 @@ biên dịch lại và đóng gói lên board. `tb_top` T01–T04 (chỉ có l�
 Mục tiêu:
 - **`soc_infra`**: đường PS → SmartConnect → thanh ghi / AXI BRAM Controller → BRAM, chân irq, watchdog và clock của board hoạt động đúng (điều kiện để tin kết quả các scenario khác).
 - **`matrix_insn`, `system`**: kết quả đúng (so từng word với golden) và số chu kỳ của từng lệnh.
+- **`xif`**: CPU đưa đúng lệnh sang coprocessor qua CV-X-IF và nhận đúng kết quả: lệnh bị từ chối là NOP, rs1 / rs2 đúng giá trị (mọi đường forward), kết quả `mmovw.x.m` dùng được ngay, tile load / store đi qua cổng bộ nhớ của CPU không lẫn với load / store scalar, lệnh sau nhánh đã nhảy không bị offload.
 - **`rv32if_insn`**: kết quả và cờ `fflags` của từng lệnh RV32IF đúng trên phần cứng; `CYCLES` cả chương trình khớp mô phỏng, `MDONE_CNT = 0`.
 - **`gemm_speedup`**: thời gian chạy khi có và khi không có core ma trận, nhanh hơn bao nhiêu lần và cải thiện bao nhiêu %.
 - **`random`**: tổ hợp lệnh / dữ liệu mà các test viết tay không nghĩ tới, mỗi nhóm dồn vào một loại tương tác.
@@ -46,6 +48,7 @@ là 87 chu kỳ ở đó, còn trên RTL của bitstream là 41.
 | Đường dẫn | Nội dung |
 |---|---|
 | `tools/build_fpga.py` | (PC) build C / sinh chương trình, mô phỏng SoC, kiểm tra, đóng gói vào `board/`, ghi `sim_report.txt` |
+| `tools/gen_xif.py` | (PC) 6 chương trình của `xif` + golden (ISS của `gen_system.py` + quy tắc nhận / từ chối của coprocessor) |
 | `tools/gen_system.py` | (PC) chương trình của `system` (chuyển từ `tb_system` / `tb_top`) + golden ISS Python |
 | `tools/gen_random.py` | (PC) `random`: sinh chương trình ngẫu nhiên có ràng buộc theo seed và nhóm, loại chương trình mà golden không xác định |
 | `tools/gen_board.py` | (PC) `soc_infra`: 5 test phần quanh SoC (thanh ghi, BRAM qua AXI, 2 cổng BRAM, watchdog / IRQ, clock) |
@@ -57,6 +60,7 @@ là 87 chu kỳ ở đó, còn trên RTL của bitstream là 41.
 | `board/` | **chép cả thư mục này lên board**: `fpga_run.py`, `fpga_check.py`, `soc_host.py` (bản chép từ repo), `manifest.json` và 6 thư mục scenario dưới đây |
 | `board/soc_infra/<test>/` | `image.hex` (hoặc `imem.hex` + `dmem.hex`), `expect.json`, `sim.json` |
 | `board/matrix_insn/<lệnh>/` | `image.hex`, `expect.json` (golden), `sim.json` (CYCLES + chu kỳ từng lệnh khi mô phỏng) |
+| `board/xif/<tên>/` | `imem.hex`, `dmem.hex`, `prog.lst` (listing), `expect.json`, `sim.json` (CYCLES, chu kỳ từng lệnh 0x2B, số đếm trên bus) |
 | `board/rv32if_insn/<lệnh>/` | `image.hex`, `expect.json` (golden + kiểm `MDONE_CNT = 0`), `sim.json` (CYCLES) |
 | `board/system/<tên>/` | `imem.hex`, `dmem.hex`, `prog.lst` (listing), `expect.json`, `sim.json` |
 | `board/gemm_speedup/<bài>/` | `bench.json`, `matrix/` và `rv32if/` (mỗi thư mục: `image.hex`, `expect.json`, `sim.json`) |
@@ -100,7 +104,7 @@ Bản này build từ `857249c` cộng 4 file FP MAC chưa commit; 4 file đó �
 ```bash
 scp -r Verify/fpga/board ubuntu@<ip-board>:~/fpga_test        # từ PC (hoặc chép bằng USB)
 cd ~/fpga_test
-sudo python3 fpga_run.py                                  # cả 6 scenario (~3-4 phút)
+sudo python3 fpga_run.py                                  # cả 7 scenario (~3-4 phút)
 sudo python3 fpga_run.py --scenario gemm_speedup          # chỉ 1 scenario (hoặc vài tên cách nhau dấu cách)
 sudo python3 fpga_run.py --only mfmacc.s fadd.s hazard_03 # vài test
 ```
@@ -122,9 +126,10 @@ Kết quả nằm trong `results/`:
 
 | File | Nội dung |
 |---|---|
-| `board_report.txt` | bảng tổng kết 6 scenario + chi tiết chu kỳ từng case / từng lệnh |
+| `board_report.txt` | bảng tổng kết 7 scenario + chi tiết chu kỳ từng case / từng lệnh |
 | `board_results.json` | từng test: PASS/FAIL, số case / điểm đúng, CYCLES board, CYCLES mô phỏng, khớp hay không |
 | `matrix_insn_cycles.csv` | `matrix_insn`: lệnh, case, EX, core (lệnh được kiểm tra của từng case) |
+| `xif_cycles.csv` | `xif`: mọi lệnh 0x2B đã chạy (PC, lệnh, chu kỳ vào EX, EX, core, nhận / từ chối) |
 | `system_cycles.csv` | `system`: mọi lệnh ma trận đã chạy (PC, lệnh, chu kỳ vào EX, EX, core) |
 | `gemm_speedup_perf.csv` | `gemm_speedup`: chu kỳ, Fmax, thời gian có và không có core ma trận, x, % |
 | `<scenario>/*.log` | PASS/FAIL từng case, từng word sai (expected / actual) |
@@ -182,6 +187,39 @@ không có lệnh ma trận nào). Không có chu kỳ từng lệnh (trace ch�
 | RV32I (37) | `lui auipc jal jalr`, 6 nhánh, 5 load, 3 store, 9 lệnh I-type, 10 lệnh R-type |
 | RV32F (26) | `flw fsw`, 4 FMA, `fadd fsub fmul fdiv fsqrt`, 3 `fsgnj`, `fmin fmax`, 4 `fcvt`, 2 `fmv`, `feq flt fle`, `fclass` |
 | `fcsr` | 6 dạng lệnh CSR trên `fflags` / `frm` / `fcsr`, `fflags` cộng dồn, `frm` quyết định rm = `dyn` |
+
+### `xif` — giao diện CV-X-IF
+
+Các scenario khác kiểm **kết quả** lệnh ma trận. Scenario này kiểm chính **đường truyền** giữa CPU (`core_if_xif/Core.v`)
+và coprocessor (`matrix_xif_adapter.sv`). Mỗi chương trình tập trung vào một giao diện của CV-X-IF. Chương trình sinh bằng
+`tools/gen_xif.py`, cùng khung với `system`: IMEM / DMEM nạp riêng, đoạn kết thúc lưu GPR / FPR ra DMEM. Golden là ISS
+của `gen_system.py` cộng hàm `supported()` (chép quy tắc `matrix_supported` của `kltn/rtl/matrix_if/matrix_dispatch.sv`).
+Lệnh 0x2B bị từ chối là NOP và không được tính vào `MDONE_CNT`.
+
+| Tên | Giao diện | Kiểm tra gì |
+|---|---|---|
+| `x01_issue_reject` | issue (nhận / từ chối) | 32 mã 0x2B reserved, đủ các nhóm: cấu hình có `rd ≠ 0` hoặc trường thừa ≠ 0, load / store `d_size` 01 / 11, int4, `mfmacc` sai size, misc có trường ≠ 0, slide khác bank, element-wise `uop` 00 / 11, FP `.mv`, `func3` 2 / 4 / 7. Lệnh bị từ chối không được ghi GPR (trường `rd` trỏ vào GPR canh gác), thanh ghi ma trận, bộ nhớ (store trỏ vào vùng 0xA5) hay CSR (`msettilemi 7` bị từ chối thì M vẫn = 4). Thêm các trường hợp: từ chối ngay sau `mmovw.x.m` (không được ghi `rd` bằng kết quả cũ), 12 lệnh bị từ chối liên tiếp (id 3 bit quay vòng), từ chối xen `sw` / `lw`, từ chối giữa 2 lệnh ma trận phụ thuộc |
+| `x02_register_fwd` | register (rs1 / rs2) | base / stride / chỉ số / giá trị lấy từ lệnh ngay trước (EX), cách 2 (MEM), cách 3 (WB), load-use (cả rs1 lẫn rs2), link của `jal`, `auipc`, `lui`, `fcvt.w.s` / `fmv.x.w`, kết quả `mmovw.x.m` của lệnh XIF ngay trước (làm base + stride của `msce32`), `x0`. Đủ 32 bit: `msettilek` 0x00010004 → `mmacc` illegal (nếu cắt còn 16 bit thì K = 4 và `acc3` sẽ đổi); MTILEN / MTILEM cuối = 0xFFFFFFFC / 0x80000003 |
+| `x03_result_wb` | result (ghi GPR) | kết quả `mmovw.x.m` được dùng cách 1 / 2 / 3 lệnh, làm điều kiện nhánh, địa chỉ `lw`, dữ liệu `sw` / `sh` / `sb`, đích `jalr`, `fmv.w.x`; WAW, `rd = x0`, `rd = rs1`, chuỗi XIF → XIF → XIF. Các lệnh ma trận không ghi GPR có trường [11:7] trùng GPR canh gác (`mlae32` → x16, `msce32 acc0` → x20, `mzero acc1` → x5, `madd acc1` → x21, `mmov tr3` → x3, `mmacc acc2` → x22): các GPR đó phải giữ nguyên |
+| `x04_mem_if` | memory request / result | `sw` ngay trước `mlae32` cùng hàng; `sb` / `sh` rồi `mlae8`; `msce32` rồi `lw` / `lb` / `lbu` / `lh` / `lhu` ngay sau; `msae8` / `msbe8` với K = 6 / 7 (ghi từng byte, byte bên cạnh giữ 0xA5); thứ tự ghi `sw` ↔ `msce32` cùng word; load / store ma trận liên tiếp, store → load cùng vùng; `fsw` → `mlbe32`, `msce32` → `flw`; cuối DMEM 0xFFC0–0xFFFF; địa chỉ có bit cao (0x1234FF80 → DMEM 0xFF80); tile illegal không gửi request |
+| `x05_back_to_back` | issue / result liên tiếp | 61 lệnh 0x2B liên tiếp không xen lệnh scalar (int8, FP32, misc, slide, 3 lệnh bị từ chối, 4 `mmovw.x.m` liền nhau), id quay vòng nhiều lần; 3 vòng lặp: lệnh ma trận ngay trước `bne`, đích nhánh là lệnh ma trận, điều kiện nhánh là kết quả `mmovw.x.m` |
+| `x06_branch_flush` | flush | sau mỗi `beq` / `bne` / `blt` / `bge` / `bltu` / `bgeu` / `jal` / `jalr` đã nhảy có 3 lệnh ma trận "độc" (`msce32` vào vùng 0xA5, `mmovw.x.m x5`, `msettilemi 2` / `mzero tr0`), chúng phải bị hủy, không được offload; nhánh không nhảy thì lệnh ma trận sau nó vẫn chạy; nhánh dùng ngay kết quả `mmovw.x.m`; vòng lặp có lệnh ma trận ở đích nhánh và ngay sau `bne` |
+
+Điểm kiểm tra trên board giống `system`: GPR, FPR, DMEM 0x000–0x3FF (`x04` có thêm 0xFF00–0xFFFF), 8 thanh ghi ma trận, CSR tile,
+`MDONE_CNT` = số lệnh được nhận. Riêng case `XIF_BUS` chỉ có trong mô phỏng (board không thấy bus, nên ghi SKIP):
+`tb_fpga_soc.sv` đếm số lần bắt tay trên bus. Số issue / accept / result / result ghi GPR phải bằng golden,
+`mem_req` phải bằng `mem_result`, và `kltn/tb/xif/xif_checker.sv` (luôn gắn khi `build_fpga.py` mô phỏng) không được báo vi phạm.
+`build_fpga.py` còn cảnh báo nếu một lệnh trong trace được nhận / từ chối khác `supported()`.
+
+Đã thử độ nhạy bằng cách sửa tạm RTL của repo (đã khôi phục bằng `git checkout`):
+
+| Lỗi cài vào | Bị phát hiện bởi |
+|---|---|
+| `Core.v`: không xóa `xif_we_q` khi lệnh rời EX (lỗi cũ: lệnh bị từ chối ghi `rd` bằng kết quả trước) | `x01` (GPR) |
+| `Core.v`: lệnh 0x2B không chờ load-use cho rs2 | `x02`, `x03`, `x05`, `x06` |
+| adapter: store ma trận luôn `be = 1111` | `x04` (DMEM) |
+| `Core.v`: bỏ `execute_valid` khỏi `xif_execute` | không: lệnh bị flush đã bị xóa về 0 ở thanh ghi pipe, nên lỗi này không đổi hành vi |
+| `Core.v`: `xif_mem_ready` bỏ điều kiện `!memory_op` | không: trên SoC này request đầu tiên của coprocessor đến sau lệnh scalar trước nó ít nhất 2 chu kỳ (BRAM 1 chu kỳ), nên hai truy cập không bao giờ trùng nhau |
 
 ### `system` — hệ thống qua CV-X-IF
 

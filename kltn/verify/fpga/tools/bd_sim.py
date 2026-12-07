@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""bd_sim: chay goi board/ (6 scenario) tren mo phong BLOCK DESIGN CUA BOARD (Vivado xsim, PS = VIP).
+r"""bd_sim: chay goi board/ (7 scenario) tren mo phong BLOCK DESIGN CUA BOARD (Vivado xsim, PS = VIP).
 
   python Verify\fpga\tools\bd_sim.py                          # moi test trong board/manifest.json
   python Verify\fpga\tools\bd_sim.py --scenario soc_infra system
@@ -156,7 +156,7 @@ def main():
            " Goi test build luc %s, RTL %s" % (man.get("built"), man.get("rtl")), "#" * 118]
     summ = []
     for sc, fn in (("soc_infra", C.report_soc_infra), ("matrix_insn", C.report_matrix_insn),
-                   ("rv32if_insn", C.report_rv32if_insn), ("system", C.report_system)):
+                   ("rv32if_insn", C.report_rv32if_insn), ("xif", C.report_xif), ("system", C.report_system)):
         if byscen[sc]:
             L, ok = fn(byscen[sc], WHERE)
             rep += L

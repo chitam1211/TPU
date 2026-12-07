@@ -36,6 +36,10 @@
 //                 core = so chu ky tu matrix_valid toi matrix_done trong core ma tran (cung dinh nghia
 //                        "cycles=" cua testbench SV Verify/matrix/sv/<lenh>/); 0 neu coprocessor tu choi lenh.
 //   +define+BRAM_NO_CHANGE  cong BRAM giu DOUT khi ghi (mac dinh WRITE_FIRST, nhu BMG)
+//   +define+XIF_CHECKER     gan kltn/tb/xif/xif_checker.sv vao bus CV-X-IF (build_fpga.py luon bat)
+//   read_regs con in "RO host xif_<ten> <n>": so lan bat tay tren bus CV-X-IF tu lan RUN gan nhat (issue,
+//   accept, result, result_we, mem_req, mem_req_we, mem_result) va so vi pham cua xif_checker (cong don).
+//   Board khong doc duoc cac so nay (case XIF_BUS cua scenario xif la "optional" -> SKIP tren board).
 // =============================================================================
 module tb_fpga_soc;
     localparam int IMEM_AW = 14, DMEM_AW = 16;
@@ -127,6 +131,42 @@ module tb_fpga_soc;
         end
     end
 
+    // ---------------- Dem bat tay tren bus CV-X-IF (scenario xif) ----------------
+    int unsigned xs_issue, xs_accept, xs_result, xs_result_we, xs_mem_req, xs_mem_we, xs_mem_result;
+    always @(posedge clk) begin
+        if (!dut.core_rst_n) begin
+            xs_issue <= 0; xs_accept <= 0; xs_result <= 0; xs_result_we <= 0;
+            xs_mem_req <= 0; xs_mem_we <= 0; xs_mem_result <= 0;
+        end else begin
+            if (dut.u_cm.u_core.xif_issue_valid && dut.u_cm.u_core.x_issue_ready) begin
+                xs_issue <= xs_issue + 1;
+                if (dut.u_cm.u_core.x_issue_accept) xs_accept <= xs_accept + 1;
+            end
+            if (dut.u_cm.u_core.x_result_valid && dut.u_cm.u_core.xif_result_ready) begin
+                xs_result <= xs_result + 1;
+                if (dut.u_cm.u_core.xif_result_we) xs_result_we <= xs_result_we + 1;
+            end
+            if (dut.u_cm.u_core.x_mem_valid && dut.u_cm.u_core.xif_mem_ready) begin
+                xs_mem_req <= xs_mem_req + 1;
+                if (dut.u_cm.u_core.xif_mem_we) xs_mem_we <= xs_mem_we + 1;
+            end
+            if (dut.u_cm.u_core.xif_mem_result_valid) xs_mem_result <= xs_mem_result + 1;
+        end
+    end
+
+    task automatic print_xif();
+        $display("RO host xif_issue %08h", xs_issue);
+        $display("RO host xif_accept %08h", xs_accept);
+        $display("RO host xif_result %08h", xs_result);
+        $display("RO host xif_result_we %08h", xs_result_we);
+        $display("RO host xif_mem_req %08h", xs_mem_req);
+        $display("RO host xif_mem_req_we %08h", xs_mem_we);
+        $display("RO host xif_mem_result %08h", xs_mem_result);
+`ifdef XIF_CHECKER
+        $display("RO host xif_check_errors %08h", dut.u_cm.u_coproc.u_chk.errors);
+`endif
+    endtask
+
     // ---------------- AXI4-Lite (vai PS) ----------------
     task automatic axi_write(input logic [11:0] a, input logic [31:0] d);
         @(posedge clk);
@@ -211,6 +251,7 @@ module tb_fpga_soc;
         read_reg(MTILEM, "MTILEM"); read_reg(MTILEN, "MTILEN"); read_reg(MTILEK, "MTILEK");
         read_reg(MDONE, "MDONE"); read_reg(EXIT_CODE, "EXIT"); read_reg(IRQ_STATUS, "IRQST");
         read_reg(CTRL, "CTRL");
+        print_xif();
     endtask
 
     initial begin

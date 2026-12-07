@@ -4,7 +4,7 @@ r"""fpga_run: chay cac scenario test tren board Kria (KR260 / KV260) voi bitstre
 Chep ca thu muc board/ len board (cung cap voi soc_host.py, da co san trong thu muc nay), nap
 bitstream (xem Verify/fpga/README.md), roi:
 
-  sudo python3 fpga_run.py                                  # ca 6 scenario, theo thu tu duoi day
+  sudo python3 fpga_run.py                                  # ca 7 scenario, theo thu tu duoi day
   sudo python3 fpga_run.py --scenario gemm_speedup          # 1 hoac vai scenario (theo ten)
   sudo python3 fpga_run.py --only madd.w.mm fadd.s sys58 i8_8x8x8 hazard_03
   sudo -E python3 fpga_run.py --bit rv32if_xif_soc.bit     # Kria-PYNQ (.hwh cung thu muc)
@@ -16,6 +16,8 @@ bitstream (xem Verify/fpga/README.md), roi:
   matrix_insn   tung lenh ma tran  : matrix_insn/<lenh>/ image.hex + expect.json + sim.json   (58 lenh)
   rv32if_insn   tung lenh RV32IF   : rv32if_insn/<lenh>/ image.hex + expect.json + sim.json   (64 test: 37 RV32I,
                                      26 RV32F + fcsr; ket qua + fflags, 5 rm tinh + dyn; MDONE_CNT = 0)
+  xif           giao dien CV-X-IF  : xif/<ten>/          imem.hex + dmem.hex + expect.json + sim.json + prog.lst
+                                     (issue / tu choi, register, result, memory, flush; case XIF_BUS chi mo phong -> SKIP)
   system        he thong CV-X-IF   : system/<ten>/       imem.hex + dmem.hex + expect.json + sim.json + prog.lst
   gemm_speedup  co / khong core MT : gemm_speedup/<bai>/{matrix,rv32if}/ image.hex + expect.json + sim.json, bench.json
   random        ngau nhien         : random/<nhom>_<k>/  imem.hex + dmem.hex + expect.json + sim.json + prog.lst
@@ -29,7 +31,7 @@ trong mo phong RTL) cung dung cho phan cung nay.
 Ket qua (thu muc --out, mac dinh results/):
   board_report.txt    bang tong ket cac scenario (giong sim_report.txt cua mo phong)
   board_results.json  ket qua tung test, CYCLES board / mo phong
-  matrix_insn_cycles.csv, system_cycles.csv, gemm_speedup_perf.csv
+  matrix_insn_cycles.csv, xif_cycles.csv, system_cycles.csv, gemm_speedup_perf.csv
   <scenario>/<test>.log   chi tiet tung case, tung word sai (gemm_speedup: <bai>_<ban>.log)
 """
 import argparse
@@ -257,7 +259,7 @@ def list_dirs(root):
 def main(argv=None, soc=None, where="board"):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scenario", nargs="+", choices=C.SCENARIOS, default=list(C.SCENARIOS),
-                    help="scenario can chay (mac dinh: ca 6)")
+                    help="scenario can chay (mac dinh: ca 7)")
     ap.add_argument("--only", nargs="+", help="chi chay cac test / bai co ten nay")
     ap.add_argument("--bit", help="nap bitstream bang PYNQ (Overlay) va dung PYNQ MMIO")
     ap.add_argument("--mhz", type=float, default=None, help="clock PL cua board (mac dinh trong manifest.json: 100)")
@@ -336,6 +338,18 @@ def main(argv=None, soc=None, where="board"):
             L, ok = C.report_rv32if_insn(items, where)
             report += L
             summary.append("rv32if_insn: %d / %d lenh PASS" % (ok, len(items)))
+    if "xif" in a.scenario:
+        items = simple("xif")
+        if items:
+            L, ok = C.report_xif(items, where)
+            report += L
+            summary.append("xif: %d / %d chuong trinh PASS" % (ok, len(items)))
+            with open(os.path.join(a.out, "xif_cycles.csv"), "w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["chuong_trinh", "pc", "lenh", "t_vao_EX", "EX_chu_ky", "core_chu_ky", "accepted"])
+                for exp, res, sim in items:
+                    for i in (sim or {}).get("insns", []):
+                        w.writerow([exp["name"], "0x%04x" % i["pc"], i["asm"], i["t"], i["ex"], i["core"], i["acc"]])
     if "system" in a.scenario:
         items = simple("system")
         if items:

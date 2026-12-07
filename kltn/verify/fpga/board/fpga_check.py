@@ -7,7 +7,7 @@ tools/bd_sim.py).
   * test_log(...)           log tung test (PASS/FAIL tung case, tung word sai)
   * report_<scenario>(...)  bang tong ket tung scenario (dung cho board_report.txt va sim_report.txt)
   * pattern(...)            mau bo nho cua scenario soc_infra (cung cong thuc trong tb_fpga_soc.sv / tb_fpga_bd.sv)
-  * SCENARIOS               ten 6 scenario = ten thu muc trong board/ va results/, key trong manifest.json
+  * SCENARIOS               ten 7 scenario = ten thu muc trong board/ va results/, key trong manifest.json
 
 ro (readout) = {"reg": {ten: gia tri}, "mreg": {(reg, hang, beat): gia tri}, "dmem": {dia chi: word},
                 "host": {tag: gia tri}}
@@ -23,12 +23,13 @@ import json
 
 M32 = 0xFFFFFFFF
 
-# ---- 6 scenario, theo thu tu chay: ten = thu muc board/<ten>/, results/<ten>/, key manifest.json, --scenario ----
-SCENARIOS = ("soc_infra", "matrix_insn", "rv32if_insn", "system", "gemm_speedup", "random")
+# ---- 7 scenario, theo thu tu chay: ten = thu muc board/<ten>/, results/<ten>/, key manifest.json, --scenario ----
+SCENARIOS = ("soc_infra", "matrix_insn", "rv32if_insn", "xif", "system", "gemm_speedup", "random")
 SCEN_TITLE = {
     "soc_infra": "phan quanh SoC (thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cong BRAM, IRQ, watchdog, clock)",
     "matrix_insn": "tung lenh ma tran (58 lenh, case giong testbench SV)",
     "rv32if_insn": "tung lenh RV32I / RV32F cua CPU (37 RV32I, 26 RV32F, CSR fcsr; ket qua + fflags)",
+    "xif": "giao dien CV-X-IF CPU <-> core ma tran (issue / accept-reject, register, result, memory, flush)",
     "system": "he thong RV32IF + core ma tran qua CV-X-IF (chuong trinh cua tb_system / tb_top)",
     "gemm_speedup": "nhan ma tran GEMM: RV32IF co core ma tran vs khong co (thoi gian, so lan nhanh hon)",
     "random": "chuong trinh ngau nhien theo nhom trong tam (lenh RV32I / RV32F / ma tran + du lieu)",
@@ -366,6 +367,49 @@ def report_rv32if_insn(items, where):
         L.append("  %s  (%s)" % (exp["name"], exp.get("syntax", "")))
         for c in res["cases"]:
             L.append("    %-6s %-4s %-100s" % (c["id"], c["status"], c["desc"][:100]))
+    return L, ok
+
+
+def report_xif(items, where):
+    """items: [(exp, res, sim)] xif (giao dien CV-X-IF giua CPU RV32IF va core ma tran)."""
+    board = where != "mo phong"
+    W = 118
+    L = ["", "=" * W,
+         " SCENARIO xif - GIAO DIEN CV-X-IF (CPU RV32IF <-> core ma tran): issue / accept-reject, register, result, "
+         "memory, flush  -  %s" % where, "=" * W,
+         " issue / accept / tu choi / ghi GPR = so lenh 0x2B theo golden (accept = MDONE_CNT, lenh bi tu choi la NOP).",
+         " XIF_BUS = dem bat tay tren bus + kltn/tb/xif/xif_checker.sv: chi co trong mo phong (board: SKIP).",
+         "-" * W,
+         "%-18s %-5s %13s %s %5s %6s %7s %7s %6s  %-7s %s" % (
+             "Chuong trinh", "KQ", "Diem dung", ("CYCLES   mo phong khop" if board else "   CYCLES"), "issue", "accept",
+             "tu choi", "ghi GPR", "MDONE", "XIF_BUS", "Trong tam"),
+         "-" * W]
+    ok = 0
+    for exp, res, sim in items:
+        ok += res["status"] == "PASS"
+        x = exp.get("xif", {})
+        cyc, _ = _cyc_col(res, sim, where)
+        bus = next((c["status"] for c in res["cases"] if c["id"] == "XIF_BUS"), "-")
+        L.append("%-18s %-5s %6d / %-6d %s %5s %6s %7s %7s %6s  %-7s %s" % (
+            exp["name"], res["status"], res["checks"] - res["bad"], res["checks"], cyc, x.get("issue"), x.get("accept"),
+            x.get("reject"), x.get("writeback"), res.get("mdone"), bus, exp.get("focus", "")[:34]))
+    L += ["-" * W, " xif: %d / %d chuong trinh PASS" % (ok, len(items)), ""]
+    L.append(" Chi tiet (bus = dem trong mo phong; EX = so chu ky lenh 0x2B giu tang EX, tu chuong trinh mo phong):")
+    for exp, res, sim in items:
+        b = (sim or {}).get("xif_bus", {})
+        ins = (sim or {}).get("insns", [])
+        acc = [i["ex"] for i in ins if i["acc"]]
+        rej = [i["ex"] for i in ins if not i["acc"]]
+        L.append("  %s  -  %s" % (exp["name"], exp.get("title", "")))
+        if b:
+            L.append("    bus: issue %s, accept %s, result %s (ghi GPR %s), mem_req %s (ghi %s), mem_result %s, "
+                     "vi pham giao thuc %s" % (b.get("issue"), b.get("accept"), b.get("result"), b.get("result_we"),
+                                               b.get("mem_req"), b.get("mem_req_we"), b.get("mem_result"),
+                                               b.get("check_errors")))
+        L.append("    EX: lenh duoc nhan %s chu ky (%d lenh), lenh bi tu choi %s chu ky (%d lenh)" % (
+            _rng(acc), len(acc), _rng(rej), len(rej)))
+        for c in res["cases"]:
+            L.append("    %-8s %-4s %4d diem  %-90s" % (c["id"], c["status"], c["checks"], c["desc"][:90]))
     return L, ok
 
 

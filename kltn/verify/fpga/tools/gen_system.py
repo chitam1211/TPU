@@ -796,9 +796,9 @@ def programs():
 # =============================================================================
 # 5. Golden + expect.json
 # =============================================================================
-def golden(p, snap_pc=None):
-    """Chay ISS tren chuong trinh da co doan ket thuc."""
-    iss = ISS(p.dmem)
+def golden(p, snap_pc=None, iss_cls=None):
+    """Chay ISS tren chuong trinh da co doan ket thuc (iss_cls: lop ISS khac, vd. gen_xif.XifISS)."""
+    iss = (iss_cls or ISS)(p.dmem)
     for reg, r, w, v in p.host_pre:
         iss.st.rf[reg][r][w], iss.st.care[reg][r][w] = v, M32
     for a, v in getattr(p, "host_dmem_after", {}).items():
@@ -807,11 +807,12 @@ def golden(p, snap_pc=None):
     return iss
 
 
-def make(p, max_cycles=2_000_000):
-    """Them doan ket thuc, chay golden, tra ve (expect dict, imem words, dmem dict)."""
+def make(p, max_cycles=2_000_000, iss_cls=None):
+    """Them doan ket thuc, chay golden, tra ve (expect dict, imem words, dmem dict); ISS da chay o p.iss."""
     body_end = p.here()
     epi = p.epilogue()
-    iss = golden(p, 4 * epi)
+    iss = golden(p, 4 * epi, iss_cls)
+    p.iss = iss
     st = iss.st
     gx, gxc, gf, gfc = iss.snap                # GPR / FPR luc doan ket thuc luu ra DMEM
     cases = []

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-r"""build_fpga: build + mo phong + dong goi test FPGA (6 scenario) vao Verify/fpga/board/<scenario>/.
+r"""build_fpga: build + mo phong + dong goi test FPGA (7 scenario) vao Verify/fpga/board/<scenario>/.
 
-  python Verify\fpga\tools\build_fpga.py                  # ca 6 scenario
+  python Verify\fpga\tools\build_fpga.py                  # ca 7 scenario
   python Verify\fpga\tools\build_fpga.py --scenario soc_infra matrix_insn gemm_speedup
   python Verify\fpga\tools\build_fpga.py --only madd.w.mm sys58 i8_8x8x8 hazard_03
   python Verify\fpga\tools\build_fpga.py --bram no_change  # cong BRAM NO_CHANGE (mac dinh WRITE_FIRST)
@@ -13,6 +13,8 @@ matrix_insn (58 lenh ma tran): chuong trinh C cua Verify/matrix/ctest/tests/<len
   testbench SV Verify/matrix/sv/<lenh>/), bien dich lai vao build/matrix_insn/<lenh>/.
 rv32if_insn (64 test RV32I / RV32F / fcsr): chuong trinh C cua Verify/rv32if/ctest/tests/<lenh>/test.c
   (sinh boi gen_rv32if_ctests.py, golden fp32_ref.py), cung runtime start.S / link.ld voi matrix_insn.
+xif (giao dien CV-X-IF): tools/gen_xif.py (6 chuong trinh nham vao issue / register / result / memory /
+  flush cua bus), golden ISS + quy tac accept / reject cua matrix_dispatch.sv.
 system (he thong): tools/gen_system.py (tb_system + tb_top T05-T10 + t11), golden ISS Python.
 gemm_speedup (GEMM co / khong co core ma tran): 10 bai cua Verify/system/bench/run_bench.py
   (kltn/sw/matrix: matmul.c qua CV-X-IF / matmul_scalar.c chi RV32IF).
@@ -22,7 +24,8 @@ random (ngau nhien theo nhom): tools/gen_random.py, --random-count chuong trinh 
 Moi test duoc mo phong tren SoC rv32if_xif_soc cua repo (cung bo file voi bitstream:
 kltn/tb/soc_xif/run.sh) bang tb/tb_fpga_soc.sv, chay DUNG cac buoc PS ma board/fpga_run.py se
 chay, kiem bang board/fpga_check.py (cung code voi board). Trace +trace cho so chu ky tung lenh ma
-tran (EX va core), ghi vao sim.json cung CYCLES mo phong de board doi chieu.
+tran (EX va core), ghi vao sim.json cung CYCLES mo phong de board doi chieu. Testbench luon gan
+kltn/tb/xif/xif_checker.sv (+define+XIF_CHECKER) va dem bat tay tren bus CV-X-IF (case XIF_BUS cua xif).
 Ket qua: board/ (chep len Kria), sim_report.txt + build/sim_logs/ (ket qua mo phong).
 """
 import argparse
@@ -66,7 +69,8 @@ def build_tb(tools, bram):
     os.makedirs(BUILD, exist_ok=True)
     vvp = os.path.join(BUILD, "tb_fpga_soc_%s.vvp" % bram)
     srcs = R.soc_sources(REPO)[:-1] + [os.path.join(ROOT, "tb", "tb_fpga_soc.sv")]
-    defs = ["-DBRAM_NO_CHANGE"] if bram == "no_change" else []
+    srcs.insert(1, os.path.join(REPO, "tb", "xif", "xif_checker.sv"))     # ngay sau cvxif_pkg.sv
+    defs = ["-DXIF_CHECKER"] + (["-DBRAM_NO_CHANGE"] if bram == "no_change" else [])
     r = subprocess.run([tools.iverilog, "-g2012"] + defs + ["-o", vvp, "-s", "tb_fpga_soc"] + srcs,
                        capture_output=True, text=True, env=tools.env)
     with open(os.path.join(BUILD, "tb_compile_%s.log" % bram), "w", encoding="utf-8") as f:
@@ -368,6 +372,38 @@ def build_random(names, count, length, seed):
 
 
 # =============================================================================
+# xif: giao dien CV-X-IF
+# =============================================================================
+def build_xif(names):
+    import gen_xif as X
+    jobs = []
+    for p in X.programs():
+        if names is not None and p.name not in names:
+            continue
+        exp, imem, dmem = X.make(p)
+        out = os.path.join(BUILD, "xif", p.name)
+        os.makedirs(out, exist_ok=True)
+        fi, fd = os.path.join(out, "imem.hex"), os.path.join(out, "dmem.hex")
+        S2.write_hex(fi, imem)
+        S2.write_hex(fd, dmem)
+        lstf = os.path.join(out, "prog.lst")
+        with open(lstf, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(p.listing()) + "\n")
+        jobs.append({"scenario": "xif", "name": p.name, "exp": exp, "files": [("imem", fi), ("dmem_file", fd)],
+                     "copy": {"imem.hex": fi, "dmem.hex": fd, "prog.lst": lstf},
+                     "dest": os.path.join(BOARD, "xif", p.name), "label": lambda tr, e=exp: label_xif(e, tr)})
+    return jobs
+
+
+def label_xif(exp, trace):
+    """Nhu label_prog, them canh bao neu coprocessor nhan / tu choi khac golden (gen_xif.supported)."""
+    import gen_xif as X
+    insns, _ = label_prog(exp, trace)
+    bad = ["0x%x %08x" % (t["pc"], t["insn"]) for t in trace if bool(t["acc"]) != X.supported(t["insn"])]
+    return insns, ("accept khac golden: " + ", ".join(bad[:4])) if bad else None
+
+
+# =============================================================================
 # system: RV32IF + core ma tran qua CV-X-IF
 # =============================================================================
 def label_prog(exp, trace):
@@ -464,6 +500,8 @@ def run_job(tools, vvp, j):
     sim = {"cycles": ro["reg"].get("CYCLES"), "mdone": ro["reg"].get("MDONE"), "status": res["status"],
            "insns": [{k: i[k] for k in ("run", "case", "pc", "insn", "asm", "role", "acc", "t", "ex", "core")}
                      for i in insns]}
+    if j["scenario"] == "xif":
+        sim["xif_bus"] = {k[4:]: v for k, v in ro["host"].items() if k.startswith("xif_")}
     return j, ro, res, sim, errs, warn
 
 
@@ -520,6 +558,9 @@ def main():
             rv_names = [l.strip() for l in f if l.strip() and (want is None or l.strip() in want)]
         print("rv32if_insn: bien dich %d chuong trinh C ..." % len(rv_names))
         jobs += build_rv32if_insn(tools, rv_names)
+    if "xif" in a.scenario:
+        print("xif: sinh chuong trinh kiem giao dien CV-X-IF ...")
+        jobs += build_xif(want)
     if "system" in a.scenario:
         print("system: sinh chuong trinh he thong ...")
         jobs += build_system(tools, vvp, want)
@@ -575,7 +616,8 @@ def main():
         return [(j["exp"], done[(sc, j["name"])][2], done[(sc, j["name"])][3]) for j in jobs if j["scenario"] == sc]
 
     for sc, fn, unit in (("soc_infra", C.report_soc_infra, "test"), ("matrix_insn", C.report_matrix_insn, "lenh"),
-                         ("rv32if_insn", C.report_rv32if_insn, "lenh"), ("system", C.report_system, "chuong trinh")):
+                         ("rv32if_insn", C.report_rv32if_insn, "lenh"), ("xif", C.report_xif, "chuong trinh"),
+                         ("system", C.report_system, "chuong trinh")):
         it = items(sc)
         if it:
             L, ok = fn(it, "mo phong")
