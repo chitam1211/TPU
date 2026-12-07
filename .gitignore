@@ -9,6 +9,7 @@ kltn/**/*.pyc
 *.wdb
 *.wcfg
 *.vcd
+*.vvp
 *.str
 .Xil/
 *.cache/
