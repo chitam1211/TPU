@@ -96,8 +96,25 @@ trong `manifest.json` chỉ được cập nhật khi chạy không có `--only`
 ## 2. Trên board
 
 Bitstream phải được build từ **cùng RTL** với lần mô phỏng (dòng `RTL` trong `board/manifest.json`).
-Bản build hiện có là `C:\D\EA+\github\kltn\build\vivado\runs\20261125_194009_soc_xif_full_100MHz\out\`.
-Bản này build từ `857249c` cộng 4 file FP MAC chưa commit; 4 file đó được commit thành `9193864` ngay sau khi build xong.
+Bitstream mới nhất nằm ở `build\vivado\runs\<thời gian>_soc_xif_full_*\out\` trong repo `kltn` (chọn thư mục `full` có
+thời gian lớn nhất; bản hiện tại là `20261211_102508_soc_xif_full_120MHz_eff`, build từ RTL đã commit, timing đạt: WNS +0.037 ns).
+Test chạy qua địa chỉ thanh ghi, không đọc đường dẫn build, nên đổi bản bitstream không phải sửa gì trong `Verify/fpga`.
+
+**Build bitstream** (Windows PowerShell, đứng ở thư mục `kltn`; chi tiết tham số: `fpga/soc_xif/README.md` mục 2):
+
+```powershell
+Remove-Item Env:NoDefaultCurrentDirectoryInExePath -ErrorAction SilentlyContinue
+.\scripts\run_vivado_soc_xif.ps1 100 full -Uncertainty 1.7 -VivadoBat "E:\Xilinx\Vivado\2022.2\bin\vivado.bat"
+```
+
+Mất khoảng 40 phút. `-Uncertainty 1.7` siết ràng buộc xuống 8.3 ns (~121 MHz) trên clock 100 MHz, đúng cấu hình đã đạt
+timing và được dùng làm Fmax của scenario `gemm_speedup`. Board vẫn chạy 100 MHz (PS không có mức 121 MHz). Bỏ `-Uncertainty`
+nếu chỉ cần bitstream 100 MHz bình thường. Kết quả: `.bit`, `.bin`, `.hwh`, `.xsa` trong `out\`, báo cáo timing trong
+`reports\vivado\runs\<cùng tên>\soc_summary.txt`. Bitstream cần được build từ cùng RTL với bước 1 (kiểm tra `git status` sạch ở `rtl/`).
+Không đưa `build\` và `reports\` lên git; chép file sang máy có board bằng USB hoặc `scp`.
+
+**Nạp bằng Vivado Hardware Manager** (JTAG, `program_hw_devices`): xem `fpga/soc_xif/README.md`, cách V. Cách này chỉ nạp PL và không bật
+`pl_clk0` hay nhả reset, nên với `fpga_run.py` trên Linux hãy dùng `xmutil` hoặc overlay bên dưới.
 
 **Kria Ubuntu (`xmutil`)**: nạp bitstream như `kltn/fpga/soc_xif/README.md` mục 3A, rồi:
 
@@ -301,13 +318,16 @@ Kết quả C của cả hai bản được so từng bit. RV32IF một mình (k
 
 | | có core ma trận | không có core ma trận |
 |---|---|---|
-| Fmax (Vivado) | 105.4 MHz (SoC, run `20261125_194009`, WNS 0.514 ns @ 100 MHz) | 154.2 MHz (RV32IF một mình, OOC, run `20261125_142834`) |
-| thời gian | `t_có = CYCLES / 105.4 MHz` | `t_không = CYCLES / 154.2 MHz` |
+| Fmax (Vivado) | 121.0 MHz (SoC, run `20261210_163200`, WNS +0.037 ns @ 8.3 ns hiệu dụng) | 147.6 MHz (SoC chỉ RV32IF, run `20261210_161639`, WNS +0.123 ns @ 6.9 ns hiệu dụng) |
+| thời gian | `t_có = CYCLES / 121.0 MHz` | `t_không = CYCLES / 147.6 MHz` |
 
 `x = t_không / t_có`, `cải thiện % = (1 − t_có / t_không) × 100`. CYCLES đo trên board (cả 2 bản chạy cùng
 bitstream ở `pl_clk0` 100 MHz; số chu kỳ không phụ thuộc clock), Fmax lấy từ báo cáo timing. Đổi Fmax bằng
-`fpga_run.py --f-soc ... --f-cpu ...` (hoặc `build_fpga.py`, `run_bench.py`). 154.2 MHz là kết quả OOC của riêng
-core, chưa có bộ nhớ và AXI của SoC, nên phép so đang ưu ái phía RV32IF (% cải thiện thực tế chỉ bằng hoặc tốt hơn).
+`fpga_run.py --f-soc ... --f-cpu ...` (hoặc `build_fpga.py`, `run_bench.py`). Cả hai Fmax đo cùng phương pháp: cùng
+SoC (wrapper, AXI, BRAM), cùng chiến lược Vivado mặc định, chỉ khác có / không core ma trận
+(`rtl_variants/core_matrix_xif_cpu_only.sv`). Mức tần số trung gian lấy bằng `set_clock_uncertainty` trên clock 100 MHz
+(PS chỉ cấp clock theo lưới), Fmax = 1 / (chu kỳ − uncertainty − WNS). Dao động giữa các lần chạy khoảng 0.1 ns;
+cận trên (lần chạy không đạt) là 122.6 MHz (có core ma trận) và 152.8 MHz (RV32IF), nên nếu lấy cận trên thì x57.4.
 
-Kết quả (mô phỏng = board): tổng 10 bài 114.50 µs so với 5674.70 µs, nhanh hơn 49.6 lần, giảm 97.98 % thời gian;
-core ma trận nhanh hơn ở mọi bài, ít lợi nhất `f32_5x7x9` (nhanh hơn 3.0 lần, giảm 67.2 %).
+Kết quả (mô phỏng = board): tổng 10 bài 99.74 µs so với 5928.45 µs, nhanh hơn 59.4 lần, giảm 98.32 % thời gian;
+core ma trận nhanh hơn ở mọi bài, ít lợi nhất `f32_5x7x9` (nhanh hơn 3.7 lần, giảm 72.7 %).

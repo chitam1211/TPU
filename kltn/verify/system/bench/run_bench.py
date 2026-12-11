@@ -14,10 +14,10 @@ CYCLES = thanh ghi CYCLES cua SoC (tu luc tha reset toi jal x0,0). Ket qua C duo
 
 Thoi gian = CYCLES / tan so. Tan so lay tu bao cao Vivado (--f-soc, --f-cpu, MHz):
   --f-soc  Fmax cua SoC co core ma tran (reports/vivado/runs/*soc_xif*/soc_summary.txt)
-  --f-cpu  Fmax cua RV32IF mot minh (run_vivado_kv260.ps1 -core_if_xif)
+  --f-cpu  Fmax cua SoC chi RV32IF (run_vivado_soc_xif.ps1 -Variant cpu_only)
 
-  python Verify\system\bench\run_bench.py                          # Fmax mac dinh 105.4 / 154.2 MHz
-  python Verify\system\bench\run_bench.py --f-soc 105.4 --f-cpu 154.2
+  python Verify\system\bench\run_bench.py                          # Fmax mac dinh 121.0 / 147.6 MHz
+  python Verify\system\bench\run_bench.py --f-soc 121.0 --f-cpu 147.6
 Ket qua: Verify/system/bench/results.csv, bench.log; chuong trinh trong Verify/system/bench/build/.
 """
 import argparse
@@ -115,8 +115,8 @@ def build(tools, d, src, lib):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cases", nargs="*")
-    ap.add_argument("--f-soc", type=float, default=105.4, help="Fmax SoC co core ma tran, MHz (Vivado)")
-    ap.add_argument("--f-cpu", type=float, default=154.2, help="Fmax RV32IF mot minh, MHz (Vivado)")
+    ap.add_argument("--f-soc", type=float, default=121.0, help="Fmax SoC co core ma tran, MHz (Vivado)")
+    ap.add_argument("--f-cpu", type=float, default=147.6, help="Fmax SoC chi RV32IF, MHz (Vivado)")
     ap.add_argument("--max-cycles", type=int, default=20_000_000)
     a = ap.parse_args()
 
@@ -158,7 +158,7 @@ def main():
     tm = sum(r["cycles_matrix"] for r in rows)
     ts = sum(r["cycles_scalar"] for r in rows)
     um, us = tm / a.f_soc, ts / a.f_cpu
-    tail = ["Thoi gian = chu ky / Fmax: matrix @ %.1f MHz (SoC), scalar @ %.1f MHz (RV32IF mot minh)" % (a.f_soc, a.f_cpu),
+    tail = ["Thoi gian = chu ky / Fmax: matrix @ %.1f MHz (SoC), scalar @ %.1f MHz (SoC chi RV32IF)" % (a.f_soc, a.f_cpu),
             "TONG %d bai: matrix %.2f us, scalar %.2f us, x%.1f, giam %.2f%% thoi gian" % (
                 len(rows), um, us, us / um, (1 - um / us) * 100)]
     slow = [r["case"] for r in rows if r["speedup_time"] <= 1.0]

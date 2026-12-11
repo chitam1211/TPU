@@ -77,6 +77,42 @@ cd /mnt/c/TPU/TPU/kltn
 ./scripts/run_vivado_soc_xif.sh 100 full --board kv260 --strategy Performance_Explore
 ```
 
+Trên Windows (PowerShell, đứng ở thư mục `kltn`), cùng script, đủ tham số:
+
+```powershell
+.\scripts\run_vivado_soc_xif.ps1 100 full -VivadoBat "E:\Xilinx\Vivado\2022.2\bin\vivado.bat"
+```
+
+| Tham số | Ý nghĩa |
+|---|---|
+| `<ClockMHz>` (vị trí 1) | tần số `pl_clk0` mà PS cấp. PS chỉ tạo các mức theo lưới (100, 125, 142.86, 166.7 MHz...): yêu cầu 111 MHz sẽ ra 99.999 MHz |
+| `<Mode>` (vị trí 2) | `full` = có bitstream (mặc định), `impl` = chỉ route và báo cáo timing, `bd` = chỉ project và block design |
+| `-Board` | `kr260` (mặc định) hoặc `kv260` |
+| `-Strategy` | chiến lược implementation, `default` = mặc định của Vivado |
+| `-Variant` | `matrix` (mặc định) = RV32IF + core ma trận; `cpu_only` = cùng SoC nhưng chỉ có RV32IF (bản đối chứng để đo Fmax, file `rtl_variants/core_matrix_xif_cpu_only.sv`) |
+| `-Uncertainty <ns>` | siết ràng buộc setup của `clk_pl_0` thêm `<ns>`, dùng để ép Vivado tối ưu cho tần số nằm giữa hai mức của PS. Chu kỳ hiệu dụng = chu kỳ clock − uncertainty |
+| `-VivadoBat` | đường dẫn `vivado.bat` (mặc định `D:\Xilinx\Vivado\2022.2\bin\vivado.bat`) |
+
+Bản `.sh` nhận cùng tham số dạng `--variant`, `--uncertainty`, `--board`, `--strategy`, `--vivado`.
+
+**Lệnh đã dùng cho số Fmax của đồ án** (đều đạt timing; `full` giống hệt `impl` nhưng thêm bitstream):
+
+```powershell
+# SoC có core ma trận, chu kỳ hiệu dụng 8.3 ns (~121 MHz): WNS +0.037 ns, Fmax 121.0 MHz
+.\scripts\run_vivado_soc_xif.ps1 100 impl -Uncertainty 1.7
+# SoC chỉ RV32IF, chu kỳ hiệu dụng 6.9 ns (~145 MHz): WNS +0.123 ns, Fmax 147.6 MHz
+.\scripts\run_vivado_soc_xif.ps1 100 impl -Variant cpu_only -Uncertainty 3.1
+# bitstream nạp board (bản có core ma trận, ràng buộc 8.3 ns, board chạy 100 MHz)
+.\scripts\run_vivado_soc_xif.ps1 100 full -Uncertainty 1.7
+```
+
+Fmax = 1 / (chu kỳ hiệu dụng − WNS); `soc_summary.txt` tự tính. Run tạo ra có hậu tố `_eff` (và `_cpu_only`
+nếu có), ví dụ `..._soc_xif_full_120MHz_eff`. Dao động giữa các lần chạy khoảng 0.1 ns, nên WNS sát 0 có thể
+đổi dấu khi chạy lại. Nếu Vivado báo lỗi nạp script của chính nó (`couldn't read file ...tcl`,
+`Failed to load feature 'ipintegrator'`) ngay lúc tạo block design thì chạy lại, đó là lỗi khởi động thoáng qua.
+Nếu lệnh `vivado.bat` không tìm thấy trong PowerShell, bỏ biến môi trường `NoDefaultCurrentDirectoryInExePath` trước:
+`Remove-Item Env:NoDefaultCurrentDirectoryInExePath`.
+
 | Thư mục | Nội dung |
 |---|---|
 | `reports/vivado/runs/<thời gian>_soc_xif_<mode>_<MHz>MHz/` | `soc_summary.txt` (WNS, tài nguyên từng khối, chi phí phần "SoC glue"), `address_map.txt`, `*.rpt`, `vivado.log`, `run_info.txt` |
@@ -148,6 +184,26 @@ Chép `rv32if_xif_soc.bit` và `rv32if_xif_soc.hwh` (cùng tên, cùng thư mụ
 ```bash
 sudo -E python3 soc_host.py --bit rv32if_xif_soc.bit
 ```
+
+### Cách V: nạp bitstream từ Vivado Hardware Manager (JTAG), chưa thử trên board
+
+Cắm micro-USB (JTAG) từ board vào máy chạy Vivado. Trong Vivado: *Open Hardware Manager → Open target →
+Auto Connect*, chọn thiết bị `xck26`, *Program Device* và chọn `out/rv32if_xif_soc.bit`. Tương đương bằng Tcl:
+
+```tcl
+open_hw_manager
+connect_hw_server
+open_hw_target
+set dev [lindex [get_hw_devices xck26*] 0]
+current_hw_device $dev
+set_property PROGRAM.FILE {C:/D/EA+/github/kltn/build/vivado/runs/<tên run>/out/rv32if_xif_soc.bit} $dev
+program_hw_devices $dev
+```
+
+Cách này chỉ nạp phần PL. Clock `pl_clk0` và reset PL do PS cấp, mà JTAG không cấu hình chúng: khi board đang chạy Linux,
+`pl_clk0` có thể chưa bật hoặc reset PL chưa nhả, và khi đó lần đọc thanh ghi AXI đầu tiên sẽ treo bus, board đứng.
+Vì vậy để chạy `fpga_run.py` hãy dùng cách A (`xmutil`) hoặc overlay (nạp bitstream và đặt `pl_clk0` cùng lúc);
+dùng Hardware Manager khi chạy bare-metal (cách C), nơi Vitis khởi tạo PS trước.
 
 ### Cách C: bare-metal qua JTAG (Vitis 2022.2), có dùng ngắt
 

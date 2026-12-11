@@ -14,6 +14,8 @@ param(
     [Parameter(Position=1)] [ValidateSet("full", "impl", "bd")] [string]$Mode = "full",
     [ValidateSet("kr260", "kv260")] [string]$Board = "kr260",
     [string]$Strategy = "default",
+    [ValidateSet("matrix", "cpu_only")] [string]$Variant = "matrix",
+    [double]$Uncertainty = 0,
     [string]$VivadoBat = "D:\Xilinx\Vivado\2022.2\bin\vivado.bat"
 )
 $ErrorActionPreference = "Stop"
@@ -22,7 +24,11 @@ $tclScript = Join-Path $kltnRoot "fpga\soc_xif\tcl\build_soc_xif.tcl"
 if (-not (Test-Path -LiteralPath $VivadoBat)) { throw "Vivado launcher not found: $VivadoBat" }
 if (-not (Test-Path -LiteralPath $tclScript)) { throw "Vivado Tcl script not found: $tclScript" }
 
-$baseName = "{0}_soc_xif_{1}_{2}MHz" -f (Get-Date -Format "yyyyMMdd_HHmmss"), $Mode, $ClockMHz
+# With -Uncertainty the clock stays at $ClockMHz but the constraint is tightened: the name carries the effective target.
+$effMHz = if ($Uncertainty -gt 0) { [int][math]::Round(1000.0 / (1000.0 / $ClockMHz - $Uncertainty)) } else { $ClockMHz }
+$baseName = "{0}_soc_xif_{1}_{2}MHz" -f (Get-Date -Format "yyyyMMdd_HHmmss"), $Mode, $effMHz
+if ($Uncertainty -gt 0) { $baseName = "${baseName}_eff" }
+if ($Variant -ne "matrix") { $baseName = "${baseName}_$Variant" }
 $runName = $baseName
 for ($n = 2; Test-Path -LiteralPath (Join-Path $kltnRoot "reports\vivado\runs\$runName"); $n++) {
     $runName = "${baseName}_$n"
@@ -34,7 +40,7 @@ $summary = if ($Mode -eq "bd") { Join-Path $reportDir "address_map.txt" } else {
 
 $started = Get-Date
 $info = @("design      : rv32if_xif_soc block design (fpga/soc_xif/tcl/build_soc_xif.tcl)",
-          "mode        : $Mode", "board       : $Board", "pl_clk0     : $ClockMHz MHz", "impl        : $Strategy",
+          "mode        : $Mode", "variant     : $Variant", "uncertainty : $Uncertainty ns (effective target $effMHz MHz)", "board       : $Board", "pl_clk0     : $ClockMHz MHz", "impl        : $Strategy",
           "started     : $($started.ToString('yyyy-MM-dd HH:mm:ss'))", "vivado      : $VivadoBat",
           "reports+log : $reportDir", "build       : $runDir")
 try {
@@ -57,7 +63,7 @@ Write-Host "Log: $log"
 Push-Location $runDir
 try {
     & $VivadoBat -mode batch -source $tclScript -log $log -journal (Join-Path $reportDir "vivado.jou") `
-        -tclargs $ClockMHz $Mode $reportDir $runDir $Board $Strategy | Out-Host
+        -tclargs $ClockMHz $Mode $reportDir $runDir $Board $Strategy $Variant $Uncertainty | Out-Host
 } finally {
     Pop-Location
 }

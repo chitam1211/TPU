@@ -57,8 +57,8 @@ import gen_system as S2     # noqa: E402
 REPO = R.REPO
 F_BOARD = 100.0             # pl_clk0 cua block design (fpga/soc_xif/README.md)
 # Fmax tu bao cao Vivado cua repo (reports/vivado/runs/):
-F_SOC = 105.4               # 20261125_194009_soc_xif_full_100MHz: SoC co core ma tran, WNS 0.514 ns @ 100 MHz
-F_CPU = 154.2               # 20261125_142834_full_6.5ns_core_if_xif: RV32IF mot minh (OOC), WNS 0.016 ns @ 6.5 ns
+F_SOC = 121.0               # 20261210_163200_soc_xif_impl_120MHz_eff: SoC co core ma tran, WNS +0.037 ns @ 8.3 ns hieu dung (100 MHz + uncertainty 1.7 ns)
+F_CPU = 147.6               # 20261210_161639_soc_xif_impl_145MHz_eff_cpu_only: SoC chi RV32IF (cung wrapper/AXI/BRAM), WNS +0.123 ns @ 6.9 ns hieu dung
 CTRL_OFF = C.REG_OFF
 
 
@@ -593,8 +593,8 @@ def main():
     man = C.load_json(man_p) if os.path.exists(man_p) else {}
     stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     man.update({"built": stamp, "rtl": git_info(), "bram": a.bram, "f_board": F_BOARD, "f_soc": a.f_soc, "f_cpu": a.f_cpu,
-                "f_note": "f_soc: reports/vivado/runs/20261125_194009_soc_xif_full_100MHz (SoC, WNS 0.514 ns); "
-                          "f_cpu: reports/vivado/runs/20261125_142834_full_6.5ns_core_if_xif (RV32IF OOC)"})
+                "f_note": "f_soc = %.1f MHz (SoC co core ma tran) va f_cpu = %.1f MHz (SoC chi RV32IF): Fmax = 1/(chu ky hieu dung - WNS) "
+                          "tu reports/vivado/runs/*_soc_xif_impl_*_eff*/soc_summary.txt, xem F_SOC / F_CPU trong build_fpga.py" % (a.f_soc, a.f_cpu)})
     for old in ("s0", "s1", "s2", "s3", "s4", "s4_gen"):    # key cua ban dat ten s0..s4 truoc day
         man.pop(old, None)
     if want is None:

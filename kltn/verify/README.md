@@ -53,7 +53,7 @@ SmartConnect / AXI BRAM Controller / BMG / proc_sys_reset là IP thật): `pytho
 cd C:\D\EA+\KLTN
 powershell -ExecutionPolicy Bypass -File Verify\run_verify.ps1          # testbench SV: matrix/sv + system/tb_* (~30 s)
 python Verify\matrix\ctest\tools\run_ctests.py --no-excel                # 58 test C lệnh ma trận trên SoC
-python Verify\system\bench\run_bench.py --f-soc 105.4 --f-cpu 154.2      # GEMM có / không core ma trận
+python Verify\system\bench\run_bench.py --f-soc 121.0 --f-cpu 147.6      # GEMM có / không core ma trận
 python Verify\fpga\tools\build_fpga.py -j 6                              # gói board/ + sim_report.txt (~10 phút)
 ```
 

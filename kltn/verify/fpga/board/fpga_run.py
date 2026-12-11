@@ -8,7 +8,7 @@ bitstream (xem Verify/fpga/README.md), roi:
   sudo python3 fpga_run.py --scenario gemm_speedup          # 1 hoac vai scenario (theo ten)
   sudo python3 fpga_run.py --only madd.w.mm fadd.s sys58 i8_8x8x8 hazard_03
   sudo -E python3 fpga_run.py --bit rv32if_xif_soc.bit     # Kria-PYNQ (.hwh cung thu muc)
-  sudo python3 fpga_run.py --f-soc 105.4 --f-cpu 154.2      # Fmax dung de tinh thoi gian gemm_speedup
+  sudo python3 fpga_run.py --f-soc 121.0 --f-cpu 147.6      # Fmax dung de tinh thoi gian gemm_speedup
 
   soc_infra     phan quanh SoC     : soc_infra/<test>/   image.hex (hoac imem / dmem.hex) + expect.json + sim.json
                                      thanh ghi, BRAM qua AXI BRAM Controller (mau, byte / halfword), 2 cong BRAM,

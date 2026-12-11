@@ -23,6 +23,12 @@
 #     build_dir   project (proj/) and board files (out/) (default fpga/soc_xif/build)
 #     board       kr260 (default) or kv260: board file of the K26 SOM for the PS preset (DDR, UART)
 #     strategy    implementation strategy, "default" = Vivado Implementation Defaults
+#     variant     matrix (default): RV32IF + matrix coprocessor over CV-X-IF
+#                 cpu_only: the same SoC around the RV32IF core alone (rtl_variants/core_matrix_xif_cpu_only.sv,
+#                           no matrix core); baseline for the Fmax comparison
+#     uncertainty extra setup clock uncertainty in ns on pl_clk0 (default 0). The PS only makes clocks of 1000/N MHz, so a
+#                 target between two of them is made by tightening the constraint: effective period =
+#                 timed period - uncertainty (100 MHz with 1.7 ns = 8.3 ns = 120.5 MHz). Fmax = 1 / (period - uncertainty - WNS).
 #
 # IMEM / DMEM size: imem_kb / dmem_kb below. They set the BRAM controller ranges (and so the
 # BRAM depth) and the IMEM_AW / DMEM_AW parameters of rv32if_xif_soc together.
@@ -33,11 +39,15 @@ set report_dir ""
 set build_dir  ""
 set board      kr260
 set strategy   default
-foreach {i var} {0 clk_mhz 1 mode 2 report_dir 3 build_dir 4 board 5 strategy} {
+set variant    matrix
+set unc        0
+foreach {i var} {0 clk_mhz 1 mode 2 report_dir 3 build_dir 4 board 5 strategy 6 variant 7 unc} {
     if {[llength $argv] > $i && [lindex $argv $i] ne ""} { set $var [lindex $argv $i] }
 }
 if {$mode ni {full impl bd}} { error "mode must be full, impl or bd, got '$mode'" }
 if {$board ni {kr260 kv260}} { error "board must be kr260 or kv260, got '$board'" }
+if {$variant ni {matrix cpu_only}} { error "variant must be matrix or cpu_only, got '$variant'" }
+if {![string is double -strict $unc] || $unc < 0} { error "uncertainty must be a number >= 0 (ns), got '$unc'" }
 
 set imem_kb 16
 set dmem_kb 64
@@ -72,13 +82,18 @@ foreach f [lsort [glob [rtl core_if_xif *.v]]] {
     if {[file tail $f] ne "Microprocessor.v"} { lappend v_files $f }
 }
 lappend v_files [rtl core_matrix_xif halt_detect.v] [rtl core_matrix_xif rv32if_xif_soc.v]
-set sv_files [list [rtl core_if_xif cvxif_pkg.sv]]
-foreach f [lsort [glob [rtl matrix_if *.sv]]] {
-    set xif [rtl matrix_if_xif [file tail $f]]
-    lappend sv_files [expr {[file exists $xif] ? $xif : $f}]
+if {$variant eq "cpu_only"} {
+    # RV32IF core alone: core_matrix_xif is replaced by a wrapper with XIF = 0 and no matrix files.
+    set sv_files [list [file join $soc_dir rtl_variants core_matrix_xif_cpu_only.sv]]
+} else {
+    set sv_files [list [rtl core_if_xif cvxif_pkg.sv]]
+    foreach f [lsort [glob [rtl matrix_if *.sv]]] {
+        set xif [rtl matrix_if_xif [file tail $f]]
+        lappend sv_files [expr {[file exists $xif] ? $xif : $f}]
+    }
+    lappend sv_files [rtl core_if_xif matrix_xif_adapter.sv] [rtl core_matrix_xif matrix_xif_coproc.sv] \
+                     [rtl core_matrix_xif core_matrix_xif.sv]
 }
-lappend sv_files [rtl core_if_xif matrix_xif_adapter.sv] [rtl core_matrix_xif matrix_xif_coproc.sv] \
-                 [rtl core_matrix_xif core_matrix_xif.sv]
 foreach f [concat $v_files $sv_files] {
     if {![file isfile $f]} { error "Missing RTL source: $f" }
 }
@@ -241,6 +256,13 @@ if {$mode eq "bd"} {
 
 # ------------------------------------------------------------------ synthesis / implementation
 if {$strategy ne "default"} { set_property strategy $strategy [get_runs impl_1] }
+if {$unc > 0} {
+    set xdc [file join $proj_dir tighten_clk.xdc]
+    set fx [open $xdc w]
+    puts $fx "set_clock_uncertainty -setup $unc \[get_clocks clk_pl_0\]"
+    close $fx
+    add_files -fileset constrs_1 -norecurse $xdc
+}
 set last_step [expr {$mode eq "full" ? "write_bitstream" : "route_design"}]
 set t0 [clock seconds]
 launch_runs impl_1 -to_step $last_step -jobs 4
@@ -335,13 +357,13 @@ proc hier_val {inst col} {
 
 set fh [open [file join $report_dir soc_summary.txt] w]
 puts $fh "rv32if_xif_soc on $board_part (xck26-sfvc784-2LV-c), Vivado 2022.2, mode $mode, impl strategy $strategy"
-puts $fh "pl_clk0: requested $clk_mhz MHz, actual $act_mhz MHz, timed period $period ns"
+puts $fh "pl_clk0: requested $clk_mhz MHz, actual $act_mhz MHz, timed period $period ns, extra setup uncertainty $unc ns, effective target [format %.3f [expr {$period - $unc}]] ns ([format %.1f [expr {1000.0 / ($period - $unc)}]] MHz)"
 puts $fh "run time: $minutes min (synthesis + implementation[expr {$mode eq "full" ? " + bitstream" : ""}])"
 puts $fh ""
 puts $fh "Timing (routed)"
 puts $fh [format "  WNS %s ns   TNS %s ns   failing endpoints %s   WHS %s ns" $wns $tns $fail $whs]
 if {$wns ne "" && $period ne ""} {
-    puts $fh [format "  approximate Fmax of the whole SoC: %.1f MHz" [expr {1000.0 / ($period - $wns)}]]
+    puts $fh [format "  approximate Fmax of the whole SoC: %.1f MHz" [expr {1000.0 / ($period - $unc - $wns)}]]
 }
 puts $fh "  worst setup path ($wlevels logic levels):"
 puts $fh "    from $wstart"

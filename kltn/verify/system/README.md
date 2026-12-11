@@ -60,6 +60,6 @@ fp32 một `fmadd.s` / tích). Cả hai chạy trên SoC (`Verify/matrix/ctest/t
 Thời gian = chu kỳ / tần số, với `--f-soc` (Fmax SoC có core ma trận) và `--f-cpu` (Fmax RV32IF một mình).
 
 ```powershell
-python Verify\system\bench\run_bench.py --f-soc 103.0 --f-cpu 154.2
+python Verify\system\bench\run_bench.py --f-soc 121.0 --f-cpu 147.6
 ```
 Kết quả: `bench/bench.log`, `bench/results.csv`, chương trình trong `bench/build/<bài>/{matrix,scalar}/`.
