@@ -1,0 +1,571 @@
+lenh,case,kind,case_status,lenh_chay,EX_chu_ky,core_chu_ky,accepted
+msettilek,01,normal,PASS,msettilek t0 - t0 = 0x00000003,4,2,1
+msettilek,02,normal,PASS,msettilek t0 - t0 = 0x00000010,4,2,1
+msettilek,03,normal,PASS,msettilek t0 - t0 = 0x00000001,4,2,1
+msettilek,04,edge,PASS,msettilek t0 - t0 = 0x00000000,4,2,1
+msettilek,05,edge,PASS,msettilek t0 - t0 = 0x00000011,4,2,1
+msettilek,06,edge,PASS,msettilek t0 - t0 = 0xFFFFFFFF,4,2,1
+msettilek,07,edge,PASS,msettilek t0 - t0 = 0x80000000,4,2,1
+msettilek,08,edge,PASS,msettilek t0 - t0 = 0x00010002,4,2,1
+msettileki,01,normal,PASS,msettileki 16,4,2,1
+msettileki,02,normal,PASS,msettileki 2,4,2,1
+msettileki,03,normal,PASS,msettileki 1,4,2,1
+msettileki,04,edge,PASS,msettileki 0,4,2,1
+msettileki,05,edge,PASS,msettileki 17,4,2,1
+msettileki,06,edge,PASS,msettileki 1023,4,2,1
+msettileki,07,edge,PASS,msettileki 15,4,2,1
+msettilem,01,normal,PASS,msettilem t0 - t0 = 0x00000003,4,2,1
+msettilem,02,normal,PASS,msettilem t0 - t0 = 0x00000004,4,2,1
+msettilem,03,normal,PASS,msettilem t0 - t0 = 0x00000001,4,2,1
+msettilem,04,edge,PASS,msettilem t0 - t0 = 0x00000000,4,2,1
+msettilem,05,edge,PASS,msettilem t0 - t0 = 0x00000005,4,2,1
+msettilem,06,edge,PASS,msettilem t0 - t0 = 0xFFFFFFFF,4,2,1
+msettilem,07,edge,PASS,msettilem t0 - t0 = 0x80000000,4,2,1
+msettilem,08,edge,PASS,msettilem t0 - t0 = 0x00010002,4,2,1
+msettilemi,01,normal,PASS,msettilemi 4,4,2,1
+msettilemi,02,normal,PASS,msettilemi 2,4,2,1
+msettilemi,03,normal,PASS,msettilemi 1,4,2,1
+msettilemi,04,edge,PASS,msettilemi 0,4,2,1
+msettilemi,05,edge,PASS,msettilemi 5,4,2,1
+msettilemi,06,edge,PASS,msettilemi 1023,4,2,1
+msettilemi,07,edge,PASS,msettilemi 7,4,2,1
+msettilen,01,normal,PASS,msettilen t0 - t0 = 0x00000003,4,2,1
+msettilen,02,normal,PASS,msettilen t0 - t0 = 0x00000004,4,2,1
+msettilen,03,normal,PASS,msettilen t0 - t0 = 0x00000001,4,2,1
+msettilen,04,edge,PASS,msettilen t0 - t0 = 0x00000000,4,2,1
+msettilen,05,edge,PASS,msettilen t0 - t0 = 0x00000005,4,2,1
+msettilen,06,edge,PASS,msettilen t0 - t0 = 0xFFFFFFFF,4,2,1
+msettilen,07,edge,PASS,msettilen t0 - t0 = 0x80000000,4,2,1
+msettilen,08,edge,PASS,msettilen t0 - t0 = 0x00010002,4,2,1
+msettileni,01,normal,PASS,msettileni 4,4,2,1
+msettileni,02,normal,PASS,msettileni 2,4,2,1
+msettileni,03,normal,PASS,msettileni 1,4,2,1
+msettileni,04,edge,PASS,msettileni 0,4,2,1
+msettileni,05,edge,PASS,msettileni 5,4,2,1
+msettileni,06,edge,PASS,msettileni 1023,4,2,1
+msettileni,07,edge,PASS,msettileni 7,4,2,1
+mrelease,01,normal,PASS,mrelease,4,2,1
+mrelease,02,normal,PASS,mrelease,4,2,1
+mrelease,03,edge,PASS,mrelease,4,2,1
+mrelease,03,edge,PASS,mrelease,4,2,1
+mrelease,04,edge,PASS,mrelease,4,2,1
+mlae8,01,normal,PASS,"mlae8 tr0, (t0), t1 - base +0x100, stride 16",23,21,1
+mlae8,02,normal,PASS,"mlae8 tr0, (t0), t1 - base +0x200, stride 32",23,21,1
+mlae8,03,normal,PASS,"mlae8 tr0, (t0), t1 - base +0x340, stride 24",13,11,1
+mlae8,04,edge,PASS,"mlae8 tr0, (t0), t1 - base +0x400, stride 16",15,13,1
+mlae8,05,edge,PASS,"mlae8 tr0, (t0), t1 - base +0x480, stride 16",11,9,1
+mlae8,06,edge,PASS,"mlae8 tr0, (t0), t1 - base +0x500, stride 0",23,21,1
+mlae8,07,edge,PASS,"mlae8 tr0, (t0), t1 - base +0x7C0, stride 16",23,21,1
+mlae8,08,edge,PASS,"mlae8 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+mlae8,09,edge,PASS,"mlae8 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+mlae8,10,edge,PASS,"mlae8 tr0, (t0), t1 - base +0x600, stride 16",6,4,1
+mlae8,11,edge,PASS,"mlae8 tr3, (t0), t1 - base +0x700, stride 16",23,21,1
+mlae8,12,edge,PASS,"mlae8 tr0, (t0), t1 [d_size=1] - base +0x100, stride 16",1,0,0
+mlae32,01,normal,PASS,"mlae32 tr0, (t0), t1 - base +0x100, stride 16",23,21,1
+mlae32,02,normal,PASS,"mlae32 tr0, (t0), t1 - base +0x200, stride 32",23,21,1
+mlae32,03,normal,PASS,"mlae32 tr0, (t0), t1 - base +0x340, stride 24",16,14,1
+mlae32,04,edge,PASS,"mlae32 tr0, (t0), t1 - base +0x400, stride 16",11,9,1
+mlae32,05,edge,PASS,"mlae32 tr0, (t0), t1 - base +0x480, stride 16",9,7,1
+mlae32,06,edge,PASS,"mlae32 tr0, (t0), t1 - base +0x500, stride 0",23,21,1
+mlae32,07,edge,PASS,"mlae32 tr0, (t0), t1 - base +0x7C0, stride 16",23,21,1
+mlae32,08,edge,PASS,"mlae32 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+mlae32,09,edge,PASS,"mlae32 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+mlae32,10,edge,PASS,"mlae32 tr0, (t0), t1 - base +0x600, stride 16",6,4,1
+mlae32,11,edge,PASS,"mlae32 tr3, (t0), t1 - base +0x700, stride 20",23,21,1
+mlae32,12,edge,PASS,"mlae32 tr0, (t0), t1 [d_size=1] - base +0x100, stride 16",1,0,0
+mlbe8,01,normal,PASS,"mlbe8 tr0, (t0), t1 - base +0x100, stride 16",23,21,1
+mlbe8,02,normal,PASS,"mlbe8 tr0, (t0), t1 - base +0x200, stride 32",23,21,1
+mlbe8,03,normal,PASS,"mlbe8 tr0, (t0), t1 - base +0x340, stride 24",13,11,1
+mlbe8,04,edge,PASS,"mlbe8 tr0, (t0), t1 - base +0x400, stride 16",15,13,1
+mlbe8,05,edge,PASS,"mlbe8 tr0, (t0), t1 - base +0x480, stride 16",11,9,1
+mlbe8,06,edge,PASS,"mlbe8 tr0, (t0), t1 - base +0x500, stride 0",23,21,1
+mlbe8,07,edge,PASS,"mlbe8 tr0, (t0), t1 - base +0x7C0, stride 16",23,21,1
+mlbe8,08,edge,PASS,"mlbe8 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+mlbe8,09,edge,PASS,"mlbe8 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+mlbe8,10,edge,PASS,"mlbe8 tr0, (t0), t1 - base +0x600, stride 16",6,4,1
+mlbe8,11,edge,PASS,"mlbe8 tr3, (t0), t1 - base +0x700, stride 16",23,21,1
+mlbe8,12,edge,PASS,"mlbe8 tr0, (t0), t1 [d_size=1] - base +0x100, stride 16",1,0,0
+mlbe32,01,normal,PASS,"mlbe32 tr0, (t0), t1 - base +0x100, stride 16",23,21,1
+mlbe32,02,normal,PASS,"mlbe32 tr0, (t0), t1 - base +0x200, stride 32",23,21,1
+mlbe32,03,normal,PASS,"mlbe32 tr0, (t0), t1 - base +0x340, stride 24",16,14,1
+mlbe32,04,edge,PASS,"mlbe32 tr0, (t0), t1 - base +0x400, stride 16",11,9,1
+mlbe32,05,edge,PASS,"mlbe32 tr0, (t0), t1 - base +0x480, stride 16",9,7,1
+mlbe32,06,edge,PASS,"mlbe32 tr0, (t0), t1 - base +0x500, stride 0",23,21,1
+mlbe32,07,edge,PASS,"mlbe32 tr0, (t0), t1 - base +0x7C0, stride 16",23,21,1
+mlbe32,08,edge,PASS,"mlbe32 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+mlbe32,09,edge,PASS,"mlbe32 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+mlbe32,10,edge,PASS,"mlbe32 tr0, (t0), t1 - base +0x600, stride 16",6,4,1
+mlbe32,11,edge,PASS,"mlbe32 tr3, (t0), t1 - base +0x700, stride 20",23,21,1
+mlbe32,12,edge,PASS,"mlbe32 tr0, (t0), t1 [d_size=1] - base +0x100, stride 16",1,0,0
+mlce32,01,normal,PASS,"mlce32 acc0, (t0), t1 - base +0x100, stride 16",23,21,1
+mlce32,02,normal,PASS,"mlce32 acc0, (t0), t1 - base +0x200, stride 32",23,21,1
+mlce32,03,normal,PASS,"mlce32 acc0, (t0), t1 - base +0x340, stride 24",16,14,1
+mlce32,04,edge,PASS,"mlce32 acc0, (t0), t1 - base +0x400, stride 16",11,9,1
+mlce32,05,edge,PASS,"mlce32 acc0, (t0), t1 - base +0x480, stride 16",9,7,1
+mlce32,06,edge,PASS,"mlce32 acc0, (t0), t1 - base +0x500, stride 0",23,21,1
+mlce32,07,edge,PASS,"mlce32 acc0, (t0), t1 - base +0x7C0, stride 16",23,21,1
+mlce32,08,edge,PASS,"mlce32 acc0, (t0), t1 - base +0x100, stride 16",6,4,1
+mlce32,09,edge,PASS,"mlce32 acc0, (t0), t1 - base +0x100, stride 16",6,4,1
+mlce32,10,edge,PASS,"mlce32 acc0, (t0), t1 - base +0x600, stride 16",6,4,1
+mlce32,11,edge,PASS,"mlce32 acc3, (t0), t1 - base +0x700, stride 20",23,21,1
+mlce32,12,edge,PASS,"mlce32 acc0, (t0), t1 [d_size=1] - base +0x100, stride 16",1,0,0
+msae8,01,normal,PASS,"msae8 tr0, (t0), t1 - base +0x100, stride 16",22,20,1
+msae8,02,normal,PASS,"msae8 tr0, (t0), t1 - base +0x200, stride 32",22,20,1
+msae8,03,normal,PASS,"msae8 tr0, (t0), t1 - base +0x340, stride 24",12,10,1
+msae8,04,edge,PASS,"msae8 tr0, (t0), t1 - base +0x400, stride 16",14,12,1
+msae8,05,edge,PASS,"msae8 tr0, (t0), t1 - base +0x480, stride 16",10,8,1
+msae8,06,edge,PASS,"msae8 tr0, (t0), t1 - base +0x500, stride 0",22,20,1
+msae8,07,edge,PASS,"msae8 tr0, (t0), t1 - base +0x7C0, stride 16",22,20,1
+msae8,08,edge,PASS,"msae8 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+msae8,09,edge,PASS,"msae8 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+msae8,10,edge,PASS,"msae8 tr0, (t0), t1 - base +0x600, stride 16",6,4,1
+msae8,11,edge,PASS,"msae8 tr3, (t0), t1 - base +0x700, stride 16",22,20,1
+msae8,12,edge,PASS,"msae8 tr0, (t0), t1 [d_size=1] - base +0x100, stride 16",1,0,0
+msae32,01,normal,PASS,"msae32 tr0, (t0), t1 - base +0x100, stride 16",22,20,1
+msae32,02,normal,PASS,"msae32 tr0, (t0), t1 - base +0x200, stride 32",22,20,1
+msae32,03,normal,PASS,"msae32 tr0, (t0), t1 - base +0x340, stride 24",15,13,1
+msae32,04,edge,PASS,"msae32 tr0, (t0), t1 - base +0x400, stride 16",10,8,1
+msae32,05,edge,PASS,"msae32 tr0, (t0), t1 - base +0x480, stride 16",8,6,1
+msae32,06,edge,PASS,"msae32 tr0, (t0), t1 - base +0x500, stride 0",22,20,1
+msae32,07,edge,PASS,"msae32 tr0, (t0), t1 - base +0x7C0, stride 16",22,20,1
+msae32,08,edge,PASS,"msae32 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+msae32,09,edge,PASS,"msae32 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+msae32,10,edge,PASS,"msae32 tr0, (t0), t1 - base +0x600, stride 16",6,4,1
+msae32,11,edge,PASS,"msae32 tr3, (t0), t1 - base +0x700, stride 20",22,20,1
+msae32,12,edge,PASS,"msae32 tr0, (t0), t1 [d_size=1] - base +0x100, stride 16",1,0,0
+msbe8,01,normal,PASS,"msbe8 tr0, (t0), t1 - base +0x100, stride 16",22,20,1
+msbe8,02,normal,PASS,"msbe8 tr0, (t0), t1 - base +0x200, stride 32",22,20,1
+msbe8,03,normal,PASS,"msbe8 tr0, (t0), t1 - base +0x340, stride 24",12,10,1
+msbe8,04,edge,PASS,"msbe8 tr0, (t0), t1 - base +0x400, stride 16",14,12,1
+msbe8,05,edge,PASS,"msbe8 tr0, (t0), t1 - base +0x480, stride 16",10,8,1
+msbe8,06,edge,PASS,"msbe8 tr0, (t0), t1 - base +0x500, stride 0",22,20,1
+msbe8,07,edge,PASS,"msbe8 tr0, (t0), t1 - base +0x7C0, stride 16",22,20,1
+msbe8,08,edge,PASS,"msbe8 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+msbe8,09,edge,PASS,"msbe8 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+msbe8,10,edge,PASS,"msbe8 tr0, (t0), t1 - base +0x600, stride 16",6,4,1
+msbe8,11,edge,PASS,"msbe8 tr3, (t0), t1 - base +0x700, stride 16",22,20,1
+msbe8,12,edge,PASS,"msbe8 tr0, (t0), t1 [d_size=1] - base +0x100, stride 16",1,0,0
+msbe32,01,normal,PASS,"msbe32 tr0, (t0), t1 - base +0x100, stride 16",22,20,1
+msbe32,02,normal,PASS,"msbe32 tr0, (t0), t1 - base +0x200, stride 32",22,20,1
+msbe32,03,normal,PASS,"msbe32 tr0, (t0), t1 - base +0x340, stride 24",15,13,1
+msbe32,04,edge,PASS,"msbe32 tr0, (t0), t1 - base +0x400, stride 16",10,8,1
+msbe32,05,edge,PASS,"msbe32 tr0, (t0), t1 - base +0x480, stride 16",8,6,1
+msbe32,06,edge,PASS,"msbe32 tr0, (t0), t1 - base +0x500, stride 0",22,20,1
+msbe32,07,edge,PASS,"msbe32 tr0, (t0), t1 - base +0x7C0, stride 16",22,20,1
+msbe32,08,edge,PASS,"msbe32 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+msbe32,09,edge,PASS,"msbe32 tr0, (t0), t1 - base +0x100, stride 16",6,4,1
+msbe32,10,edge,PASS,"msbe32 tr0, (t0), t1 - base +0x600, stride 16",6,4,1
+msbe32,11,edge,PASS,"msbe32 tr3, (t0), t1 - base +0x700, stride 20",22,20,1
+msbe32,12,edge,PASS,"msbe32 tr0, (t0), t1 [d_size=1] - base +0x100, stride 16",1,0,0
+msce32,01,normal,PASS,"msce32 acc0, (t0), t1 - base +0x100, stride 16",22,20,1
+msce32,02,normal,PASS,"msce32 acc0, (t0), t1 - base +0x200, stride 32",22,20,1
+msce32,03,normal,PASS,"msce32 acc0, (t0), t1 - base +0x340, stride 24",15,13,1
+msce32,04,edge,PASS,"msce32 acc0, (t0), t1 - base +0x400, stride 16",10,8,1
+msce32,05,edge,PASS,"msce32 acc0, (t0), t1 - base +0x480, stride 16",8,6,1
+msce32,06,edge,PASS,"msce32 acc0, (t0), t1 - base +0x500, stride 0",22,20,1
+msce32,07,edge,PASS,"msce32 acc0, (t0), t1 - base +0x7C0, stride 16",22,20,1
+msce32,08,edge,PASS,"msce32 acc0, (t0), t1 - base +0x100, stride 16",6,4,1
+msce32,09,edge,PASS,"msce32 acc0, (t0), t1 - base +0x100, stride 16",6,4,1
+msce32,10,edge,PASS,"msce32 acc0, (t0), t1 - base +0x600, stride 16",6,4,1
+msce32,11,edge,PASS,"msce32 acc3, (t0), t1 - base +0x700, stride 20",22,20,1
+msce32,12,edge,PASS,"msce32 acc0, (t0), t1 [d_size=1] - base +0x100, stride 16",1,0,0
+mmaccu.w.b,01,normal,PASS,"mmaccu.w.b acc0, tr1, tr0",77,75,1
+mmaccu.w.b,02,normal,PASS,"mmaccu.w.b acc1, tr3, tr2",47,45,1
+mmaccu.w.b,03,normal,PASS,"mmaccu.w.b acc2, tr2, tr0",33,31,1
+mmaccu.w.b,04,edge,PASS,"mmaccu.w.b acc0, tr1, tr0",77,75,1
+mmaccu.w.b,05,edge,PASS,"mmaccu.w.b acc3, tr1, tr0",77,75,1
+mmaccu.w.b,06,edge,PASS,"mmaccu.w.b acc1, tr1, tr0",47,45,1
+mmaccu.w.b,07,edge,PASS,"mmaccu.w.b acc0, tr3, tr2",57,55,1
+mmaccu.w.b,08,edge,PASS,"mmaccu.w.b acc2, tr1, tr1",77,75,1
+mmaccu.w.b,09,edge,PASS,"mmaccu.w.b acc1, tr1, tr0",6,4,1
+mmaccu.w.b,10,edge,PASS,"mmaccu.w.b acc3, tr0, tr3",6,4,1
+mmaccu.w.b,11,edge,PASS,"mmaccu.w.b acc0, tr1, tr0 (int4)  [phai bi tu choi]",1,0,0
+mmaccus.w.b,01,normal,PASS,"mmaccus.w.b acc0, tr1, tr0",77,75,1
+mmaccus.w.b,02,normal,PASS,"mmaccus.w.b acc1, tr3, tr2",47,45,1
+mmaccus.w.b,03,normal,PASS,"mmaccus.w.b acc2, tr2, tr0",33,31,1
+mmaccus.w.b,04,edge,PASS,"mmaccus.w.b acc0, tr1, tr0",77,75,1
+mmaccus.w.b,05,edge,PASS,"mmaccus.w.b acc3, tr1, tr0",77,75,1
+mmaccus.w.b,06,edge,PASS,"mmaccus.w.b acc1, tr1, tr0",47,45,1
+mmaccus.w.b,07,edge,PASS,"mmaccus.w.b acc0, tr3, tr2",57,55,1
+mmaccus.w.b,08,edge,PASS,"mmaccus.w.b acc2, tr1, tr1",77,75,1
+mmaccus.w.b,09,edge,PASS,"mmaccus.w.b acc1, tr1, tr0",6,4,1
+mmaccus.w.b,10,edge,PASS,"mmaccus.w.b acc3, tr0, tr3",6,4,1
+mmaccus.w.b,11,edge,PASS,"mmaccus.w.b acc0, tr1, tr0 (int4)  [phai bi tu choi]",1,0,0
+mmaccsu.w.b,01,normal,PASS,"mmaccsu.w.b acc0, tr1, tr0",77,75,1
+mmaccsu.w.b,02,normal,PASS,"mmaccsu.w.b acc1, tr3, tr2",47,45,1
+mmaccsu.w.b,03,normal,PASS,"mmaccsu.w.b acc2, tr2, tr0",33,31,1
+mmaccsu.w.b,04,edge,PASS,"mmaccsu.w.b acc0, tr1, tr0",77,75,1
+mmaccsu.w.b,05,edge,PASS,"mmaccsu.w.b acc3, tr1, tr0",77,75,1
+mmaccsu.w.b,06,edge,PASS,"mmaccsu.w.b acc1, tr1, tr0",47,45,1
+mmaccsu.w.b,07,edge,PASS,"mmaccsu.w.b acc0, tr3, tr2",57,55,1
+mmaccsu.w.b,08,edge,PASS,"mmaccsu.w.b acc2, tr1, tr1",77,75,1
+mmaccsu.w.b,09,edge,PASS,"mmaccsu.w.b acc1, tr1, tr0",6,4,1
+mmaccsu.w.b,10,edge,PASS,"mmaccsu.w.b acc3, tr0, tr3",6,4,1
+mmaccsu.w.b,11,edge,PASS,"mmaccsu.w.b acc0, tr1, tr0 (int4)  [phai bi tu choi]",1,0,0
+mmacc.w.b,01,normal,PASS,"mmacc.w.b acc0, tr1, tr0",77,75,1
+mmacc.w.b,02,normal,PASS,"mmacc.w.b acc1, tr3, tr2",47,45,1
+mmacc.w.b,03,normal,PASS,"mmacc.w.b acc2, tr2, tr0",33,31,1
+mmacc.w.b,04,edge,PASS,"mmacc.w.b acc0, tr1, tr0",77,75,1
+mmacc.w.b,05,edge,PASS,"mmacc.w.b acc3, tr1, tr0",77,75,1
+mmacc.w.b,06,edge,PASS,"mmacc.w.b acc1, tr1, tr0",47,45,1
+mmacc.w.b,07,edge,PASS,"mmacc.w.b acc0, tr3, tr2",57,55,1
+mmacc.w.b,08,edge,PASS,"mmacc.w.b acc2, tr1, tr1",77,75,1
+mmacc.w.b,09,edge,PASS,"mmacc.w.b acc1, tr1, tr0",6,4,1
+mmacc.w.b,10,edge,PASS,"mmacc.w.b acc3, tr0, tr3",6,4,1
+mmacc.w.b,11,edge,PASS,"mmacc.w.b acc0, tr1, tr0 (int4)  [phai bi tu choi]",1,0,0
+mfmacc.s,01,normal,PASS,"mfmacc.s acc0, tr1, tr0",46,44,1
+mfmacc.s,02,normal,PASS,"mfmacc.s acc1, tr3, tr2",46,44,1
+mfmacc.s,03,normal,PASS,"mfmacc.s acc2, tr1, tr0",41,39,1
+mfmacc.s,04,normal,PASS,"mfmacc.s acc3, tr2, tr1",46,44,1
+mfmacc.s,05,edge,PASS,"mfmacc.s acc0, tr1, tr0",46,44,1
+mfmacc.s,06,edge,PASS,"mfmacc.s acc0, tr3, tr2",46,44,1
+mfmacc.s,07,edge,PASS,"mfmacc.s acc2, tr1, tr0",46,44,1
+mfmacc.s,08,edge,PASS,"mfmacc.s acc1, tr1, tr0",6,4,1
+mfmacc.s,09,edge,PASS,"mfmacc.s acc0, tr1, tr0",6,4,1
+mfmacc.s,10,edge,PASS,"mfmacc.s acc3, tr3, tr3",46,44,1
+madd.w.mm,01,normal,PASS,"madd.w.mm acc0, acc1, acc2",54,52,1
+madd.w.mm,02,normal,PASS,"madd.w.mm acc3, acc2, acc0",54,52,1
+madd.w.mm,03,normal,PASS,"madd.w.mm acc3, acc1, acc2",24,22,1
+madd.w.mm,04,edge,PASS,"madd.w.mm acc0, acc1, acc2",54,52,1
+madd.w.mm,05,edge,PASS,"madd.w.mm acc1, acc1, acc2",54,52,1
+madd.w.mm,06,edge,PASS,"madd.w.mm acc2, acc2, acc2",54,52,1
+madd.w.mm,07,edge,PASS,"madd.w.mm acc1, acc0, acc3",9,7,1
+madd.w.mm,08,edge,PASS,"madd.w.mm acc0, acc1, acc2",6,4,1
+madd.w.mm,09,edge,PASS,"madd.w.mm acc1, acc3, acc0",6,4,1
+madd.w.mm,10,edge,PASS,madd.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+madd.w.mv.i,01,normal,PASS,"madd.w.mv.i acc0, acc1, acc2[0]",58,56,1
+madd.w.mv.i,02,normal,PASS,"madd.w.mv.i acc3, acc2, acc0[2]",58,56,1
+madd.w.mv.i,03,normal,PASS,"madd.w.mv.i acc3, acc1, acc2[3]",27,25,1
+madd.w.mv.i,04,edge,PASS,"madd.w.mv.i acc0, acc1, acc2[1]",58,56,1
+madd.w.mv.i,05,edge,PASS,"madd.w.mv.i acc0, acc1, acc2[3]",58,56,1
+madd.w.mv.i,06,edge,PASS,"madd.w.mv.i acc1, acc1, acc2[0]",58,56,1
+madd.w.mv.i,07,edge,PASS,"madd.w.mv.i acc2, acc1, acc2[1]",58,56,1
+madd.w.mv.i,08,edge,PASS,"madd.w.mv.i acc1, acc0, acc3[2]",10,8,1
+madd.w.mv.i,09,edge,PASS,"madd.w.mv.i acc0, acc1, acc2[0]",6,4,1
+madd.w.mv.i,10,edge,PASS,"madd.w.mv.i acc1, acc3, acc0[0]",6,4,1
+madd.w.mv.i,11,edge,PASS,madd.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+madd.w.mv.i,12,edge,PASS,"madd.w.mv.i acc0, acc1, acc2[4]",58,56,1
+msub.w.mm,01,normal,PASS,"msub.w.mm acc0, acc1, acc2",54,52,1
+msub.w.mm,02,normal,PASS,"msub.w.mm acc3, acc2, acc0",54,52,1
+msub.w.mm,03,normal,PASS,"msub.w.mm acc3, acc1, acc2",24,22,1
+msub.w.mm,04,edge,PASS,"msub.w.mm acc0, acc1, acc2",54,52,1
+msub.w.mm,05,edge,PASS,"msub.w.mm acc1, acc1, acc2",54,52,1
+msub.w.mm,06,edge,PASS,"msub.w.mm acc2, acc2, acc2",54,52,1
+msub.w.mm,07,edge,PASS,"msub.w.mm acc1, acc0, acc3",9,7,1
+msub.w.mm,08,edge,PASS,"msub.w.mm acc0, acc1, acc2",6,4,1
+msub.w.mm,09,edge,PASS,"msub.w.mm acc1, acc3, acc0",6,4,1
+msub.w.mm,10,edge,PASS,msub.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+msub.w.mv.i,01,normal,PASS,"msub.w.mv.i acc0, acc1, acc2[0]",58,56,1
+msub.w.mv.i,02,normal,PASS,"msub.w.mv.i acc3, acc2, acc0[2]",58,56,1
+msub.w.mv.i,03,normal,PASS,"msub.w.mv.i acc3, acc1, acc2[3]",27,25,1
+msub.w.mv.i,04,edge,PASS,"msub.w.mv.i acc0, acc1, acc2[1]",58,56,1
+msub.w.mv.i,05,edge,PASS,"msub.w.mv.i acc0, acc1, acc2[3]",58,56,1
+msub.w.mv.i,06,edge,PASS,"msub.w.mv.i acc1, acc1, acc2[0]",58,56,1
+msub.w.mv.i,07,edge,PASS,"msub.w.mv.i acc2, acc1, acc2[1]",58,56,1
+msub.w.mv.i,08,edge,PASS,"msub.w.mv.i acc1, acc0, acc3[2]",10,8,1
+msub.w.mv.i,09,edge,PASS,"msub.w.mv.i acc0, acc1, acc2[0]",6,4,1
+msub.w.mv.i,10,edge,PASS,"msub.w.mv.i acc1, acc3, acc0[0]",6,4,1
+msub.w.mv.i,11,edge,PASS,msub.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+msub.w.mv.i,12,edge,PASS,"msub.w.mv.i acc0, acc1, acc2[4]",58,56,1
+mmul.w.mm,01,normal,PASS,"mmul.w.mm acc0, acc1, acc2",54,52,1
+mmul.w.mm,02,normal,PASS,"mmul.w.mm acc3, acc2, acc0",54,52,1
+mmul.w.mm,03,normal,PASS,"mmul.w.mm acc3, acc1, acc2",24,22,1
+mmul.w.mm,04,edge,PASS,"mmul.w.mm acc0, acc1, acc2",54,52,1
+mmul.w.mm,05,edge,PASS,"mmul.w.mm acc1, acc1, acc2",54,52,1
+mmul.w.mm,06,edge,PASS,"mmul.w.mm acc2, acc2, acc2",54,52,1
+mmul.w.mm,07,edge,PASS,"mmul.w.mm acc1, acc0, acc3",9,7,1
+mmul.w.mm,08,edge,PASS,"mmul.w.mm acc0, acc1, acc2",6,4,1
+mmul.w.mm,09,edge,PASS,"mmul.w.mm acc1, acc3, acc0",6,4,1
+mmul.w.mm,10,edge,PASS,mmul.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mmul.w.mv.i,01,normal,PASS,"mmul.w.mv.i acc0, acc1, acc2[0]",58,56,1
+mmul.w.mv.i,02,normal,PASS,"mmul.w.mv.i acc3, acc2, acc0[2]",58,56,1
+mmul.w.mv.i,03,normal,PASS,"mmul.w.mv.i acc3, acc1, acc2[3]",27,25,1
+mmul.w.mv.i,04,edge,PASS,"mmul.w.mv.i acc0, acc1, acc2[1]",58,56,1
+mmul.w.mv.i,05,edge,PASS,"mmul.w.mv.i acc0, acc1, acc2[3]",58,56,1
+mmul.w.mv.i,06,edge,PASS,"mmul.w.mv.i acc1, acc1, acc2[0]",58,56,1
+mmul.w.mv.i,07,edge,PASS,"mmul.w.mv.i acc2, acc1, acc2[1]",58,56,1
+mmul.w.mv.i,08,edge,PASS,"mmul.w.mv.i acc1, acc0, acc3[2]",10,8,1
+mmul.w.mv.i,09,edge,PASS,"mmul.w.mv.i acc0, acc1, acc2[0]",6,4,1
+mmul.w.mv.i,10,edge,PASS,"mmul.w.mv.i acc1, acc3, acc0[0]",6,4,1
+mmul.w.mv.i,11,edge,PASS,mmul.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mmul.w.mv.i,12,edge,PASS,"mmul.w.mv.i acc0, acc1, acc2[4]",58,56,1
+mmulh.w.mm,01,normal,PASS,"mmulh.w.mm acc0, acc1, acc2",54,52,1
+mmulh.w.mm,02,normal,PASS,"mmulh.w.mm acc3, acc2, acc0",54,52,1
+mmulh.w.mm,03,normal,PASS,"mmulh.w.mm acc3, acc1, acc2",24,22,1
+mmulh.w.mm,04,edge,PASS,"mmulh.w.mm acc0, acc1, acc2",54,52,1
+mmulh.w.mm,05,edge,PASS,"mmulh.w.mm acc1, acc1, acc2",54,52,1
+mmulh.w.mm,06,edge,PASS,"mmulh.w.mm acc2, acc2, acc2",54,52,1
+mmulh.w.mm,07,edge,PASS,"mmulh.w.mm acc1, acc0, acc3",9,7,1
+mmulh.w.mm,08,edge,PASS,"mmulh.w.mm acc0, acc1, acc2",6,4,1
+mmulh.w.mm,09,edge,PASS,"mmulh.w.mm acc1, acc3, acc0",6,4,1
+mmulh.w.mm,10,edge,PASS,mmulh.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mmulh.w.mv.i,01,normal,PASS,"mmulh.w.mv.i acc0, acc1, acc2[0]",58,56,1
+mmulh.w.mv.i,02,normal,PASS,"mmulh.w.mv.i acc3, acc2, acc0[2]",58,56,1
+mmulh.w.mv.i,03,normal,PASS,"mmulh.w.mv.i acc3, acc1, acc2[3]",27,25,1
+mmulh.w.mv.i,04,edge,PASS,"mmulh.w.mv.i acc0, acc1, acc2[1]",58,56,1
+mmulh.w.mv.i,05,edge,PASS,"mmulh.w.mv.i acc0, acc1, acc2[3]",58,56,1
+mmulh.w.mv.i,06,edge,PASS,"mmulh.w.mv.i acc1, acc1, acc2[0]",58,56,1
+mmulh.w.mv.i,07,edge,PASS,"mmulh.w.mv.i acc2, acc1, acc2[1]",58,56,1
+mmulh.w.mv.i,08,edge,PASS,"mmulh.w.mv.i acc1, acc0, acc3[2]",10,8,1
+mmulh.w.mv.i,09,edge,PASS,"mmulh.w.mv.i acc0, acc1, acc2[0]",6,4,1
+mmulh.w.mv.i,10,edge,PASS,"mmulh.w.mv.i acc1, acc3, acc0[0]",6,4,1
+mmulh.w.mv.i,11,edge,PASS,mmulh.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mmulh.w.mv.i,12,edge,PASS,"mmulh.w.mv.i acc0, acc1, acc2[4]",58,56,1
+mmax.w.mm,01,normal,PASS,"mmax.w.mm acc0, acc1, acc2",54,52,1
+mmax.w.mm,02,normal,PASS,"mmax.w.mm acc3, acc2, acc0",54,52,1
+mmax.w.mm,03,normal,PASS,"mmax.w.mm acc3, acc1, acc2",24,22,1
+mmax.w.mm,04,edge,PASS,"mmax.w.mm acc0, acc1, acc2",54,52,1
+mmax.w.mm,05,edge,PASS,"mmax.w.mm acc1, acc1, acc2",54,52,1
+mmax.w.mm,06,edge,PASS,"mmax.w.mm acc2, acc2, acc2",54,52,1
+mmax.w.mm,07,edge,PASS,"mmax.w.mm acc1, acc0, acc3",9,7,1
+mmax.w.mm,08,edge,PASS,"mmax.w.mm acc0, acc1, acc2",6,4,1
+mmax.w.mm,09,edge,PASS,"mmax.w.mm acc1, acc3, acc0",6,4,1
+mmax.w.mm,10,edge,PASS,mmax.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mmax.w.mv.i,01,normal,PASS,"mmax.w.mv.i acc0, acc1, acc2[0]",58,56,1
+mmax.w.mv.i,02,normal,PASS,"mmax.w.mv.i acc3, acc2, acc0[2]",58,56,1
+mmax.w.mv.i,03,normal,PASS,"mmax.w.mv.i acc3, acc1, acc2[3]",27,25,1
+mmax.w.mv.i,04,edge,PASS,"mmax.w.mv.i acc0, acc1, acc2[1]",58,56,1
+mmax.w.mv.i,05,edge,PASS,"mmax.w.mv.i acc0, acc1, acc2[3]",58,56,1
+mmax.w.mv.i,06,edge,PASS,"mmax.w.mv.i acc1, acc1, acc2[0]",58,56,1
+mmax.w.mv.i,07,edge,PASS,"mmax.w.mv.i acc2, acc1, acc2[1]",58,56,1
+mmax.w.mv.i,08,edge,PASS,"mmax.w.mv.i acc1, acc0, acc3[2]",10,8,1
+mmax.w.mv.i,09,edge,PASS,"mmax.w.mv.i acc0, acc1, acc2[0]",6,4,1
+mmax.w.mv.i,10,edge,PASS,"mmax.w.mv.i acc1, acc3, acc0[0]",6,4,1
+mmax.w.mv.i,11,edge,PASS,mmax.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mmax.w.mv.i,12,edge,PASS,"mmax.w.mv.i acc0, acc1, acc2[4]",58,56,1
+mumax.w.mm,01,normal,PASS,"mumax.w.mm acc0, acc1, acc2",54,52,1
+mumax.w.mm,02,normal,PASS,"mumax.w.mm acc3, acc2, acc0",54,52,1
+mumax.w.mm,03,normal,PASS,"mumax.w.mm acc3, acc1, acc2",24,22,1
+mumax.w.mm,04,edge,PASS,"mumax.w.mm acc0, acc1, acc2",54,52,1
+mumax.w.mm,05,edge,PASS,"mumax.w.mm acc1, acc1, acc2",54,52,1
+mumax.w.mm,06,edge,PASS,"mumax.w.mm acc2, acc2, acc2",54,52,1
+mumax.w.mm,07,edge,PASS,"mumax.w.mm acc1, acc0, acc3",9,7,1
+mumax.w.mm,08,edge,PASS,"mumax.w.mm acc0, acc1, acc2",6,4,1
+mumax.w.mm,09,edge,PASS,"mumax.w.mm acc1, acc3, acc0",6,4,1
+mumax.w.mm,10,edge,PASS,mumax.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mumax.w.mv.i,01,normal,PASS,"mumax.w.mv.i acc0, acc1, acc2[0]",58,56,1
+mumax.w.mv.i,02,normal,PASS,"mumax.w.mv.i acc3, acc2, acc0[2]",58,56,1
+mumax.w.mv.i,03,normal,PASS,"mumax.w.mv.i acc3, acc1, acc2[3]",27,25,1
+mumax.w.mv.i,04,edge,PASS,"mumax.w.mv.i acc0, acc1, acc2[1]",58,56,1
+mumax.w.mv.i,05,edge,PASS,"mumax.w.mv.i acc0, acc1, acc2[3]",58,56,1
+mumax.w.mv.i,06,edge,PASS,"mumax.w.mv.i acc1, acc1, acc2[0]",58,56,1
+mumax.w.mv.i,07,edge,PASS,"mumax.w.mv.i acc2, acc1, acc2[1]",58,56,1
+mumax.w.mv.i,08,edge,PASS,"mumax.w.mv.i acc1, acc0, acc3[2]",10,8,1
+mumax.w.mv.i,09,edge,PASS,"mumax.w.mv.i acc0, acc1, acc2[0]",6,4,1
+mumax.w.mv.i,10,edge,PASS,"mumax.w.mv.i acc1, acc3, acc0[0]",6,4,1
+mumax.w.mv.i,11,edge,PASS,mumax.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mumax.w.mv.i,12,edge,PASS,"mumax.w.mv.i acc0, acc1, acc2[4]",58,56,1
+mmin.w.mm,01,normal,PASS,"mmin.w.mm acc0, acc1, acc2",54,52,1
+mmin.w.mm,02,normal,PASS,"mmin.w.mm acc3, acc2, acc0",54,52,1
+mmin.w.mm,03,normal,PASS,"mmin.w.mm acc3, acc1, acc2",24,22,1
+mmin.w.mm,04,edge,PASS,"mmin.w.mm acc0, acc1, acc2",54,52,1
+mmin.w.mm,05,edge,PASS,"mmin.w.mm acc1, acc1, acc2",54,52,1
+mmin.w.mm,06,edge,PASS,"mmin.w.mm acc2, acc2, acc2",54,52,1
+mmin.w.mm,07,edge,PASS,"mmin.w.mm acc1, acc0, acc3",9,7,1
+mmin.w.mm,08,edge,PASS,"mmin.w.mm acc0, acc1, acc2",6,4,1
+mmin.w.mm,09,edge,PASS,"mmin.w.mm acc1, acc3, acc0",6,4,1
+mmin.w.mm,10,edge,PASS,mmin.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mmin.w.mv.i,01,normal,PASS,"mmin.w.mv.i acc0, acc1, acc2[0]",58,56,1
+mmin.w.mv.i,02,normal,PASS,"mmin.w.mv.i acc3, acc2, acc0[2]",58,56,1
+mmin.w.mv.i,03,normal,PASS,"mmin.w.mv.i acc3, acc1, acc2[3]",27,25,1
+mmin.w.mv.i,04,edge,PASS,"mmin.w.mv.i acc0, acc1, acc2[1]",58,56,1
+mmin.w.mv.i,05,edge,PASS,"mmin.w.mv.i acc0, acc1, acc2[3]",58,56,1
+mmin.w.mv.i,06,edge,PASS,"mmin.w.mv.i acc1, acc1, acc2[0]",58,56,1
+mmin.w.mv.i,07,edge,PASS,"mmin.w.mv.i acc2, acc1, acc2[1]",58,56,1
+mmin.w.mv.i,08,edge,PASS,"mmin.w.mv.i acc1, acc0, acc3[2]",10,8,1
+mmin.w.mv.i,09,edge,PASS,"mmin.w.mv.i acc0, acc1, acc2[0]",6,4,1
+mmin.w.mv.i,10,edge,PASS,"mmin.w.mv.i acc1, acc3, acc0[0]",6,4,1
+mmin.w.mv.i,11,edge,PASS,mmin.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mmin.w.mv.i,12,edge,PASS,"mmin.w.mv.i acc0, acc1, acc2[4]",58,56,1
+mumin.w.mm,01,normal,PASS,"mumin.w.mm acc0, acc1, acc2",54,52,1
+mumin.w.mm,02,normal,PASS,"mumin.w.mm acc3, acc2, acc0",54,52,1
+mumin.w.mm,03,normal,PASS,"mumin.w.mm acc3, acc1, acc2",24,22,1
+mumin.w.mm,04,edge,PASS,"mumin.w.mm acc0, acc1, acc2",54,52,1
+mumin.w.mm,05,edge,PASS,"mumin.w.mm acc1, acc1, acc2",54,52,1
+mumin.w.mm,06,edge,PASS,"mumin.w.mm acc2, acc2, acc2",54,52,1
+mumin.w.mm,07,edge,PASS,"mumin.w.mm acc1, acc0, acc3",9,7,1
+mumin.w.mm,08,edge,PASS,"mumin.w.mm acc0, acc1, acc2",6,4,1
+mumin.w.mm,09,edge,PASS,"mumin.w.mm acc1, acc3, acc0",6,4,1
+mumin.w.mm,10,edge,PASS,mumin.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mumin.w.mv.i,01,normal,PASS,"mumin.w.mv.i acc0, acc1, acc2[0]",58,56,1
+mumin.w.mv.i,02,normal,PASS,"mumin.w.mv.i acc3, acc2, acc0[2]",58,56,1
+mumin.w.mv.i,03,normal,PASS,"mumin.w.mv.i acc3, acc1, acc2[3]",27,25,1
+mumin.w.mv.i,04,edge,PASS,"mumin.w.mv.i acc0, acc1, acc2[1]",58,56,1
+mumin.w.mv.i,05,edge,PASS,"mumin.w.mv.i acc0, acc1, acc2[3]",58,56,1
+mumin.w.mv.i,06,edge,PASS,"mumin.w.mv.i acc1, acc1, acc2[0]",58,56,1
+mumin.w.mv.i,07,edge,PASS,"mumin.w.mv.i acc2, acc1, acc2[1]",58,56,1
+mumin.w.mv.i,08,edge,PASS,"mumin.w.mv.i acc1, acc0, acc3[2]",10,8,1
+mumin.w.mv.i,09,edge,PASS,"mumin.w.mv.i acc0, acc1, acc2[0]",6,4,1
+mumin.w.mv.i,10,edge,PASS,"mumin.w.mv.i acc1, acc3, acc0[0]",6,4,1
+mumin.w.mv.i,11,edge,PASS,mumin.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+mumin.w.mv.i,12,edge,PASS,"mumin.w.mv.i acc0, acc1, acc2[4]",58,56,1
+msrl.w.mm,01,normal,PASS,"msrl.w.mm acc0, acc1, acc2",54,52,1
+msrl.w.mm,02,normal,PASS,"msrl.w.mm acc3, acc2, acc0",54,52,1
+msrl.w.mm,03,normal,PASS,"msrl.w.mm acc3, acc1, acc2",24,22,1
+msrl.w.mm,04,edge,PASS,"msrl.w.mm acc0, acc1, acc2",54,52,1
+msrl.w.mm,05,edge,PASS,"msrl.w.mm acc1, acc1, acc2",54,52,1
+msrl.w.mm,06,edge,PASS,"msrl.w.mm acc2, acc2, acc2",54,52,1
+msrl.w.mm,07,edge,PASS,"msrl.w.mm acc1, acc0, acc3",9,7,1
+msrl.w.mm,08,edge,PASS,"msrl.w.mm acc0, acc1, acc2",6,4,1
+msrl.w.mm,09,edge,PASS,"msrl.w.mm acc1, acc3, acc0",6,4,1
+msrl.w.mm,10,edge,PASS,msrl.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+msrl.w.mv.i,01,normal,PASS,"msrl.w.mv.i acc0, acc1, acc2[0]",58,56,1
+msrl.w.mv.i,02,normal,PASS,"msrl.w.mv.i acc3, acc2, acc0[2]",58,56,1
+msrl.w.mv.i,03,normal,PASS,"msrl.w.mv.i acc3, acc1, acc2[3]",27,25,1
+msrl.w.mv.i,04,edge,PASS,"msrl.w.mv.i acc0, acc1, acc2[1]",58,56,1
+msrl.w.mv.i,05,edge,PASS,"msrl.w.mv.i acc0, acc1, acc2[3]",58,56,1
+msrl.w.mv.i,06,edge,PASS,"msrl.w.mv.i acc1, acc1, acc2[0]",58,56,1
+msrl.w.mv.i,07,edge,PASS,"msrl.w.mv.i acc2, acc1, acc2[1]",58,56,1
+msrl.w.mv.i,08,edge,PASS,"msrl.w.mv.i acc1, acc0, acc3[2]",10,8,1
+msrl.w.mv.i,09,edge,PASS,"msrl.w.mv.i acc0, acc1, acc2[0]",6,4,1
+msrl.w.mv.i,10,edge,PASS,"msrl.w.mv.i acc1, acc3, acc0[0]",6,4,1
+msrl.w.mv.i,11,edge,PASS,msrl.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+msrl.w.mv.i,12,edge,PASS,"msrl.w.mv.i acc0, acc1, acc2[4]",58,56,1
+msll.w.mm,01,normal,PASS,"msll.w.mm acc0, acc1, acc2",54,52,1
+msll.w.mm,02,normal,PASS,"msll.w.mm acc3, acc2, acc0",54,52,1
+msll.w.mm,03,normal,PASS,"msll.w.mm acc3, acc1, acc2",24,22,1
+msll.w.mm,04,edge,PASS,"msll.w.mm acc0, acc1, acc2",54,52,1
+msll.w.mm,05,edge,PASS,"msll.w.mm acc1, acc1, acc2",54,52,1
+msll.w.mm,06,edge,PASS,"msll.w.mm acc2, acc2, acc2",54,52,1
+msll.w.mm,07,edge,PASS,"msll.w.mm acc1, acc0, acc3",9,7,1
+msll.w.mm,08,edge,PASS,"msll.w.mm acc0, acc1, acc2",6,4,1
+msll.w.mm,09,edge,PASS,"msll.w.mm acc1, acc3, acc0",6,4,1
+msll.w.mm,10,edge,PASS,msll.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+msll.w.mv.i,01,normal,PASS,"msll.w.mv.i acc0, acc1, acc2[0]",58,56,1
+msll.w.mv.i,02,normal,PASS,"msll.w.mv.i acc3, acc2, acc0[2]",58,56,1
+msll.w.mv.i,03,normal,PASS,"msll.w.mv.i acc3, acc1, acc2[3]",27,25,1
+msll.w.mv.i,04,edge,PASS,"msll.w.mv.i acc0, acc1, acc2[1]",58,56,1
+msll.w.mv.i,05,edge,PASS,"msll.w.mv.i acc0, acc1, acc2[3]",58,56,1
+msll.w.mv.i,06,edge,PASS,"msll.w.mv.i acc1, acc1, acc2[0]",58,56,1
+msll.w.mv.i,07,edge,PASS,"msll.w.mv.i acc2, acc1, acc2[1]",58,56,1
+msll.w.mv.i,08,edge,PASS,"msll.w.mv.i acc1, acc0, acc3[2]",10,8,1
+msll.w.mv.i,09,edge,PASS,"msll.w.mv.i acc0, acc1, acc2[0]",6,4,1
+msll.w.mv.i,10,edge,PASS,"msll.w.mv.i acc1, acc3, acc0[0]",6,4,1
+msll.w.mv.i,11,edge,PASS,msll.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+msll.w.mv.i,12,edge,PASS,"msll.w.mv.i acc0, acc1, acc2[4]",58,56,1
+msra.w.mm,01,normal,PASS,"msra.w.mm acc0, acc1, acc2",54,52,1
+msra.w.mm,02,normal,PASS,"msra.w.mm acc3, acc2, acc0",54,52,1
+msra.w.mm,03,normal,PASS,"msra.w.mm acc3, acc1, acc2",24,22,1
+msra.w.mm,04,edge,PASS,"msra.w.mm acc0, acc1, acc2",54,52,1
+msra.w.mm,05,edge,PASS,"msra.w.mm acc1, acc1, acc2",54,52,1
+msra.w.mm,06,edge,PASS,"msra.w.mm acc2, acc2, acc2",54,52,1
+msra.w.mm,07,edge,PASS,"msra.w.mm acc1, acc0, acc3",9,7,1
+msra.w.mm,08,edge,PASS,"msra.w.mm acc0, acc1, acc2",6,4,1
+msra.w.mm,09,edge,PASS,"msra.w.mm acc1, acc3, acc0",6,4,1
+msra.w.mm,10,edge,PASS,msra.w.mm (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+msra.w.mv.i,01,normal,PASS,"msra.w.mv.i acc0, acc1, acc2[0]",58,56,1
+msra.w.mv.i,02,normal,PASS,"msra.w.mv.i acc3, acc2, acc0[2]",58,56,1
+msra.w.mv.i,03,normal,PASS,"msra.w.mv.i acc3, acc1, acc2[3]",27,25,1
+msra.w.mv.i,04,edge,PASS,"msra.w.mv.i acc0, acc1, acc2[1]",58,56,1
+msra.w.mv.i,05,edge,PASS,"msra.w.mv.i acc0, acc1, acc2[3]",58,56,1
+msra.w.mv.i,06,edge,PASS,"msra.w.mv.i acc1, acc1, acc2[0]",58,56,1
+msra.w.mv.i,07,edge,PASS,"msra.w.mv.i acc2, acc1, acc2[1]",58,56,1
+msra.w.mv.i,08,edge,PASS,"msra.w.mv.i acc1, acc0, acc3[2]",10,8,1
+msra.w.mv.i,09,edge,PASS,"msra.w.mv.i acc0, acc1, acc2[0]",6,4,1
+msra.w.mv.i,10,edge,PASS,"msra.w.mv.i acc1, acc3, acc0[0]",6,4,1
+msra.w.mv.i,11,edge,PASS,msra.w.mv.i (s_size = d_size = 00)  [phai bi tu choi],1,0,0
+msra.w.mv.i,12,edge,PASS,"msra.w.mv.i acc0, acc1, acc2[4]",58,56,1
+mfadd.s.mm,01,normal,PASS,"mfadd.s.mm acc0, acc1, acc2",102,100,1
+mfadd.s.mm,02,normal,PASS,"mfadd.s.mm acc1, acc2, acc3",102,100,1
+mfadd.s.mm,03,normal,PASS,"mfadd.s.mm acc0, acc1, acc2",42,40,1
+mfadd.s.mm,04,edge,PASS,"mfadd.s.mm acc0, acc1, acc2",102,100,1
+mfadd.s.mm,05,edge,PASS,"mfadd.s.mm acc3, acc1, acc2",102,100,1
+mfadd.s.mm,06,edge,PASS,"mfadd.s.mm acc3, acc3, acc3",102,100,1
+mfadd.s.mm,07,edge,PASS,"mfadd.s.mm acc0, acc1, acc2",6,4,1
+mfadd.s.mm,08,edge,PASS,"mfadd.s.mm acc0, acc1, acc2",6,4,1
+mfsub.s.mm,01,normal,PASS,"mfsub.s.mm acc0, acc1, acc2",102,100,1
+mfsub.s.mm,02,normal,PASS,"mfsub.s.mm acc1, acc2, acc3",102,100,1
+mfsub.s.mm,03,normal,PASS,"mfsub.s.mm acc0, acc1, acc2",42,40,1
+mfsub.s.mm,04,edge,PASS,"mfsub.s.mm acc0, acc1, acc2",102,100,1
+mfsub.s.mm,05,edge,PASS,"mfsub.s.mm acc3, acc1, acc2",102,100,1
+mfsub.s.mm,06,edge,PASS,"mfsub.s.mm acc3, acc3, acc3",102,100,1
+mfsub.s.mm,07,edge,PASS,"mfsub.s.mm acc0, acc1, acc2",6,4,1
+mfsub.s.mm,08,edge,PASS,"mfsub.s.mm acc0, acc1, acc2",6,4,1
+mfmul.s.mm,01,normal,PASS,"mfmul.s.mm acc0, acc1, acc2",102,100,1
+mfmul.s.mm,02,normal,PASS,"mfmul.s.mm acc1, acc2, acc3",102,100,1
+mfmul.s.mm,03,normal,PASS,"mfmul.s.mm acc0, acc1, acc2",42,40,1
+mfmul.s.mm,04,edge,PASS,"mfmul.s.mm acc0, acc1, acc2",102,100,1
+mfmul.s.mm,05,edge,PASS,"mfmul.s.mm acc3, acc1, acc2",102,100,1
+mfmul.s.mm,06,edge,PASS,"mfmul.s.mm acc3, acc3, acc3",102,100,1
+mfmul.s.mm,07,edge,PASS,"mfmul.s.mm acc0, acc1, acc2",6,4,1
+mfmul.s.mm,08,edge,PASS,"mfmul.s.mm acc0, acc1, acc2",6,4,1
+mfmax.s.mm,01,normal,PASS,"mfmax.s.mm acc0, acc1, acc2",54,52,1
+mfmax.s.mm,02,normal,PASS,"mfmax.s.mm acc1, acc2, acc3",54,52,1
+mfmax.s.mm,03,normal,PASS,"mfmax.s.mm acc0, acc1, acc2",24,22,1
+mfmax.s.mm,04,edge,PASS,"mfmax.s.mm acc0, acc1, acc2",54,52,1
+mfmax.s.mm,05,edge,PASS,"mfmax.s.mm acc3, acc1, acc2",54,52,1
+mfmax.s.mm,06,edge,PASS,"mfmax.s.mm acc3, acc3, acc3",54,52,1
+mfmax.s.mm,07,edge,PASS,"mfmax.s.mm acc0, acc1, acc2",6,4,1
+mfmax.s.mm,08,edge,PASS,"mfmax.s.mm acc0, acc1, acc2",6,4,1
+mfmin.s.mm,01,normal,PASS,"mfmin.s.mm acc0, acc1, acc2",54,52,1
+mfmin.s.mm,02,normal,PASS,"mfmin.s.mm acc1, acc2, acc3",54,52,1
+mfmin.s.mm,03,normal,PASS,"mfmin.s.mm acc0, acc1, acc2",24,22,1
+mfmin.s.mm,04,edge,PASS,"mfmin.s.mm acc0, acc1, acc2",54,52,1
+mfmin.s.mm,05,edge,PASS,"mfmin.s.mm acc3, acc1, acc2",54,52,1
+mfmin.s.mm,06,edge,PASS,"mfmin.s.mm acc3, acc3, acc3",54,52,1
+mfmin.s.mm,07,edge,PASS,"mfmin.s.mm acc0, acc1, acc2",6,4,1
+mfmin.s.mm,08,edge,PASS,"mfmin.s.mm acc0, acc1, acc2",6,4,1
+mzero,01,normal,PASS,mzero tr1,22,20,1
+mzero,02,normal,PASS,mzero acc2,22,20,1
+mzero,03,normal,PASS,mzero tr0,22,20,1
+mzero,04,normal,PASS,mzero acc3,22,20,1
+mzero,05,edge,PASS,mzero acc3,22,20,1
+mzero,06,edge,PASS,mzero tr2,22,20,1
+mmov.mm,01,normal,PASS,"mmov.mm tr2, tr1",22,20,1
+mmov.mm,02,normal,PASS,"mmov.mm acc3, acc0",22,20,1
+mmov.mm,03,normal,PASS,"mmov.mm acc1, tr3",22,20,1
+mmov.mm,04,normal,PASS,"mmov.mm tr0, acc2",22,20,1
+mmov.mm,05,edge,PASS,"mmov.mm tr1, tr1",22,20,1
+mmov.mm,06,edge,PASS,"mmov.mm tr3, acc0",22,20,1
+mmov.mm,07,edge,PASS,"mmov.mm acc2, tr0",22,20,1
+mmovw.x.m,01,normal,PASS,"mmovw.x.m x7, tr0, t0 - t0 = 0",7,5,1
+mmovw.x.m,02,normal,PASS,"mmovw.x.m x10, acc1, t0 - t0 = 6",7,5,1
+mmovw.x.m,03,normal,PASS,"mmovw.x.m x7, tr2, t0 - t0 = 9",7,5,1
+mmovw.x.m,04,edge,PASS,"mmovw.x.m x31, acc3, t0 - t0 = 15",7,5,1
+mmovw.x.m,05,edge,PASS,"mmovw.x.m x29, tr3, t0 - t0 = 11",7,5,1
+mmovw.x.m,06,edge,PASS,"mmovw.x.m x0, acc0, t0 - t0 = 3",7,5,1
+mmovw.x.m,07,edge,PASS,"mmovw.x.m x30, tr1, t0 - t0 = 17",7,5,1
+mmovw.m.x,01,normal,PASS,"mmovw.m.x tr0, t1, t0 - t0 = 0, t1 = 0x12345678",7,5,1
+mmovw.m.x,02,normal,PASS,"mmovw.m.x acc2, t1, t0 - t0 = 9, t1 = 0xCAFEBABE",7,5,1
+mmovw.m.x,03,normal,PASS,"mmovw.m.x tr1, t1, t0 - t0 = 6, t1 = 0x00000042",7,5,1
+mmovw.m.x,04,edge,PASS,"mmovw.m.x acc3, t1, t0 - t0 = 15, t1 = 0xFFFFFFFF",7,5,1
+mmovw.m.x,05,edge,PASS,"mmovw.m.x tr3, t1, t0 - t0 = 5, t1 = 0x00000000",7,5,1
+mmovw.m.x,06,edge,PASS,"mmovw.m.x acc0, t1, t0 - t0 = 14, t1 = 0x80000000",7,5,1
+mmovw.m.x,07,edge,PASS,"mmovw.m.x acc1, t1, t0 - t0 = 18, t1 = 0x5A5A5A5A",7,5,1
+mdupw.m.x,01,normal,PASS,"mdupw.m.x tr1, t1 - t1 = 0x12345678",23,21,1
+mdupw.m.x,02,normal,PASS,"mdupw.m.x acc0, t1 - t1 = 0xDEADBEEF",23,21,1
+mdupw.m.x,03,edge,PASS,"mdupw.m.x acc3, t1 - t1 = 0xFFFFFFFF",23,21,1
+mdupw.m.x,04,edge,PASS,"mdupw.m.x tr3, t1 - t1 = 0x00000000",23,21,1
+mdupw.m.x,05,edge,PASS,"mdupw.m.x tr0, t1 - t1 = 0x80000001",23,21,1
+mrslidedown,01,normal,PASS,"mrslidedown tr1, tr0, 1",38,36,1
+mrslidedown,02,normal,PASS,"mrslidedown acc1, acc0, 2",38,36,1
+mrslidedown,03,normal,PASS,"mrslidedown tr3, tr2, 3",38,36,1
+mrslidedown,04,edge,PASS,"mrslidedown acc2, acc3, 0",38,36,1
+mrslidedown,05,edge,PASS,"mrslidedown tr2, tr2, 1",38,36,1
+mrslidedown,06,edge,PASS,"mrslidedown acc2, acc3, 1",38,36,1
+mrslidedown,07,edge,PASS,"mrslidedown tr0, tr1, 5",38,36,1
+mrslidedown,08,edge,PASS,"mrslidedown tr1, acc0, 1  [phai bi tu choi]",1,0,0
+mrslideup,01,normal,PASS,"mrslideup tr1, tr0, 1",38,36,1
+mrslideup,02,normal,PASS,"mrslideup acc1, acc0, 2",38,36,1
+mrslideup,03,normal,PASS,"mrslideup tr3, tr2, 3",38,36,1
+mrslideup,04,edge,PASS,"mrslideup acc2, acc3, 0",38,36,1
+mrslideup,05,edge,PASS,"mrslideup tr2, tr2, 1",38,36,1
+mrslideup,06,edge,PASS,"mrslideup acc2, acc3, 1",38,36,1
+mrslideup,07,edge,PASS,"mrslideup tr0, tr1, 5",38,36,1
+mrslideup,08,edge,PASS,"mrslideup tr1, acc0, 1  [phai bi tu choi]",1,0,0
+mcslidedown.w,01,normal,PASS,"mcslidedown.w tr1, tr0, 1",38,36,1
+mcslidedown.w,02,normal,PASS,"mcslidedown.w acc1, acc0, 2",38,36,1
+mcslidedown.w,03,normal,PASS,"mcslidedown.w tr3, tr2, 3",38,36,1
+mcslidedown.w,04,edge,PASS,"mcslidedown.w acc2, acc3, 0",38,36,1
+mcslidedown.w,05,edge,PASS,"mcslidedown.w tr2, tr2, 1",38,36,1
+mcslidedown.w,06,edge,PASS,"mcslidedown.w acc2, acc3, 1",38,36,1
+mcslidedown.w,07,edge,PASS,"mcslidedown.w tr0, tr1, 5",38,36,1
+mcslidedown.w,08,edge,PASS,"mcslidedown.w tr1, acc0, 1  [phai bi tu choi]",1,0,0
+mcslideup.w,01,normal,PASS,"mcslideup.w tr1, tr0, 1",38,36,1
+mcslideup.w,02,normal,PASS,"mcslideup.w acc1, acc0, 2",38,36,1
+mcslideup.w,03,normal,PASS,"mcslideup.w tr3, tr2, 3",38,36,1
+mcslideup.w,04,edge,PASS,"mcslideup.w acc2, acc3, 0",38,36,1
+mcslideup.w,05,edge,PASS,"mcslideup.w tr2, tr2, 1",38,36,1
+mcslideup.w,06,edge,PASS,"mcslideup.w acc2, acc3, 1",38,36,1
+mcslideup.w,07,edge,PASS,"mcslideup.w tr0, tr1, 5",38,36,1
+mcslideup.w,08,edge,PASS,"mcslideup.w tr1, acc0, 1  [phai bi tu choi]",1,0,0

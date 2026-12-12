@@ -1,0 +1,20 @@
+==========================================================================================
+Test       : flw   (scenario rv32if_insn)   RV32F nap so thuc
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : flw fd, imm(rs1)
+Tuong ung  : Verify/rv32if/ctest/tests/flw/test.c (gen_rv32if_ctests.py)
+Noi dung   : fd = mem[rs1 + sext(imm)] (32 bit, giu NaN payload)
+Ket thuc   : CYCLES 185, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000044, IRQ_STATUS 0x1
+Mo phong   : CYCLES 185 -> KHOP
+==========================================================================================
+[CASE 01] normal 8 word (NaN, sNaN, payload, -0, subnormal, ...) voi imm 0, +-4, 2044, -2048, ...
+  => CASE 01 : PASS (8/8 diem dung)
+
+[CASE 02] edge   dung ngay sau flw (fadd.s phu thuoc): 1.0 + 1.0 = 2.0
+  => CASE 02 : PASS (1/1 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 3 / 3
+KET QUA             : PASS

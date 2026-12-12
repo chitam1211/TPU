@@ -1,0 +1,12 @@
+==========================================================================================
+Test       : i8_8x8x33_matrix   (scenario gemm_speedup)   GEMM i8 8x8x33, co core ma tran (matmul.c, lenh ma tran qua CV-X-IF)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Tuong ung  : kltn/sw/matrix/matmul.c + Verify/system/bench/run_bench.py
+Ket thuc   : CYCLES 1803, EXIT_CODE 1, MDONE_CNT 64, STATUS 0x2b, PC 0x00000024, IRQ_STATUS 0x1
+Mo phong   : CYCLES 1803 -> KHOP
+==========================================================================================
+[CASE C] normal ma tran ket qua C 8x8 (i8, so tung bit)
+  => CASE C : PASS (64/64 diem dung)
+
+So case PASS / tong : 1 / 1
+KET QUA             : PASS

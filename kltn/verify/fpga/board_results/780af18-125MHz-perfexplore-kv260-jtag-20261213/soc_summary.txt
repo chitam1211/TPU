@@ -1,0 +1,36 @@
+rv32if_xif_soc on xilinx.com:kr260_som:part0:1.1 (xck26-sfvc784-2LV-c), Vivado 2022.2, mode full, impl strategy Performance_Explore
+pl_clk0: requested 125 MHz, actual 124.998749 MHz, timed period 8.000 ns, extra setup uncertainty 0 ns, effective target 8.000 ns (125.0 MHz)
+run time: 46 min (synthesis + implementation + bitstream)
+
+Timing (routed)
+  WNS 0.009 ns   TNS 0.000 ns   failing endpoints 0   WHS 0.010 ns
+  approximate Fmax of the whole SoC: 125.1 MHz
+  worst setup path (22 logic levels):
+    from system_i/rvm/inst/u_cm/u_core/u_fp_fma/mag_reg[4]/C
+    to   system_i/rvm/inst/u_cm/u_core/u_fp_fma/norm_guard_reg/D
+  timing met
+
+Utilization (whole design)
+  CLB LUTs            74504 / 117120  (63.61 %)
+  CLB Registers       23619 / 234240  (10.08 %)
+  Block RAM tiles        20 / 144     (13.89 %)
+  DSPs                   90 / 1248    (7.21 %)
+
+Per block (utilization_hier.rpt)
+  block                                   LUTs       FFs  RAMB36  RAMB18   DSP
+  rvm (rv32if_xif_soc)                   69280     17828       0       0    90
+    core_matrix_xif                      69139     17575       0       0    90
+      core (RV32IF + FPU)                12935      4361       0       0     4
+      matrix coprocessor                 56204     13214       0       0    86
+    halt_detect                             12         6       0       0     0
+  imem_ctrl (AXI BRAM Controller)          147       168       0       0     0
+  dmem_ctrl (AXI BRAM Controller)          146       170       0       0     0
+  imem_bram                                  0         0       4       0     0
+  dmem_bram                                  0         0      16       0     0
+  axi_sc (SmartConnect)                   4920      5420       0       0     0
+  rst_pl (proc_sys_reset)                   14        33       0       0     0
+  SoC glue = rvm - core_matrix_xif (AXI4-Lite registers, CYCLES/MDONE/EXIT_CODE/watchdog, IRQ, halt):
+    141 LUTs, 253 FFs
+
+Address map: address_map.txt
+Board files: C:/D/EA+/github/kltn/build/vivado/runs/20261213_023732_soc_xif_full_125MHz/out

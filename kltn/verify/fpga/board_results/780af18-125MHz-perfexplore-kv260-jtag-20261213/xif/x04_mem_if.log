@@ -1,0 +1,32 @@
+==========================================================================================
+Test       : x04_mem_if   (scenario xif)   Memory: tile load / store qua cong bo nho cua CPU xen load / store scalar
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Tuong ung  : Verify/fpga/tools/gen_xif.py (golden ISS + matrix_dispatch accept/reject)
+Noi dung   : sw ngay truoc mlae32 cung vung, sb / sh roi mlae8; msce32 roi lw / lb / lbu / lh / lhu ngay sau; msae8 / msbe8 K = 6 / 7 (wstrb tung byte, byte ben canh giu nguyen); thu tu ghi sw <-> msce32 cung word; load / store ma tran lien tiep; fsw -> mlbe32, msce32 -> flw; cuoi DMEM 0xFFC0-0xFFFF, dia chi co bit cao (0x1234FF80); tile illegal khong gui request
+Ket thuc   : CYCLES 753, EXIT_CODE 1, MDONE_CNT 37, STATUS 0x2b, PC 0x0000024c, IRQ_STATUS 0x1
+Mo phong   : CYCLES 753 -> KHOP
+==========================================================================================
+[CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (31/31 diem dung)
+
+[CASE FPR] state  FPR chuong trinh da ghi (luu ra 0x680..)
+  => CASE FPR : PASS (3/3 diem dung)
+
+[CASE DMEM] state  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)
+  => CASE DMEM : PASS (256/256 diem dung)
+
+[CASE MREG] state  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)
+  => CASE MREG : PASS (128/128 diem dung)
+
+[CASE DMEM_HI] state  DMEM 0xFF00-0xFFFF (cuoi DMEM)
+  => CASE DMEM_HI : PASS (64/64 diem dung)
+
+[CASE CSR] state  CSR tile + so lenh ma tran da xong
+  => CASE CSR : PASS (4/4 diem dung)
+
+[CASE XIF_BUS] state  dem tren bus CV-X-IF (chi mo phong; board SKIP): issue / accept / result = golden, mem_req = mem_result, xif_checker khong bao vi pham
+    SKIP: board JTAG (pl_clk0 125.00 MHz) khong doc duoc gia tri cua case nay (khong tinh la loi)
+  => CASE XIF_BUS : SKIP (6/6 diem dung)
+
+So case PASS / tong : 6 / 7  (SKIP 1)
+KET QUA             : PASS

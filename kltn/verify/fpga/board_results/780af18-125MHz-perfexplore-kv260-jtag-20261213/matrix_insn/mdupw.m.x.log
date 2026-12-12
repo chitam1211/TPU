@@ -1,0 +1,33 @@
+==========================================================================================
+Test       : mdupw.m.x   (scenario matrix_insn)   MISC (thao tac thanh ghi ma tran)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : mdupw.m.x md, rs2
+Tuong ung  : Verify/matrix/sv/mdupw.m.x/ (testbench SV) - Verify/matrix/ctest/tests/mdupw.m.x/test.c
+Ket thuc   : CYCLES 8561, EXIT_CODE 1, MDONE_CNT 138, STATUS 0x2b, PC 0x0000003c, IRQ_STATUS 0x1
+Mo phong   : CYCLES 8561 -> KHOP
+==========================================================================================
+[CASE 01] normal tr1 = 0x12345678
+    chu ky  mdupw.m.x tr1, t1 - t1 = 0x12345678          EX   23   core   21
+  => CASE 01 : PASS (128/128 diem dung)
+
+[CASE 02] normal acc0 = 0xDEADBEEF
+    chu ky  mdupw.m.x acc0, t1 - t1 = 0xDEADBEEF         EX   23   core   21
+  => CASE 02 : PASS (128/128 diem dung)
+
+[CASE 03] edge   acc3 = 0xFFFFFFFF
+    chu ky  mdupw.m.x acc3, t1 - t1 = 0xFFFFFFFF         EX   23   core   21
+  => CASE 03 : PASS (128/128 diem dung)
+
+[CASE 04] edge   tr3 = 0 (nhu mzero)
+    chu ky  mdupw.m.x tr3, t1 - t1 = 0x00000000          EX   23   core   21
+  => CASE 04 : PASS (128/128 diem dung)
+
+[CASE 05] edge   tile M=N=K=1 khong anh huong: tr0 = 0x80000001
+    chu ky  mdupw.m.x tr0, t1 - t1 = 0x80000001          EX   23   core   21
+  => CASE 05 : PASS (128/128 diem dung)
+
+[CASE 06] edge   mdupb.m.x (d_size = 00) chua ho tro -> phai bi bo qua
+  => CASE 06 : PASS (128/128 diem dung)
+
+So case PASS / tong : 6 / 6
+KET QUA             : PASS

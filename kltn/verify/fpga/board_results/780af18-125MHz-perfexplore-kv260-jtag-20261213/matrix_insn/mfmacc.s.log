@@ -1,0 +1,53 @@
+==========================================================================================
+Test       : mfmacc.s   (scenario matrix_insn)   Matrix multiplication floating-point (FP32)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : mfmacc.s md, ms2, ms1
+Tuong ung  : Verify/matrix/sv/mfmacc.s/ (testbench SV) - Verify/matrix/ctest/tests/mfmacc.s/test.c
+Ket thuc   : CYCLES 15897, EXIT_CODE 1, MDONE_CNT 280, STATUS 0x2b, PC 0x0000003c, IRQ_STATUS 0x1
+Mo phong   : CYCLES 15897 -> KHOP
+==========================================================================================
+[CASE 01] normal M=N=K=4, so nho / 2^-n -> ket qua chinh xac
+    chu ky  mfmacc.s acc0, tr1, tr0                      EX   46   core   44
+  => CASE 01 : PASS (128/128 diem dung)
+
+[CASE 02] normal M=N=K=4, ngau nhien (lam tron moi buoc FMA)
+    chu ky  mfmacc.s acc1, tr3, tr2                      EX   46   core   44
+  => CASE 02 : PASS (128/128 diem dung)
+
+[CASE 03] normal tile chua day M=3 N=2 K=3
+    chu ky  mfmacc.s acc2, tr1, tr0                      EX   41   core   39
+  => CASE 03 : PASS (128/128 diem dung)
+
+[CASE 04] normal K = 1: tich ngoai
+    chu ky  mfmacc.s acc3, tr2, tr1                      EX   46   core   44
+  => CASE 04 : PASS (128/128 diem dung)
+
+[CASE 05] edge   gia tri dac biet: inf*0 -> NaN, inf-inf, NaN lan truyen, -0 + -0
+    chu ky  mfmacc.s acc0, tr1, tr0                      EX   46   core   44
+  => CASE 05 : PASS (128/128 diem dung)
+
+[CASE 06] edge   triet tieu lon 1e20 + 1 - 1e20 (phu thuoc thu tu cong DiP)
+    chu ky  mfmacc.s acc0, tr3, tr2                      EX   46   core   44
+  => CASE 06 : PASS (128/128 diem dung)
+
+[CASE 07] edge   tran so -> +inf, underflow -> subnormal
+    chu ky  mfmacc.s acc2, tr1, tr0                      EX   46   core   44
+  => CASE 07 : PASS (128/128 diem dung)
+
+[CASE 08] edge   K = 8 > 4 -> illegal, khong ghi C
+    chu ky  mfmacc.s acc1, tr1, tr0                      EX    6   core    4
+  => CASE 08 : PASS (128/128 diem dung)
+
+[CASE 09] edge   M = 0: C giu nguyen
+    chu ky  mfmacc.s acc0, tr1, tr0                      EX    6   core    4
+  => CASE 09 : PASS (128/128 diem dung)
+
+[CASE 10] edge   ms1 = ms2 = tr3, md = acc3
+    chu ky  mfmacc.s acc3, tr3, tr3                      EX   46   core   44
+  => CASE 10 : PASS (128/128 diem dung)
+
+[CASE 11] edge   mfmacc.s.h (s_size = 01, nguon FP16) chua ho tro -> phai bi bo qua
+  => CASE 11 : PASS (128/128 diem dung)
+
+So case PASS / tong : 11 / 11
+KET QUA             : PASS

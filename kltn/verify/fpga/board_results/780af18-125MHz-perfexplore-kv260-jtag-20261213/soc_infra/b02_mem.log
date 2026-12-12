@@ -1,0 +1,16 @@
+==========================================================================================
+Test       : b02_mem   (scenario soc_infra)   IMEM 16 KB + DMEM 64 KB qua AXI BRAM Controller: mau toan bo, ghi byte / halfword
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Tuong ung  : Verify/fpga/tools/gen_board.py (mo ta thanh ghi: kltn/rtl/core_matrix_xif/rv32if_xif_soc.v)
+Noi dung   : fill / verify: PS ghi het vung roi doc lai dem word sai; wmem: PS ghi 1 / 2 / 4 byte; rmem: doc 1 word
+Ket thuc   : CYCLES 136, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x20, PC 0x00000000, IRQ_STATUS 0x0
+Mo phong   : CYCLES 0 (khong so: phu thuoc thoi diem PS thao tac)
+==========================================================================================
+[CASE PATTERN] board  PS ghi / doc toan bo IMEM va DMEM qua AXI BRAM Controller, 4 lan x 2 mau, IMEM ghi truoc DMEM (kiem 2 vung khong de nhau)
+  => CASE PATTERN : PASS (8/8 diem dung)
+
+[CASE STRB] board  PS ghi byte / halfword / word (WSTRB) vao IMEM / DMEM, word lan can khong doi
+  => CASE STRB : PASS (13/13 diem dung)
+
+So case PASS / tong : 2 / 2
+KET QUA             : PASS

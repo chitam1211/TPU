@@ -1,0 +1,27 @@
+==========================================================================================
+Test       : t09_reset   (scenario system)   Reset trong luc core ma tran dang ban, chay lai tu dau
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Tuong ung  : Verify/system/tb_top/tb_top.sv T09
+Noi dung   : PS ha RUN (core + core ma tran vao reset) khi chuong trinh GEMM dang chay, kiem tra trang thai reset (STATUS running = 0, matrix_busy = 0, MTILEM = 0, PC = 0), xoa vung D, chay lai -> ket qua dung (PS doc CYCLES toi khi >= 97: mmacc vao EX o chu ky 94)
+Ket thuc   : CYCLES 325, EXIT_CODE 1, MDONE_CNT 8, STATUS 0x2b, PC 0x0000015c, IRQ_STATUS 0x1
+Mo phong   : CYCLES 325 -> KHOP
+Thong tin  : stop_status = 0x0000002b
+Thong tin  : stop_mdone = 0x00000008
+==========================================================================================
+[CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (31/31 diem dung)
+
+[CASE DMEM] state  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)
+  => CASE DMEM : PASS (256/256 diem dung)
+
+[CASE MREG] state  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)
+  => CASE MREG : PASS (128/128 diem dung)
+
+[CASE CSR] state  CSR tile + so lenh ma tran da xong
+  => CASE CSR : PASS (4/4 diem dung)
+
+[CASE HOST] host   thao tac cua PS trong luc chay
+  => CASE HOST : PASS (3/3 diem dung)
+
+So case PASS / tong : 5 / 5
+KET QUA             : PASS

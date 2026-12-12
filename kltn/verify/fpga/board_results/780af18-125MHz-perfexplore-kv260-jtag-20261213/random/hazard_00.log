@@ -1,0 +1,25 @@
+==========================================================================================
+Test       : hazard_00   (scenario random)   Ngau nhien nhom hazard, 200 lenh (seed 0x878d4d29): store ma tran -> lw / flw, store -> load ma tran, mmovw.x.m -> dung ngay rd
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Tuong ung  : Verify/fpga/tools/gen_random.py (nhom hazard, seed 0x878d4d29, golden ISS gen_system.py)
+Noi dung   : nhom hazard - store ma tran -> lw / flw, store -> load ma tran, mmovw.x.m -> dung ngay rd; lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 130 lenh ma tran da chay, 345 lenh da chay
+Ket thuc   : CYCLES 3257, EXIT_CODE 1, MDONE_CNT 130, STATUS 0x2b, PC 0x000006a4, IRQ_STATUS 0x1
+Mo phong   : CYCLES 3257 -> KHOP
+==========================================================================================
+[CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (31/31 diem dung)
+
+[CASE FPR] state  FPR chuong trinh da ghi (luu ra 0x680..)
+  => CASE FPR : PASS (29/29 diem dung)
+
+[CASE DMEM] state  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)
+  => CASE DMEM : PASS (241/241 diem dung)
+
+[CASE MREG] state  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)
+  => CASE MREG : PASS (34/34 diem dung)
+
+[CASE CSR] state  CSR tile + so lenh ma tran da xong
+  => CASE CSR : PASS (4/4 diem dung)
+
+So case PASS / tong : 5 / 5
+KET QUA             : PASS

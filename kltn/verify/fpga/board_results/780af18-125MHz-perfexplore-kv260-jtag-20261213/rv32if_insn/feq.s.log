@@ -1,0 +1,20 @@
+==========================================================================================
+Test       : feq.s   (scenario rv32if_insn)   RV32F so sanh
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : feq.s rd, fs1, fs2
+Tuong ung  : Verify/rv32if/ctest/tests/feq.s/test.c (gen_rv32if_ctests.py)
+Noi dung   : rd = 0/1; NaN -> 0 va NV (chi sNaN)
+Ket thuc   : CYCLES 18146, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000038, IRQ_STATUS 0x1
+Mo phong   : CYCLES 18146 -> KHOP
+==========================================================================================
+[CASE 01] edge   moi cap trong 19 gia tri dac biet (+-0, subnormal, inf, qNaN, sNaN, payload)
+  => CASE 01 : PASS (722/722 diem dung)
+
+[CASE 02] normal 64 cap ngau nhien + 8 cap bang nhau + 8 cap trai dau
+  => CASE 02 : PASS (160/160 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 3 / 3
+KET QUA             : PASS

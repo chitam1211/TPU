@@ -1,0 +1,41 @@
+==========================================================================================
+Test       : srli   (scenario rv32if_insn)   RV32I tinh toan voi hang so (I-type)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : srli rd, rs1, shamt
+Tuong ung  : Verify/rv32if/ctest/tests/srli/test.c (gen_rv32if_ctests.py)
+Noi dung   : rd = rs1 >> shamt (logic)
+Ket thuc   : CYCLES 5059, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000003c, IRQ_STATUS 0x1
+Mo phong   : CYCLES 5059 -> KHOP
+==========================================================================================
+[CASE 01] edge   shamt = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)
+  => CASE 01 : PASS (32/32 diem dung)
+
+[CASE 02] normal shamt = 1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)
+  => CASE 02 : PASS (32/32 diem dung)
+
+[CASE 03] normal shamt = 2, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)
+  => CASE 03 : PASS (32/32 diem dung)
+
+[CASE 04] normal shamt = 15, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)
+  => CASE 04 : PASS (32/32 diem dung)
+
+[CASE 05] edge   shamt = 16, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)
+  => CASE 05 : PASS (32/32 diem dung)
+
+[CASE 06] edge   shamt = 30, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)
+  => CASE 06 : PASS (32/32 diem dung)
+
+[CASE 07] edge   shamt = 31, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)
+  => CASE 07 : PASS (32/32 diem dung)
+
+[CASE 08] edge   rd = rs1 (cung t0)
+  => CASE 08 : PASS (16/16 diem dung)
+
+[CASE 09] edge   rd = x0
+  => CASE 09 : PASS (8/8 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 10 / 10
+KET QUA             : PASS

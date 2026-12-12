@@ -1,0 +1,1755 @@
+######################################################################################################################
+ KET QUA FPGA TEST  -  board JTAG (pl_clk0 125.00 MHz)  -  2026-12-13 05:33
+ Goi test build luc 2026-12-12 20:43, RTL SoC @ 780af18 Fair Fmax comparison on the same SoC (matrix vs RV32IF-only), update GEMM speedup (co thay doi chua commit trong rtl/)
+######################################################################################################################
+
+======================================================================================================================
+ SCENARIO soc_infra - PHAN QUANH SoC: thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cong BRAM, IRQ, watchdog  -  board JTAG (pl_clk0 125.00 MHz)
+======================================================================================================================
+Test              KQ        Case PASS       Diem dung  Noi dung
+----------------------------------------------------------------------------------------------------------------------
+b01_regs          PASS      2 / 3  +1 SKIP     35 / 35      Khoi thanh ghi AXI4-Lite qua SmartConnect, RUN / IRQ_STATUS / 
+b02_mem           PASS      2 / 2              21 / 21      IMEM 16 KB + DMEM 64 KB qua AXI BRAM Controller: mau toan bo, 
+b03_dualport      FAIL      3 / 4             291 / 294     BRAM 2 cong: PS (cong A) <-> core (cong B), byte / halfword, c
+b04_watchdog_irq  PASS      1 / 2  +1 SKIP     12 / 12      Watchdog MAX_CYCLES, IRQ_STATUS timeout, IRQ_EN che / mo chan 
+b05_clock         FAIL      0 / 1               0 / 1       Tan so pl_clk0 tren board (CYCLES / thoi gian thuc)
+----------------------------------------------------------------------------------------------------------------------
+ soc_infra: 3 / 5 test PASS
+
+  b01_regs
+    REG      PASS ID, CONFIG, gia tri khi core trong reset, doc lai thanh ghi RW, RO bo qua ghi, offset >= 0x40 d
+    RUN      PASS RUN 0 -> 1, IRQ_STATUS done (W1C tung bit), STATUS giu exit sau RUN = 0, chay lai khong nap lai
+    IRQ_PIN  SKIP chan irq -> pl_ps_irq0: muc cao khi IRQ_STATUS & IRQ_EN != 0                                   
+  b02_mem
+    PATTERN  PASS PS ghi / doc toan bo IMEM va DMEM qua AXI BRAM Controller, 4 lan x 2 mau, IMEM ghi truoc DMEM (
+    STRB     PASS PS ghi byte / halfword / word (WSTRB) vao IMEM / DMEM, word lan can khong doi                  
+  b03_dualport
+    GPR      PASS GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)                                               
+    DMEM     PASS DMEM 0x000-0x3FF: tong / xor 16 word PS ghi (0x100, 0x104), lb / lbu / lh / lhu tren byte PS gh
+    TOP      PASS core ghi o cuoi DMEM (0xFFF0..0xFFFF), PS doc qua AXI BRAM Controller                          
+    CONC     FAIL PS doc DMEM[0x300] 2 lan trong luc core dang ghi no (BRAM 2 cong dong thoi)                    
+  b04_watchdog_irq
+    WDOG     PASS chuong trinh khong ket thuc: MAX_CYCLES = 3000 -> timeout, core van chay; MAX_CYCLES = 0 tat wa
+    IRQ_PIN  SKIP chan irq theo IRQ_STATUS & IRQ_EN (timeout = bit 1)                                            
+  b05_clock
+    CLK      FAIL tan so pl_clk0 = MAX_CYCLES / thoi gian tu RUN = 1 toi IRQ_STATUS timeout (chi do tren board)  
+
+======================================================================================================================
+ SCENARIO matrix_insn - TUNG LENH MA TRAN (58 lenh, case giong testbench SV Verify/matrix/sv/<lenh>/)  -  board JTAG (pl_clk0 125.00 MHz)
+======================================================================================================================
+ Chu ky cua lenh (lay tu mo phong RTL cung ban build voi bitstream, doi chieu bang CYCLES):
+   EX   = so chu ky lenh giu tang EX cua CPU qua CV-X-IF (CPU cho ket qua) = chi phi lenh voi chuong trinh
+   core = matrix_valid -> matrix_done trong core ma tran (cung dinh nghia 'cycles=' cua testbench SV)
+   case 01 = case normal dau tien; min-max = tren moi case cua lenh (ca edge: tile nho, illegal, ...)
+----------------------------------------------------------------------------------------------------------------------
+Lenh            KQ         Case     Diem dung CYCLES   mo phong khop    EX case01 EX min-max  core case01 core min-max
+----------------------------------------------------------------------------------------------------------------------
+msettilek       PASS     8 / 8     1280 / 1280       15273     15273 khop            4          4            2          2
+msettileki      PASS     7 / 7     1120 / 1120       13374     13374 khop            4          4            2          2
+msettilem       PASS     8 / 8     1280 / 1280       15253     15253 khop            4          4            2          2
+msettilemi      PASS     7 / 7     1120 / 1120       13347     13347 khop            4          4            2          2
+msettilen       PASS     8 / 8     1280 / 1280       15261     15261 khop            4          4            2          2
+msettileni      PASS     7 / 7     1120 / 1120       13354     13354 khop            4          4            2          2
+mrelease        PASS     4 / 4      640 / 640         7659      7659 khop            4          4            2          2
+mlae8           PASS    12 / 12    1536 / 1536       17398     17398 khop           23       1-23           21       0-21
+mlae32          PASS    12 / 12    1536 / 1536       17395     17395 khop           23       1-23           21       0-21
+mlbe8           PASS    12 / 12    1536 / 1536       17398     17398 khop           23       1-23           21       0-21
+mlbe32          PASS    12 / 12    1536 / 1536       17395     17395 khop           23       1-23           21       0-21
+mlce32          PASS    12 / 12    1536 / 1536       17395     17395 khop           23       1-23           21       0-21
+msae8           PASS    12 / 12    7680 / 7680      108995    108995 khop           22       1-22           20       0-20
+msae32          PASS    12 / 12    7680 / 7680      108992    108992 khop           22       1-22           20       0-20
+msbe8           PASS    12 / 12    7680 / 7680      108995    108995 khop           22       1-22           20       0-20
+msbe32          PASS    12 / 12    7680 / 7680      108992    108992 khop           22       1-22           20       0-20
+msce32          PASS    12 / 12    7680 / 7680      108992    108992 khop           22       1-22           20       0-20
+mmaccu.w.b      PASS    11 / 11    1408 / 1408       16026     16026 khop           77       1-77           75       0-75
+mmaccus.w.b     PASS    11 / 11    1408 / 1408       16026     16026 khop           77       1-77           75       0-75
+mmaccsu.w.b     PASS    11 / 11    1408 / 1408       16026     16026 khop           77       1-77           75       0-75
+mmacc.w.b       PASS    11 / 11    1408 / 1408       16026     16026 khop           77       1-77           75       0-75
+mfmacc.s        PASS    11 / 11    1408 / 1408       15897     15897 khop           46       6-46           44       4-44
+madd.w.mm       PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+madd.w.mv.i     PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+msub.w.mm       PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+msub.w.mv.i     PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+mmul.w.mm       PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+mmul.w.mv.i     PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+mmulh.w.mm      PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+mmulh.w.mv.i    PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+mmax.w.mm       PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+mmax.w.mv.i     PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+mumax.w.mm      PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+mumax.w.mv.i    PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+mmin.w.mm       PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+mmin.w.mv.i     PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+mumin.w.mm      PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+mumin.w.mv.i    PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+msrl.w.mm       PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+msrl.w.mv.i     PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+msll.w.mm       PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+msll.w.mv.i     PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+msra.w.mm       PASS    10 / 10    1280 / 1280       14169     14169 khop           54       1-54           52       0-52
+msra.w.mv.i     PASS    12 / 12    1536 / 1536       17105     17105 khop           58       1-58           56       0-56
+mfadd.s.mm      PASS    10 / 10    1280 / 1280       14179     14179 khop          102      6-102          100      4-100
+mfsub.s.mm      PASS    10 / 10    1280 / 1280       14179     14179 khop          102      6-102          100      4-100
+mfmul.s.mm      PASS    10 / 10    1280 / 1280       14179     14179 khop          102      6-102          100      4-100
+mfmax.s.mm      PASS    10 / 10    1280 / 1280       13921     13921 khop           54       6-54           52       4-52
+mfmin.s.mm      PASS    10 / 10    1280 / 1280       13921     13921 khop           54       6-54           52       4-52
+mzero           PASS     7 / 7      896 / 896        10831     10831 khop           22         22           20         20
+mmov.mm         PASS     7 / 7      896 / 896        11813     11813 khop           22         22           20         20
+mmovw.x.m       PASS     7 / 7      902 / 902         9362      9362 khop            7          7            5          5
+mmovw.m.x       PASS     7 / 7      896 / 896         9247      9247 khop            7          7            5          5
+mdupw.m.x       PASS     6 / 6      768 / 768         8561      8561 khop           23         23           21         21
+mrslidedown     PASS     8 / 8     1024 / 1024       14062     14062 khop           38       1-38           36       0-36
+mrslideup       PASS     8 / 8     1024 / 1024       14062     14062 khop           38       1-38           36       0-36
+mcslidedown.w   PASS     8 / 8     1024 / 1024       14062     14062 khop           38       1-38           36       0-36
+mcslideup.w     PASS     8 / 8     1024 / 1024       14062     14062 khop           38       1-38           36       0-36
+----------------------------------------------------------------------------------------------------------------------
+ matrix_insn: 58 / 58 lenh PASS
+
+ Chi tiet chu ky tung case (lenh duoc kiem tra):
+  msettilek
+    01 normal PASS rs1 = 3 (0x3): gia tri hop le                                  EX 4 / core 2
+    02 normal PASS rs1 = 16 (0x10): gia tri lon nhat hop le                       EX 4 / core 2
+    03 normal PASS rs1 = 1 (0x1): gia tri 1                                       EX 4 / core 2
+    04 edge   PASS rs1 = 0 (0x0): gia tri 0 (tile rong)                           EX 4 / core 2
+    05 edge   PASS rs1 = 17 (0x11): vuot gioi han -> CSR giu 17, lenh dung tile l EX 4 / core 2
+    06 edge   PASS rs1 = 4294967295 (0xFFFFFFFF): CSR giu du 32 bit khong dau     EX 4 / core 2
+    07 edge   PASS rs1 = 2147483648 (0x80000000): CSR giu du 32 bit khong dau     EX 4 / core 2
+    08 edge   PASS rs1 = 65538 (0x10002): CSR giu 65538, khong cat bit (neu cat - EX 4 / core 2
+  msettileki
+    01 normal PASS imm = 16 (0x10): gia tri lon nhat hop le                       EX 4 / core 2
+    02 normal PASS imm = 2 (0x2): gia tri 2                                       EX 4 / core 2
+    03 normal PASS imm = 1 (0x1): gia tri 1                                       EX 4 / core 2
+    04 edge   PASS imm = 0 (0x0): gia tri 0 (tile rong)                           EX 4 / core 2
+    05 edge   PASS imm = 17 (0x11): vuot gioi han -> CSR giu 17, lenh dung tile l EX 4 / core 2
+    06 edge   PASS imm = 1023 (0x3FF): uimm10 lon nhat (1023)                     EX 4 / core 2
+    07 edge   PASS imm = 15 (0xF): gia tri 15 (vuot gioi han)                     EX 4 / core 2
+  msettilem
+    01 normal PASS rs1 = 3 (0x3): gia tri hop le                                  EX 4 / core 2
+    02 normal PASS rs1 = 4 (0x4): gia tri lon nhat hop le                         EX 4 / core 2
+    03 normal PASS rs1 = 1 (0x1): gia tri 1                                       EX 4 / core 2
+    04 edge   PASS rs1 = 0 (0x0): gia tri 0 (tile rong)                           EX 4 / core 2
+    05 edge   PASS rs1 = 5 (0x5): vuot gioi han -> CSR giu 5, lenh dung tile la i EX 4 / core 2
+    06 edge   PASS rs1 = 4294967295 (0xFFFFFFFF): CSR giu du 32 bit khong dau     EX 4 / core 2
+    07 edge   PASS rs1 = 2147483648 (0x80000000): CSR giu du 32 bit khong dau     EX 4 / core 2
+    08 edge   PASS rs1 = 65538 (0x10002): CSR giu 65538, khong cat bit (neu cat - EX 4 / core 2
+  msettilemi
+    01 normal PASS imm = 4 (0x4): gia tri lon nhat hop le                         EX 4 / core 2
+    02 normal PASS imm = 2 (0x2): gia tri 2                                       EX 4 / core 2
+    03 normal PASS imm = 1 (0x1): gia tri 1                                       EX 4 / core 2
+    04 edge   PASS imm = 0 (0x0): gia tri 0 (tile rong)                           EX 4 / core 2
+    05 edge   PASS imm = 5 (0x5): vuot gioi han -> CSR giu 5, lenh dung tile la i EX 4 / core 2
+    06 edge   PASS imm = 1023 (0x3FF): uimm10 lon nhat (1023)                     EX 4 / core 2
+    07 edge   PASS imm = 7 (0x7): gia tri 7 (vuot gioi han)                       EX 4 / core 2
+  msettilen
+    01 normal PASS rs1 = 3 (0x3): gia tri hop le                                  EX 4 / core 2
+    02 normal PASS rs1 = 4 (0x4): gia tri lon nhat hop le                         EX 4 / core 2
+    03 normal PASS rs1 = 1 (0x1): gia tri 1                                       EX 4 / core 2
+    04 edge   PASS rs1 = 0 (0x0): gia tri 0 (tile rong)                           EX 4 / core 2
+    05 edge   PASS rs1 = 5 (0x5): vuot gioi han -> CSR giu 5, lenh dung tile la i EX 4 / core 2
+    06 edge   PASS rs1 = 4294967295 (0xFFFFFFFF): CSR giu du 32 bit khong dau     EX 4 / core 2
+    07 edge   PASS rs1 = 2147483648 (0x80000000): CSR giu du 32 bit khong dau     EX 4 / core 2
+    08 edge   PASS rs1 = 65538 (0x10002): CSR giu 65538, khong cat bit (neu cat - EX 4 / core 2
+  msettileni
+    01 normal PASS imm = 4 (0x4): gia tri lon nhat hop le                         EX 4 / core 2
+    02 normal PASS imm = 2 (0x2): gia tri 2                                       EX 4 / core 2
+    03 normal PASS imm = 1 (0x1): gia tri 1                                       EX 4 / core 2
+    04 edge   PASS imm = 0 (0x0): gia tri 0 (tile rong)                           EX 4 / core 2
+    05 edge   PASS imm = 5 (0x5): vuot gioi han -> CSR giu 5, lenh dung tile la i EX 4 / core 2
+    06 edge   PASS imm = 1023 (0x3FF): uimm10 lon nhat (1023)                     EX 4 / core 2
+    07 edge   PASS imm = 7 (0x7): gia tri 7 (vuot gioi han)                       EX 4 / core 2
+  mrelease
+    01 normal PASS ngay sau reset (CSR = 0, thanh ghi = 0): probe khong ghi gi    EX 4 / core 2
+    02 normal PASS sau khi nap du lieu va cau hinh M=3 N=2 K=7: khong gi thay doi EX 4 / core 2
+    03 edge   PASS 2 lenh mrelease lien tiep                                      EX 4 / core 2, EX 4 / core 2
+    04 edge   PASS mrelease voi t0 = t1 = 0xFFFFFFFF (lenh khong doc rs1)         EX 4 / core 2
+  mlae8
+    01 normal PASS tile day du: M=4, K=16, base=+0x100, stride=16                 EX 23 / core 21
+    02 normal PASS stride = 32 (giua cac hang co khoang trong), base=+0x200       EX 23 / core 21
+    03 normal PASS tile chua day: M=3, K=8, base=+0x340, stride=24                EX 13 / core 11
+    04 edge   PASS K=5: hang co 1 word day + 1 byte le                            EX 15 / core 13
+    05 edge   PASS K=3: chi 3 byte dau moi hang                                   EX 11 / core 9
+    06 edge   PASS stride = 0: moi hang dung chung 1 dia chi                      EX 23 / core 21
+    07 edge   PASS base o cuoi vung 2 KB: +0x7C0..+0x7FF                          EX 23 / core 21
+    08 edge   PASS M = 0: tile rong -> khong truyen du lieu                       EX 6 / core 4
+    09 edge   PASS K = 0: hang rong -> khong truyen du lieu                       EX 6 / core 4
+    10 edge   PASS vuot gioi han M=9, K=20 -> illegal, khong truyen du lieu       EX 6 / core 4
+    11 edge   PASS thanh ghi chi so lon nhat tr3, thanh ghi khac giu nguyen       EX 23 / core 21
+    12 edge   PASS do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua        EX 1 / core 0 (tu choi)
+  mlae32
+    01 normal PASS tile day du: M=4, K=4, base=+0x100, stride=16                  EX 23 / core 21
+    02 normal PASS stride = 32 (giua cac hang co khoang trong), base=+0x200       EX 23 / core 21
+    03 normal PASS tile chua day: M=3, K=3, base=+0x340, stride=24                EX 16 / core 14
+    04 edge   PASS K=1: moi hang chi 1 phan tu 32-bit                             EX 11 / core 9
+    05 edge   PASS M=1, K=2: tile 1 hang x 2 phan tu                              EX 9 / core 7
+    06 edge   PASS stride = 0: moi hang dung chung 1 dia chi                      EX 23 / core 21
+    07 edge   PASS base o cuoi vung 2 KB: +0x7C0..+0x7FF                          EX 23 / core 21
+    08 edge   PASS M = 0: tile rong -> khong truyen du lieu                       EX 6 / core 4
+    09 edge   PASS K = 0: hang rong -> khong truyen du lieu                       EX 6 / core 4
+    10 edge   PASS vuot gioi han M=9 -> illegal, khong truyen du lieu             EX 6 / core 4
+    11 edge   PASS thanh ghi chi so lon nhat tr3, thanh ghi khac giu nguyen       EX 23 / core 21
+    12 edge   PASS do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua        EX 1 / core 0 (tu choi)
+  mlbe8
+    01 normal PASS tile day du: N=4, K=16, base=+0x100, stride=16                 EX 23 / core 21
+    02 normal PASS stride = 32 (giua cac hang co khoang trong), base=+0x200       EX 23 / core 21
+    03 normal PASS tile chua day: N=3, K=8, base=+0x340, stride=24                EX 13 / core 11
+    04 edge   PASS K=5: hang co 1 word day + 1 byte le                            EX 15 / core 13
+    05 edge   PASS K=3: chi 3 byte dau moi hang                                   EX 11 / core 9
+    06 edge   PASS stride = 0: moi hang dung chung 1 dia chi                      EX 23 / core 21
+    07 edge   PASS base o cuoi vung 2 KB: +0x7C0..+0x7FF                          EX 23 / core 21
+    08 edge   PASS N = 0: tile rong -> khong truyen du lieu                       EX 6 / core 4
+    09 edge   PASS K = 0: hang rong -> khong truyen du lieu                       EX 6 / core 4
+    10 edge   PASS vuot gioi han N=9, K=20 -> illegal, khong truyen du lieu       EX 6 / core 4
+    11 edge   PASS thanh ghi chi so lon nhat tr3, thanh ghi khac giu nguyen       EX 23 / core 21
+    12 edge   PASS do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua        EX 1 / core 0 (tu choi)
+  mlbe32
+    01 normal PASS tile day du: N=4, K=4, base=+0x100, stride=16                  EX 23 / core 21
+    02 normal PASS stride = 32 (giua cac hang co khoang trong), base=+0x200       EX 23 / core 21
+    03 normal PASS tile chua day: N=3, K=3, base=+0x340, stride=24                EX 16 / core 14
+    04 edge   PASS K=1: moi hang chi 1 phan tu 32-bit                             EX 11 / core 9
+    05 edge   PASS N=1, K=2: tile 1 hang x 2 phan tu                              EX 9 / core 7
+    06 edge   PASS stride = 0: moi hang dung chung 1 dia chi                      EX 23 / core 21
+    07 edge   PASS base o cuoi vung 2 KB: +0x7C0..+0x7FF                          EX 23 / core 21
+    08 edge   PASS N = 0: tile rong -> khong truyen du lieu                       EX 6 / core 4
+    09 edge   PASS K = 0: hang rong -> khong truyen du lieu                       EX 6 / core 4
+    10 edge   PASS vuot gioi han N=9 -> illegal, khong truyen du lieu             EX 6 / core 4
+    11 edge   PASS thanh ghi chi so lon nhat tr3, thanh ghi khac giu nguyen       EX 23 / core 21
+    12 edge   PASS do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua        EX 1 / core 0 (tu choi)
+  mlce32
+    01 normal PASS tile day du: M=4, N=4, base=+0x100, stride=16                  EX 23 / core 21
+    02 normal PASS stride = 32 (giua cac hang co khoang trong), base=+0x200       EX 23 / core 21
+    03 normal PASS tile chua day: M=3, N=3, base=+0x340, stride=24                EX 16 / core 14
+    04 edge   PASS N=1: moi hang chi 1 phan tu 32-bit                             EX 11 / core 9
+    05 edge   PASS M=1, N=2: tile 1 hang x 2 phan tu                              EX 9 / core 7
+    06 edge   PASS stride = 0: moi hang dung chung 1 dia chi                      EX 23 / core 21
+    07 edge   PASS base o cuoi vung 2 KB: +0x7C0..+0x7FF                          EX 23 / core 21
+    08 edge   PASS M = 0: tile rong -> khong truyen du lieu                       EX 6 / core 4
+    09 edge   PASS N = 0: hang rong -> khong truyen du lieu                       EX 6 / core 4
+    10 edge   PASS vuot gioi han M=9 -> illegal, khong truyen du lieu             EX 6 / core 4
+    11 edge   PASS thanh ghi chi so lon nhat acc3, thanh ghi khac giu nguyen      EX 23 / core 21
+    12 edge   PASS do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua        EX 1 / core 0 (tu choi)
+  msae8
+    01 normal PASS tile day du: M=4, K=16, base=+0x100, stride=16                 EX 22 / core 20
+    02 normal PASS stride = 32 (giua cac hang co khoang trong), base=+0x200       EX 22 / core 20
+    03 normal PASS tile chua day: M=3, K=8, base=+0x340, stride=24                EX 12 / core 10
+    04 edge   PASS K=5: hang co 1 word day + 1 byte le                            EX 14 / core 12
+    05 edge   PASS K=3: chi 3 byte dau moi hang                                   EX 10 / core 8
+    06 edge   PASS stride = 0: moi hang dung chung 1 dia chi (hang sau ghi de)    EX 22 / core 20
+    07 edge   PASS base o cuoi vung 2 KB: +0x7C0..+0x7FF                          EX 22 / core 20
+    08 edge   PASS M = 0: tile rong -> khong truyen du lieu                       EX 6 / core 4
+    09 edge   PASS K = 0: hang rong -> khong truyen du lieu                       EX 6 / core 4
+    10 edge   PASS vuot gioi han M=9, K=20 -> illegal, khong truyen du lieu       EX 6 / core 4
+    11 edge   PASS thanh ghi chi so lon nhat tr3, thanh ghi khac giu nguyen       EX 22 / core 20
+    12 edge   PASS do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua        EX 1 / core 0 (tu choi)
+  msae32
+    01 normal PASS tile day du: M=4, K=4, base=+0x100, stride=16                  EX 22 / core 20
+    02 normal PASS stride = 32 (giua cac hang co khoang trong), base=+0x200       EX 22 / core 20
+    03 normal PASS tile chua day: M=3, K=3, base=+0x340, stride=24                EX 15 / core 13
+    04 edge   PASS K=1: moi hang chi 1 phan tu 32-bit                             EX 10 / core 8
+    05 edge   PASS M=1, K=2: tile 1 hang x 2 phan tu                              EX 8 / core 6
+    06 edge   PASS stride = 0: moi hang dung chung 1 dia chi (hang sau ghi de)    EX 22 / core 20
+    07 edge   PASS base o cuoi vung 2 KB: +0x7C0..+0x7FF                          EX 22 / core 20
+    08 edge   PASS M = 0: tile rong -> khong truyen du lieu                       EX 6 / core 4
+    09 edge   PASS K = 0: hang rong -> khong truyen du lieu                       EX 6 / core 4
+    10 edge   PASS vuot gioi han M=9 -> illegal, khong truyen du lieu             EX 6 / core 4
+    11 edge   PASS thanh ghi chi so lon nhat tr3, thanh ghi khac giu nguyen       EX 22 / core 20
+    12 edge   PASS do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua        EX 1 / core 0 (tu choi)
+  msbe8
+    01 normal PASS tile day du: N=4, K=16, base=+0x100, stride=16                 EX 22 / core 20
+    02 normal PASS stride = 32 (giua cac hang co khoang trong), base=+0x200       EX 22 / core 20
+    03 normal PASS tile chua day: N=3, K=8, base=+0x340, stride=24                EX 12 / core 10
+    04 edge   PASS K=5: hang co 1 word day + 1 byte le                            EX 14 / core 12
+    05 edge   PASS K=3: chi 3 byte dau moi hang                                   EX 10 / core 8
+    06 edge   PASS stride = 0: moi hang dung chung 1 dia chi (hang sau ghi de)    EX 22 / core 20
+    07 edge   PASS base o cuoi vung 2 KB: +0x7C0..+0x7FF                          EX 22 / core 20
+    08 edge   PASS N = 0: tile rong -> khong truyen du lieu                       EX 6 / core 4
+    09 edge   PASS K = 0: hang rong -> khong truyen du lieu                       EX 6 / core 4
+    10 edge   PASS vuot gioi han N=9, K=20 -> illegal, khong truyen du lieu       EX 6 / core 4
+    11 edge   PASS thanh ghi chi so lon nhat tr3, thanh ghi khac giu nguyen       EX 22 / core 20
+    12 edge   PASS do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua        EX 1 / core 0 (tu choi)
+  msbe32
+    01 normal PASS tile day du: N=4, K=4, base=+0x100, stride=16                  EX 22 / core 20
+    02 normal PASS stride = 32 (giua cac hang co khoang trong), base=+0x200       EX 22 / core 20
+    03 normal PASS tile chua day: N=3, K=3, base=+0x340, stride=24                EX 15 / core 13
+    04 edge   PASS K=1: moi hang chi 1 phan tu 32-bit                             EX 10 / core 8
+    05 edge   PASS N=1, K=2: tile 1 hang x 2 phan tu                              EX 8 / core 6
+    06 edge   PASS stride = 0: moi hang dung chung 1 dia chi (hang sau ghi de)    EX 22 / core 20
+    07 edge   PASS base o cuoi vung 2 KB: +0x7C0..+0x7FF                          EX 22 / core 20
+    08 edge   PASS N = 0: tile rong -> khong truyen du lieu                       EX 6 / core 4
+    09 edge   PASS K = 0: hang rong -> khong truyen du lieu                       EX 6 / core 4
+    10 edge   PASS vuot gioi han N=9 -> illegal, khong truyen du lieu             EX 6 / core 4
+    11 edge   PASS thanh ghi chi so lon nhat tr3, thanh ghi khac giu nguyen       EX 22 / core 20
+    12 edge   PASS do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua        EX 1 / core 0 (tu choi)
+  msce32
+    01 normal PASS tile day du: M=4, N=4, base=+0x100, stride=16                  EX 22 / core 20
+    02 normal PASS stride = 32 (giua cac hang co khoang trong), base=+0x200       EX 22 / core 20
+    03 normal PASS tile chua day: M=3, N=3, base=+0x340, stride=24                EX 15 / core 13
+    04 edge   PASS N=1: moi hang chi 1 phan tu 32-bit                             EX 10 / core 8
+    05 edge   PASS M=1, N=2: tile 1 hang x 2 phan tu                              EX 8 / core 6
+    06 edge   PASS stride = 0: moi hang dung chung 1 dia chi (hang sau ghi de)    EX 22 / core 20
+    07 edge   PASS base o cuoi vung 2 KB: +0x7C0..+0x7FF                          EX 22 / core 20
+    08 edge   PASS M = 0: tile rong -> khong truyen du lieu                       EX 6 / core 4
+    09 edge   PASS N = 0: hang rong -> khong truyen du lieu                       EX 6 / core 4
+    10 edge   PASS vuot gioi han M=9 -> illegal, khong truyen du lieu             EX 6 / core 4
+    11 edge   PASS thanh ghi chi so lon nhat acc3, thanh ghi khac giu nguyen      EX 22 / core 20
+    12 edge   PASS do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua        EX 1 / core 0 (tu choi)
+  mmaccu.w.b
+    01 normal PASS tile day du M=4 N=4 K=16, A/B/C ngau nhien                     EX 77 / core 75
+    02 normal PASS K=4, gia tri nho de doc, C = 0; byte ngoai K la rac (phai bi b EX 47 / core 45
+    03 normal PASS tile chua day M=2 N=3 K=7                                      EX 33 / core 31
+    04 edge   PASS moi byte = 0x80, K=16: tong tich lon nhat ve do lon            EX 77 / core 75
+    05 edge   PASS moi byte = 0xFF, C = 0x7FFFFFF0 -> tran so 32-bit phai wrap    EX 77 / core 75
+    06 edge   PASS K = 1, byte 0x7F / 0x80 xen ke                                 EX 47 / core 45
+    07 edge   PASS K = 5: phan tu k=4 o word 1, byte 5..15 la rac                 EX 57 / core 55
+    08 edge   PASS ms1 = ms2 = tr1: C += A * A^T                                  EX 77 / core 75
+    09 edge   PASS K = 0: tong rong -> C giu nguyen                               EX 6 / core 4
+    10 edge   PASS vuot gioi han M=9 N=6 K=20 -> illegal, khong ghi C             EX 6 / core 4
+    11 edge   PASS bien the int4 (inst[25] = 1) chua ho tro -> phai bi bo qua     EX 1 / core 0 (tu choi)
+  mmaccus.w.b
+    01 normal PASS tile day du M=4 N=4 K=16, A/B/C ngau nhien                     EX 77 / core 75
+    02 normal PASS K=4, gia tri nho de doc, C = 0; byte ngoai K la rac (phai bi b EX 47 / core 45
+    03 normal PASS tile chua day M=2 N=3 K=7                                      EX 33 / core 31
+    04 edge   PASS moi byte = 0x80, K=16: tong tich lon nhat ve do lon            EX 77 / core 75
+    05 edge   PASS moi byte = 0xFF, C = 0x7FFFFFF0 -> tran so 32-bit phai wrap    EX 77 / core 75
+    06 edge   PASS K = 1, byte 0x7F / 0x80 xen ke                                 EX 47 / core 45
+    07 edge   PASS K = 5: phan tu k=4 o word 1, byte 5..15 la rac                 EX 57 / core 55
+    08 edge   PASS ms1 = ms2 = tr1: C += A * A^T                                  EX 77 / core 75
+    09 edge   PASS K = 0: tong rong -> C giu nguyen                               EX 6 / core 4
+    10 edge   PASS vuot gioi han M=9 N=6 K=20 -> illegal, khong ghi C             EX 6 / core 4
+    11 edge   PASS bien the int4 (inst[25] = 1) chua ho tro -> phai bi bo qua     EX 1 / core 0 (tu choi)
+  mmaccsu.w.b
+    01 normal PASS tile day du M=4 N=4 K=16, A/B/C ngau nhien                     EX 77 / core 75
+    02 normal PASS K=4, gia tri nho de doc, C = 0; byte ngoai K la rac (phai bi b EX 47 / core 45
+    03 normal PASS tile chua day M=2 N=3 K=7                                      EX 33 / core 31
+    04 edge   PASS moi byte = 0x80, K=16: tong tich lon nhat ve do lon            EX 77 / core 75
+    05 edge   PASS moi byte = 0xFF, C = 0x7FFFFFF0 -> tran so 32-bit phai wrap    EX 77 / core 75
+    06 edge   PASS K = 1, byte 0x7F / 0x80 xen ke                                 EX 47 / core 45
+    07 edge   PASS K = 5: phan tu k=4 o word 1, byte 5..15 la rac                 EX 57 / core 55
+    08 edge   PASS ms1 = ms2 = tr1: C += A * A^T                                  EX 77 / core 75
+    09 edge   PASS K = 0: tong rong -> C giu nguyen                               EX 6 / core 4
+    10 edge   PASS vuot gioi han M=9 N=6 K=20 -> illegal, khong ghi C             EX 6 / core 4
+    11 edge   PASS bien the int4 (inst[25] = 1) chua ho tro -> phai bi bo qua     EX 1 / core 0 (tu choi)
+  mmacc.w.b
+    01 normal PASS tile day du M=4 N=4 K=16, A/B/C ngau nhien                     EX 77 / core 75
+    02 normal PASS K=4, gia tri nho de doc, C = 0; byte ngoai K la rac (phai bi b EX 47 / core 45
+    03 normal PASS tile chua day M=2 N=3 K=7                                      EX 33 / core 31
+    04 edge   PASS moi byte = 0x80, K=16: tong tich lon nhat ve do lon            EX 77 / core 75
+    05 edge   PASS moi byte = 0xFF, C = 0x7FFFFFF0 -> tran so 32-bit phai wrap    EX 77 / core 75
+    06 edge   PASS K = 1, byte 0x7F / 0x80 xen ke                                 EX 47 / core 45
+    07 edge   PASS K = 5: phan tu k=4 o word 1, byte 5..15 la rac                 EX 57 / core 55
+    08 edge   PASS ms1 = ms2 = tr1: C += A * A^T                                  EX 77 / core 75
+    09 edge   PASS K = 0: tong rong -> C giu nguyen                               EX 6 / core 4
+    10 edge   PASS vuot gioi han M=9 N=6 K=20 -> illegal, khong ghi C             EX 6 / core 4
+    11 edge   PASS bien the int4 (inst[25] = 1) chua ho tro -> phai bi bo qua     EX 1 / core 0 (tu choi)
+  mfmacc.s
+    01 normal PASS M=N=K=4, so nho / 2^-n -> ket qua chinh xac                    EX 46 / core 44
+    02 normal PASS M=N=K=4, ngau nhien (lam tron moi buoc FMA)                    EX 46 / core 44
+    03 normal PASS tile chua day M=3 N=2 K=3                                      EX 41 / core 39
+    04 normal PASS K = 1: tich ngoai                                              EX 46 / core 44
+    05 edge   PASS gia tri dac biet: inf*0 -> NaN, inf-inf, NaN lan truyen, -0 +  EX 46 / core 44
+    06 edge   PASS triet tieu lon 1e20 + 1 - 1e20 (phu thuoc thu tu cong DiP)     EX 46 / core 44
+    07 edge   PASS tran so -> +inf, underflow -> subnormal                        EX 46 / core 44
+    08 edge   PASS K = 8 > 4 -> illegal, khong ghi C                              EX 6 / core 4
+    09 edge   PASS M = 0: C giu nguyen                                            EX 6 / core 4
+    10 edge   PASS ms1 = ms2 = tr3, md = acc3                                     EX 46 / core 44
+    11 edge   PASS mfmacc.s.h (s_size = 01, nguon FP16) chua ho tro -> phai bi bo -
+  madd.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so                    EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  madd.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so, vector hang 1     EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  msub.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so                    EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  msub.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so, vector hang 1     EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  mmul.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so                    EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  mmul.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so, vector hang 1     EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  mmulh.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so                    EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  mmulh.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so, vector hang 1     EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  mmax.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so                    EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  mmax.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so, vector hang 1     EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  mumax.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so                    EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  mumax.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so, vector hang 1     EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  mmin.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so                    EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  mmin.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so, vector hang 1     EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  mumin.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so                    EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  mumin.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien: INT32_MAX/MIN, -1, 0, tran so, vector hang 1     EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  msrl.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien cua luong dich: 0, 31, 32, 33, 63, am, 0x80000000 EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  msrl.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien cua luong dich: 0, 31, 32, 33, 63, am, 0x80000000 EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  msll.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien cua luong dich: 0, 31, 32, 33, 63, am, 0x80000000 EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  msll.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien cua luong dich: 0, 31, 32, 33, 63, am, 0x80000000 EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  msra.w.mm
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien        EX 54 / core 52
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0            EX 54 / core 52
+    03 normal PASS tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai EX 24 / core 22
+    04 edge   PASS gia tri bien cua luong dich: 0, 31, 32, 33, 63, am, 0x80000000 EX 54 / core 52
+    05 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)                  EX 54 / core 52
+    07 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 9 / core 7
+    08 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    09 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    10 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+  msra.w.mv.i
+    01 normal PASS tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vecto EX 58 / core 56
+    02 normal PASS tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector ha EX 58 / core 56
+    03 normal PASS tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)      EX 27 / core 25
+    04 edge   PASS gia tri bien cua luong dich: 0, 31, 32, 33, 63, am, 0x80000000 EX 58 / core 56
+    05 edge   PASS vector la hang 3 cua ms1, cac gia tri bien                     EX 58 / core 56
+    06 edge   PASS trung thanh ghi md = ms2 (ghi de len chinh nguon)              EX 58 / core 56
+    07 edge   PASS trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung ( EX 58 / core 56
+    08 edge   PASS tile 1x1 (chi phan tu [0][0])                                  EX 10 / core 8
+    09 edge   PASS tile rong mtilem = 0: lenh van phai hoan thanh                 EX 6 / core 4
+    10 edge   PASS cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (propo EX 6 / core 4
+    11 edge   PASS encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo q EX 1 / core 0 (tu choi)
+    12 edge   PASS imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0          EX 58 / core 56
+  mfadd.s.mm
+    01 normal PASS tile 4x4, so FP32 de doc                                       EX 102 / core 100
+    02 normal PASS tile 4x4, so FP32 ngau nhien (lam tron RNE)                    EX 102 / core 100
+    03 normal PASS tile chua day M=2 N=3; ngoai tile agnostic                     EX 42 / core 40
+    04 edge   PASS gia tri dac biet: +-0, +-inf, qNaN, sNaN, FLT_MAX, subnormal   EX 102 / core 100
+    05 edge   PASS lam tron hoa (tie-to-even), tran so, underflow ve subnormal/0, EX 102 / core 100
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (acc3 OP acc3)                  EX 102 / core 100
+    07 edge   PASS tile rong mtilem = 0                                           EX 6 / core 4
+    08 edge   PASS cau hinh vuot gioi han M=6 N=5 -> illegal, khong ghi md (propo EX 6 / core 4
+    09 edge   PASS dang .mv.i (imm3 = 0) cua lenh FP chua ho tro -> phai bi bo qu -
+    10 edge   PASS FP16 (s_size = d_size = 01) chua ho tro -> phai bi bo qua      -
+  mfsub.s.mm
+    01 normal PASS tile 4x4, so FP32 de doc                                       EX 102 / core 100
+    02 normal PASS tile 4x4, so FP32 ngau nhien (lam tron RNE)                    EX 102 / core 100
+    03 normal PASS tile chua day M=2 N=3; ngoai tile agnostic                     EX 42 / core 40
+    04 edge   PASS gia tri dac biet: +-0, +-inf, qNaN, sNaN, FLT_MAX, subnormal   EX 102 / core 100
+    05 edge   PASS lam tron hoa (tie-to-even), tran so, underflow ve subnormal/0, EX 102 / core 100
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (acc3 OP acc3)                  EX 102 / core 100
+    07 edge   PASS tile rong mtilem = 0                                           EX 6 / core 4
+    08 edge   PASS cau hinh vuot gioi han M=6 N=5 -> illegal, khong ghi md (propo EX 6 / core 4
+    09 edge   PASS dang .mv.i (imm3 = 0) cua lenh FP chua ho tro -> phai bi bo qu -
+    10 edge   PASS FP16 (s_size = d_size = 01) chua ho tro -> phai bi bo qua      -
+  mfmul.s.mm
+    01 normal PASS tile 4x4, so FP32 de doc                                       EX 102 / core 100
+    02 normal PASS tile 4x4, so FP32 ngau nhien (lam tron RNE)                    EX 102 / core 100
+    03 normal PASS tile chua day M=2 N=3; ngoai tile agnostic                     EX 42 / core 40
+    04 edge   PASS gia tri dac biet: +-0, +-inf, qNaN, sNaN, FLT_MAX, subnormal   EX 102 / core 100
+    05 edge   PASS lam tron hoa (tie-to-even), tran so, underflow ve subnormal/0, EX 102 / core 100
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (acc3 OP acc3)                  EX 102 / core 100
+    07 edge   PASS tile rong mtilem = 0                                           EX 6 / core 4
+    08 edge   PASS cau hinh vuot gioi han M=6 N=5 -> illegal, khong ghi md (propo EX 6 / core 4
+    09 edge   PASS dang .mv.i (imm3 = 0) cua lenh FP chua ho tro -> phai bi bo qu -
+    10 edge   PASS FP16 (s_size = d_size = 01) chua ho tro -> phai bi bo qua      -
+  mfmax.s.mm
+    01 normal PASS tile 4x4, so FP32 de doc                                       EX 54 / core 52
+    02 normal PASS tile 4x4, so FP32 ngau nhien (lam tron RNE)                    EX 54 / core 52
+    03 normal PASS tile chua day M=2 N=3; ngoai tile agnostic                     EX 24 / core 22
+    04 edge   PASS gia tri dac biet: +-0, +-inf, qNaN, sNaN, FLT_MAX, subnormal   EX 54 / core 52
+    05 edge   PASS lam tron hoa (tie-to-even), tran so, underflow ve subnormal/0, EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (acc3 OP acc3)                  EX 54 / core 52
+    07 edge   PASS tile rong mtilem = 0                                           EX 6 / core 4
+    08 edge   PASS cau hinh vuot gioi han M=6 N=5 -> illegal, khong ghi md (propo EX 6 / core 4
+    09 edge   PASS dang .mv.i (imm3 = 0) cua lenh FP chua ho tro -> phai bi bo qu -
+    10 edge   PASS FP16 (s_size = d_size = 01) chua ho tro -> phai bi bo qua      -
+  mfmin.s.mm
+    01 normal PASS tile 4x4, so FP32 de doc                                       EX 54 / core 52
+    02 normal PASS tile 4x4, so FP32 ngau nhien (lam tron RNE)                    EX 54 / core 52
+    03 normal PASS tile chua day M=2 N=3; ngoai tile agnostic                     EX 24 / core 22
+    04 edge   PASS gia tri dac biet: +-0, +-inf, qNaN, sNaN, FLT_MAX, subnormal   EX 54 / core 52
+    05 edge   PASS lam tron hoa (tie-to-even), tran so, underflow ve subnormal/0, EX 54 / core 52
+    06 edge   PASS trung thanh ghi md = ms1 = ms2 (acc3 OP acc3)                  EX 54 / core 52
+    07 edge   PASS tile rong mtilem = 0                                           EX 6 / core 4
+    08 edge   PASS cau hinh vuot gioi han M=6 N=5 -> illegal, khong ghi md (propo EX 6 / core 4
+    09 edge   PASS dang .mv.i (imm3 = 0) cua lenh FP chua ho tro -> phai bi bo qu -
+    10 edge   PASS FP16 (s_size = d_size = 01) chua ho tro -> phai bi bo qua      -
+  mzero
+    01 normal PASS xoa tr1 (thanh ghi khac ngau nhien, giu nguyen)                EX 22 / core 20
+    02 normal PASS xoa acc2                                                       EX 22 / core 20
+    03 normal PASS xoa tr0                                                        EX 22 / core 20
+    04 normal PASS xoa acc3                                                       EX 22 / core 20
+    05 edge   PASS xoa thanh ghi da bang 0 (acc3)                                 EX 22 / core 20
+    06 edge   PASS tile M=N=K=1 khong anh huong: van xoa ca 16 word cua tr2       EX 22 / core 20
+    07 edge   PASS mzero2r (imm3 = 001) chua ho tro -> phai bi bo qua             -
+  mmov.mm
+    01 normal PASS tile -> tile: tr2 = tr1                                        EX 22 / core 20
+    02 normal PASS acc -> acc: acc3 = acc0                                        EX 22 / core 20
+    03 normal PASS tile -> acc: acc1 = tr3                                        EX 22 / core 20
+    04 normal PASS acc -> tile: tr0 = acc2                                        EX 22 / core 20
+    05 edge   PASS md = ms1 (tr1 = tr1)                                           EX 22 / core 20
+    06 edge   PASS gia tri bien 0 / 0xFFFFFFFF / 0x80000000 / 0x7FFFFFFF xen ke:  EX 22 / core 20
+    07 edge   PASS tile M=N=K=1 khong anh huong: acc2 = tr0 (ca 16 word)          EX 22 / core 20
+  mmovw.x.m
+    01 normal PASS doc phan tu 0 cua tr0 vao x7                                   EX 7 / core 5
+    02 normal PASS doc phan tu 6 ([1][2]) cua acc1 vao x10                        EX 7 / core 5
+    03 normal PASS doc phan tu 9 ([2][1]) cua tr2 vao x7                          EX 7 / core 5
+    04 edge   PASS phan tu cuoi idx = 15 cua acc3, rd = x31                       EX 7 / core 5
+    05 edge   PASS gia tri 0x80000000 (tr3[2][3]) -> x29 nhan nguyen 32 bit       EX 7 / core 5
+    06 edge   PASS rd = x0 -> khong ghi GPR (chi kiem tra lenh hoan thanh, trang  EX 7 / core 5
+    07 edge   PASS idx = 17 -> 4 bit thap = 1 ([0][1])                            EX 7 / core 5
+  mmovw.m.x
+    01 normal PASS ghi 0x12345678 vao phan tu 0 cua tr0                           EX 7 / core 5
+    02 normal PASS ghi vao phan tu 9 ([2][1]) cua acc2                            EX 7 / core 5
+    03 normal PASS ghi vao phan tu 6 ([1][2]) cua tr1                             EX 7 / core 5
+    04 edge   PASS phan tu cuoi idx = 15 cua acc3, 0xFFFFFFFF                     EX 7 / core 5
+    05 edge   PASS ghi 0 vao phan tu 5 cua tr3                                    EX 7 / core 5
+    06 edge   PASS tile M=N=K=1 khong anh huong: phan tu 14 cua acc0              EX 7 / core 5
+    07 edge   PASS idx = 18 -> 4 bit thap = 2 ([0][2]) cua acc1                   EX 7 / core 5
+  mdupw.m.x
+    01 normal PASS tr1 = 0x12345678                                               EX 23 / core 21
+    02 normal PASS acc0 = 0xDEADBEEF                                              EX 23 / core 21
+    03 edge   PASS acc3 = 0xFFFFFFFF                                              EX 23 / core 21
+    04 edge   PASS tr3 = 0 (nhu mzero)                                            EX 23 / core 21
+    05 edge   PASS tile M=N=K=1 khong anh huong: tr0 = 0x80000001                 EX 23 / core 21
+    06 edge   PASS mdupb.m.x (d_size = 00) chua ho tro -> phai bi bo qua          -
+  mrslidedown
+    01 normal PASS dich 1 hang: tr1 <- tr0                                        EX 38 / core 36
+    02 normal PASS dich 2 hang: acc1 <- acc0                                      EX 38 / core 36
+    03 normal PASS dich 3 hang: tr3 <- tr2                                        EX 38 / core 36
+    04 edge   PASS imm = 0: md = ms1                                              EX 38 / core 36
+    05 edge   PASS md = ms1 (tr2 dich tai cho 1 hang)                             EX 38 / core 36
+    06 edge   PASS tile M=N=K=1 khong anh huong: acc2 <- acc3, imm = 1            EX 38 / core 36
+    07 edge   PASS imm = 5 -> 2 bit thap -> dich 1 hang                           EX 38 / core 36
+    08 edge   PASS md la tile, ms1 la acc (khac loai) -> encoding khong hop le, p EX 1 / core 0 (tu choi)
+  mrslideup
+    01 normal PASS dich 1 hang: tr1 <- tr0                                        EX 38 / core 36
+    02 normal PASS dich 2 hang: acc1 <- acc0                                      EX 38 / core 36
+    03 normal PASS dich 3 hang: tr3 <- tr2                                        EX 38 / core 36
+    04 edge   PASS imm = 0: md = ms1                                              EX 38 / core 36
+    05 edge   PASS md = ms1 (tr2 dich tai cho 1 hang)                             EX 38 / core 36
+    06 edge   PASS tile M=N=K=1 khong anh huong: acc2 <- acc3, imm = 1            EX 38 / core 36
+    07 edge   PASS imm = 5 -> 2 bit thap -> dich 1 hang                           EX 38 / core 36
+    08 edge   PASS md la tile, ms1 la acc (khac loai) -> encoding khong hop le, p EX 1 / core 0 (tu choi)
+  mcslidedown.w
+    01 normal PASS dich 1 cot: tr1 <- tr0                                         EX 38 / core 36
+    02 normal PASS dich 2 cot: acc1 <- acc0                                       EX 38 / core 36
+    03 normal PASS dich 3 cot: tr3 <- tr2                                         EX 38 / core 36
+    04 edge   PASS imm = 0: md = ms1                                              EX 38 / core 36
+    05 edge   PASS md = ms1 (tr2 dich tai cho 1 cot)                              EX 38 / core 36
+    06 edge   PASS tile M=N=K=1 khong anh huong: acc2 <- acc3, imm = 1            EX 38 / core 36
+    07 edge   PASS imm = 5 -> 2 bit thap -> dich 1 cot                            EX 38 / core 36
+    08 edge   PASS md la tile, ms1 la acc (khac loai) -> encoding khong hop le, p EX 1 / core 0 (tu choi)
+  mcslideup.w
+    01 normal PASS dich 1 cot: tr1 <- tr0                                         EX 38 / core 36
+    02 normal PASS dich 2 cot: acc1 <- acc0                                       EX 38 / core 36
+    03 normal PASS dich 3 cot: tr3 <- tr2                                         EX 38 / core 36
+    04 edge   PASS imm = 0: md = ms1                                              EX 38 / core 36
+    05 edge   PASS md = ms1 (tr2 dich tai cho 1 cot)                              EX 38 / core 36
+    06 edge   PASS tile M=N=K=1 khong anh huong: acc2 <- acc3, imm = 1            EX 38 / core 36
+    07 edge   PASS imm = 5 -> 2 bit thap -> dich 1 cot                            EX 38 / core 36
+    08 edge   PASS md la tile, ms1 la acc (khac loai) -> encoding khong hop le, p EX 1 / core 0 (tu choi)
+
+======================================================================================================================
+ SCENARIO rv32if_insn - TUNG LENH RV32I / RV32F CUA CPU (Verify/rv32if/ctest: ket qua + fflags, 5 rm tinh + dyn)  -  board JTAG (pl_clk0 125.00 MHz)
+======================================================================================================================
+ Chuong trinh chi co lenh RV32IF (MDONE_CNT phai = 0); CYCLES = ca chuong trinh (moi case nhieu lan chay lenh).
+----------------------------------------------------------------------------------------------------------------------
+Lenh        Loai   KQ         Case         Diem dung CYCLES   mo phong khop  Nhom
+----------------------------------------------------------------------------------------------------------------------
+add         rv32i  PASS     6 / 6       377 / 377          8390      8390 khop  RV32I tinh toan thanh ghi - thanh ghi (R-type)
+sub         rv32i  PASS     6 / 6       377 / 377          8390      8390 khop  RV32I tinh toan thanh ghi - thanh ghi (R-type)
+sll         rv32i  PASS     6 / 6       377 / 377          8390      8390 khop  RV32I tinh toan thanh ghi - thanh ghi (R-type)
+slt         rv32i  PASS     6 / 6       377 / 377          8390      8390 khop  RV32I tinh toan thanh ghi - thanh ghi (R-type)
+sltu        rv32i  PASS     6 / 6       377 / 377          8390      8390 khop  RV32I tinh toan thanh ghi - thanh ghi (R-type)
+xor         rv32i  PASS     6 / 6       377 / 377          8390      8390 khop  RV32I tinh toan thanh ghi - thanh ghi (R-type)
+srl         rv32i  PASS     6 / 6       377 / 377          8390      8390 khop  RV32I tinh toan thanh ghi - thanh ghi (R-type)
+sra         rv32i  PASS     6 / 6       377 / 377          8390      8390 khop  RV32I tinh toan thanh ghi - thanh ghi (R-type)
+or          rv32i  PASS     6 / 6       377 / 377          8390      8390 khop  RV32I tinh toan thanh ghi - thanh ghi (R-type)
+and         rv32i  PASS     6 / 6       377 / 377          8390      8390 khop  RV32I tinh toan thanh ghi - thanh ghi (R-type)
+addi        rv32i  PASS    11 / 11      281 / 281          5701      5701 khop  RV32I tinh toan voi hang so (I-type)
+slti        rv32i  PASS    11 / 11      281 / 281          5701      5701 khop  RV32I tinh toan voi hang so (I-type)
+sltiu       rv32i  PASS    11 / 11      281 / 281          5701      5701 khop  RV32I tinh toan voi hang so (I-type)
+xori        rv32i  PASS    11 / 11      281 / 281          5701      5701 khop  RV32I tinh toan voi hang so (I-type)
+ori         rv32i  PASS    11 / 11      281 / 281          5701      5701 khop  RV32I tinh toan voi hang so (I-type)
+andi        rv32i  PASS    11 / 11      281 / 281          5701      5701 khop  RV32I tinh toan voi hang so (I-type)
+slli        rv32i  PASS    10 / 10      249 / 249          5059      5059 khop  RV32I tinh toan voi hang so (I-type)
+srli        rv32i  PASS    10 / 10      249 / 249          5059      5059 khop  RV32I tinh toan voi hang so (I-type)
+srai        rv32i  PASS    10 / 10      249 / 249          5059      5059 khop  RV32I tinh toan voi hang so (I-type)
+lui         rv32i  PASS     4 / 4        12 / 12            170       170 khop  RV32I hang so lon (U-type)
+auipc       rv32i  PASS     3 / 3        10 / 10            162       162 khop  RV32I cong PC (U-type)
+beq         rv32i  PASS     6 / 6       177 / 177          4419      4419 khop  RV32I re nhanh co dieu kien (B-type)
+bne         rv32i  PASS     6 / 6       177 / 177         10467     10467 khop  RV32I re nhanh co dieu kien (B-type)
+blt         rv32i  PASS     6 / 6       177 / 177         10171     10171 khop  RV32I re nhanh co dieu kien (B-type)
+bge         rv32i  PASS     6 / 6       177 / 177          4711      4711 khop  RV32I re nhanh co dieu kien (B-type)
+bltu        rv32i  PASS     6 / 6       177 / 177         10175     10175 khop  RV32I re nhanh co dieu kien (B-type)
+bgeu        rv32i  PASS     6 / 6       177 / 177          4715      4715 khop  RV32I re nhanh co dieu kien (B-type)
+jal         rv32i  PASS     6 / 6         6 / 6             139       139 khop  RV32I nhay vo dieu kien (J-type)
+jalr        rv32i  PASS     6 / 6        11 / 11            231       231 khop  RV32I nhay gian tiep (I-type)
+lb          rv32i  PASS     5 / 5        37 / 37            547       547 khop  RV32I nap tu bo nho
+lh          rv32i  PASS     5 / 5        21 / 21            329       329 khop  RV32I nap tu bo nho
+lw          rv32i  PASS     5 / 5        13 / 13            217       217 khop  RV32I nap tu bo nho
+lbu         rv32i  PASS     5 / 5        37 / 37            547       547 khop  RV32I nap tu bo nho
+lhu         rv32i  PASS     5 / 5        21 / 21            329       329 khop  RV32I nap tu bo nho
+sb          rv32i  PASS     3 / 3        68 / 68           1576      1576 khop  RV32I ghi bo nho
+sh          rv32i  PASS     3 / 3        36 / 36            858       858 khop  RV32I ghi bo nho
+sw          rv32i  PASS     3 / 3        20 / 20            505       505 khop  RV32I ghi bo nho
+flw         rv32f  PASS     3 / 3        10 / 10            185       185 khop  RV32F nap so thuc
+fsw         rv32f  PASS     3 / 3        26 / 26            460       460 khop  RV32F ghi so thuc
+fmadd.s     rv32f  PASS    12 / 12     3001 / 3001        72026     72026 khop  RV32F nhan-cong hop nhat (R4-type)
+fmsub.s     rv32f  PASS    12 / 12     3001 / 3001        72076     72076 khop  RV32F nhan-cong hop nhat (R4-type)
+fnmsub.s    rv32f  PASS    12 / 12     3001 / 3001        71976     71976 khop  RV32F nhan-cong hop nhat (R4-type)
+fnmadd.s    rv32f  PASS    12 / 12     3001 / 3001        72026     72026 khop  RV32F nhan-cong hop nhat (R4-type)
+fadd.s      rv32f  PASS    16 / 16     4811 / 4811       111834    111834 khop  RV32F tinh toan co lam tron
+fsub.s      rv32f  PASS    16 / 16     4811 / 4811       112059    112059 khop  RV32F tinh toan co lam tron
+fmul.s      rv32f  PASS    16 / 16     4811 / 4811       107154    107154 khop  RV32F tinh toan co lam tron
+fdiv.s      rv32f  PASS    16 / 16     4811 / 4811       138484    138484 khop  RV32F tinh toan co lam tron
+fsqrt.s     rv32f  PASS    11 / 11     1081 / 1081        35425     35425 khop  RV32F can bac hai
+fsgnj.s     rv32f  PASS     3 / 3       883 / 883         16382     16382 khop  RV32F chen dau
+fsgnjn.s    rv32f  PASS     3 / 3       883 / 883         16382     16382 khop  RV32F chen dau
+fsgnjx.s    rv32f  PASS     3 / 3       883 / 883         16382     16382 khop  RV32F chen dau
+fmin.s      rv32f  PASS     3 / 3       883 / 883         18146     18146 khop  RV32F min / max
+fmax.s      rv32f  PASS     3 / 3       883 / 883         18146     18146 khop  RV32F min / max
+fcvt.w.s    rv32f  PASS    11 / 11     1011 / 1011        21324     21324 khop  RV32F doi so thuc -> so nguyen
+fcvt.wu.s   rv32f  PASS    11 / 11     1011 / 1011        21324     21324 khop  RV32F doi so thuc -> so nguyen
+fmv.x.w     rv32f  PASS     2 / 2       103 / 103          1733      1733 khop  RV32F chuyen bit F -> X
+feq.s       rv32f  PASS     3 / 3       883 / 883         18146     18146 khop  RV32F so sanh
+flt.s       rv32f  PASS     3 / 3       883 / 883         18146     18146 khop  RV32F so sanh
+fle.s       rv32f  PASS     3 / 3       883 / 883         18146     18146 khop  RV32F so sanh
+fclass.s    rv32f  PASS     2 / 2       167 / 167          2955      2955 khop  RV32F phan loai
+fcvt.s.w    rv32f  PASS    11 / 11      881 / 881         17690     17690 khop  RV32F doi so nguyen -> so thuc
+fcvt.s.wu   rv32f  PASS    11 / 11      881 / 881         17690     17690 khop  RV32F doi so nguyen -> so thuc
+fmv.w.x     rv32f  PASS     2 / 2       103 / 103          1896      1896 khop  RV32F chuyen bit X -> F
+fcsr        rv32f  PASS     4 / 4        68 / 68           1132      1132 khop  RV32F thanh ghi trang thai (Zicsr tren fflags 
+----------------------------------------------------------------------------------------------------------------------
+ rv32i  37 / 37 test PASS, diem kiem tra 7557 / 7557
+ rv32f  27 / 27 test PASS, diem kiem tra 43654 / 43654
+ rv32if_insn: 64 / 64 lenh PASS
+
+ Chi tiet tung case:
+  add  (add rd, rs1, rs2)
+    01     PASS bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)          
+    02     PASS 64 cap ngau nhien                                                                                   
+    03     PASS rd = rs1 = rs2 (cung 1 thanh ghi t0)                                                                
+    04     PASS rd = x0: ket qua bi bo, x0 van = 0                                                                  
+    05     PASS 3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  sub  (sub rd, rs1, rs2)
+    01     PASS bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)          
+    02     PASS 64 cap ngau nhien                                                                                   
+    03     PASS rd = rs1 = rs2 (cung 1 thanh ghi t0)                                                                
+    04     PASS rd = x0: ket qua bi bo, x0 van = 0                                                                  
+    05     PASS 3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  sll  (sll rd, rs1, rs2)
+    01     PASS bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)          
+    02     PASS 64 cap ngau nhien                                                                                   
+    03     PASS rd = rs1 = rs2 (cung 1 thanh ghi t0)                                                                
+    04     PASS rd = x0: ket qua bi bo, x0 van = 0                                                                  
+    05     PASS 3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  slt  (slt rd, rs1, rs2)
+    01     PASS bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)          
+    02     PASS 64 cap ngau nhien                                                                                   
+    03     PASS rd = rs1 = rs2 (cung 1 thanh ghi t0)                                                                
+    04     PASS rd = x0: ket qua bi bo, x0 van = 0                                                                  
+    05     PASS 3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  sltu  (sltu rd, rs1, rs2)
+    01     PASS bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)          
+    02     PASS 64 cap ngau nhien                                                                                   
+    03     PASS rd = rs1 = rs2 (cung 1 thanh ghi t0)                                                                
+    04     PASS rd = x0: ket qua bi bo, x0 van = 0                                                                  
+    05     PASS 3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  xor  (xor rd, rs1, rs2)
+    01     PASS bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)          
+    02     PASS 64 cap ngau nhien                                                                                   
+    03     PASS rd = rs1 = rs2 (cung 1 thanh ghi t0)                                                                
+    04     PASS rd = x0: ket qua bi bo, x0 van = 0                                                                  
+    05     PASS 3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  srl  (srl rd, rs1, rs2)
+    01     PASS bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)          
+    02     PASS 64 cap ngau nhien                                                                                   
+    03     PASS rd = rs1 = rs2 (cung 1 thanh ghi t0)                                                                
+    04     PASS rd = x0: ket qua bi bo, x0 van = 0                                                                  
+    05     PASS 3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  sra  (sra rd, rs1, rs2)
+    01     PASS bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)          
+    02     PASS 64 cap ngau nhien                                                                                   
+    03     PASS rd = rs1 = rs2 (cung 1 thanh ghi t0)                                                                
+    04     PASS rd = x0: ket qua bi bo, x0 van = 0                                                                  
+    05     PASS 3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  or  (or rd, rs1, rs2)
+    01     PASS bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)          
+    02     PASS 64 cap ngau nhien                                                                                   
+    03     PASS rd = rs1 = rs2 (cung 1 thanh ghi t0)                                                                
+    04     PASS rd = x0: ket qua bi bo, x0 van = 0                                                                  
+    05     PASS 3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  and  (and rd, rs1, rs2)
+    01     PASS bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)          
+    02     PASS 64 cap ngau nhien                                                                                   
+    03     PASS rd = rs1 = rs2 (cung 1 thanh ghi t0)                                                                
+    04     PASS rd = x0: ket qua bi bo, x0 van = 0                                                                  
+    05     PASS 3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  addi  (addi rd, rs1, imm12)
+    01     PASS imm = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    02     PASS imm = 1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    03     PASS imm = -1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                              
+    04     PASS imm = 2047, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    05     PASS imm = -2048, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    06     PASS imm = 1365, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    07     PASS imm = -1366, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    08     PASS imm = 127, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    09     PASS rd = rs1 (cung t0)                                                                                  
+    10     PASS rd = x0                                                                                             
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  slti  (slti rd, rs1, imm12)
+    01     PASS imm = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    02     PASS imm = 1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    03     PASS imm = -1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                              
+    04     PASS imm = 2047, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    05     PASS imm = -2048, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    06     PASS imm = 1365, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    07     PASS imm = -1366, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    08     PASS imm = 127, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    09     PASS rd = rs1 (cung t0)                                                                                  
+    10     PASS rd = x0                                                                                             
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  sltiu  (sltiu rd, rs1, imm12)
+    01     PASS imm = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    02     PASS imm = 1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    03     PASS imm = -1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                              
+    04     PASS imm = 2047, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    05     PASS imm = -2048, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    06     PASS imm = 1365, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    07     PASS imm = -1366, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    08     PASS imm = 127, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    09     PASS rd = rs1 (cung t0)                                                                                  
+    10     PASS rd = x0                                                                                             
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  xori  (xori rd, rs1, imm12)
+    01     PASS imm = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    02     PASS imm = 1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    03     PASS imm = -1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                              
+    04     PASS imm = 2047, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    05     PASS imm = -2048, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    06     PASS imm = 1365, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    07     PASS imm = -1366, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    08     PASS imm = 127, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    09     PASS rd = rs1 (cung t0)                                                                                  
+    10     PASS rd = x0                                                                                             
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  ori  (ori rd, rs1, imm12)
+    01     PASS imm = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    02     PASS imm = 1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    03     PASS imm = -1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                              
+    04     PASS imm = 2047, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    05     PASS imm = -2048, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    06     PASS imm = 1365, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    07     PASS imm = -1366, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    08     PASS imm = 127, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    09     PASS rd = rs1 (cung t0)                                                                                  
+    10     PASS rd = x0                                                                                             
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  andi  (andi rd, rs1, imm12)
+    01     PASS imm = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    02     PASS imm = 1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                               
+    03     PASS imm = -1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                              
+    04     PASS imm = 2047, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    05     PASS imm = -2048, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    06     PASS imm = 1365, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    07     PASS imm = -1366, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                           
+    08     PASS imm = 127, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    09     PASS rd = rs1 (cung t0)                                                                                  
+    10     PASS rd = x0                                                                                             
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  slli  (slli rd, rs1, shamt)
+    01     PASS shamt = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    02     PASS shamt = 1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    03     PASS shamt = 2, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    04     PASS shamt = 15, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    05     PASS shamt = 16, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    06     PASS shamt = 30, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    07     PASS shamt = 31, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    08     PASS rd = rs1 (cung t0)                                                                                  
+    09     PASS rd = x0                                                                                             
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  srli  (srli rd, rs1, shamt)
+    01     PASS shamt = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    02     PASS shamt = 1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    03     PASS shamt = 2, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    04     PASS shamt = 15, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    05     PASS shamt = 16, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    06     PASS shamt = 30, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    07     PASS shamt = 31, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    08     PASS rd = rs1 (cung t0)                                                                                  
+    09     PASS rd = x0                                                                                             
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  srai  (srai rd, rs1, shamt)
+    01     PASS shamt = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    02     PASS shamt = 1, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    03     PASS shamt = 2, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                             
+    04     PASS shamt = 15, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    05     PASS shamt = 16, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    06     PASS shamt = 30, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    07     PASS shamt = 31, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)                                            
+    08     PASS rd = rs1 (cung t0)                                                                                  
+    09     PASS rd = x0                                                                                             
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  lui  (lui rd, imm20)
+    01     PASS 8 gia tri imm20 (0, 1, bien dau 0x7FFFF/0x80000, 0xFFFFF, mau bit)                                  
+    02     PASS lui roi addi am (cap lui/addi cua li): 0x12345FFF = lui 0x12346 + addi -1                           
+    03     PASS rd = x0                                                                                             
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  auipc  (auipc rd, imm20)
+    01     PASS auipc rd, imm roi auipc t0, 0 o lenh ke tiep: rd - t0 = (imm << 12) - 4                             
+    02     PASS auipc 0 hai lan cach nhau 3 lenh: hieu = 12                                                         
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  beq  (beq rs1, rs2, offset)
+    01     PASS nhay toi (+8): 64 cap gia tri bien (co dau / khong dau khac nhau), kq 1 = nhay                      
+    02     PASS nhay lui (offset am): kq 1 = nhay                                                                   
+    03     PASS 32 cap ngau nhien (nua bang nhau)                                                                   
+    04     PASS offset lon (~2.8 KB, bit 11 cua imm): 700 lenh 'li %0,0' o giua                                     
+    05     PASS rs1 = rs2 cung thanh ghi                                                                            
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  bne  (bne rs1, rs2, offset)
+    01     PASS nhay toi (+8): 64 cap gia tri bien (co dau / khong dau khac nhau), kq 1 = nhay                      
+    02     PASS nhay lui (offset am): kq 1 = nhay                                                                   
+    03     PASS 32 cap ngau nhien (nua bang nhau)                                                                   
+    04     PASS offset lon (~2.8 KB, bit 11 cua imm): 700 lenh 'li %0,0' o giua                                     
+    05     PASS rs1 = rs2 cung thanh ghi                                                                            
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  blt  (blt rs1, rs2, offset)
+    01     PASS nhay toi (+8): 64 cap gia tri bien (co dau / khong dau khac nhau), kq 1 = nhay                      
+    02     PASS nhay lui (offset am): kq 1 = nhay                                                                   
+    03     PASS 32 cap ngau nhien (nua bang nhau)                                                                   
+    04     PASS offset lon (~2.8 KB, bit 11 cua imm): 700 lenh 'li %0,0' o giua                                     
+    05     PASS rs1 = rs2 cung thanh ghi                                                                            
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  bge  (bge rs1, rs2, offset)
+    01     PASS nhay toi (+8): 64 cap gia tri bien (co dau / khong dau khac nhau), kq 1 = nhay                      
+    02     PASS nhay lui (offset am): kq 1 = nhay                                                                   
+    03     PASS 32 cap ngau nhien (nua bang nhau)                                                                   
+    04     PASS offset lon (~2.8 KB, bit 11 cua imm): 700 lenh 'li %0,0' o giua                                     
+    05     PASS rs1 = rs2 cung thanh ghi                                                                            
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  bltu  (bltu rs1, rs2, offset)
+    01     PASS nhay toi (+8): 64 cap gia tri bien (co dau / khong dau khac nhau), kq 1 = nhay                      
+    02     PASS nhay lui (offset am): kq 1 = nhay                                                                   
+    03     PASS 32 cap ngau nhien (nua bang nhau)                                                                   
+    04     PASS offset lon (~2.8 KB, bit 11 cua imm): 700 lenh 'li %0,0' o giua                                     
+    05     PASS rs1 = rs2 cung thanh ghi                                                                            
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  bgeu  (bgeu rs1, rs2, offset)
+    01     PASS nhay toi (+8): 64 cap gia tri bien (co dau / khong dau khac nhau), kq 1 = nhay                      
+    02     PASS nhay lui (offset am): kq 1 = nhay                                                                   
+    03     PASS 32 cap ngau nhien (nua bang nhau)                                                                   
+    04     PASS offset lon (~2.8 KB, bit 11 cua imm): 700 lenh 'li %0,0' o giua                                     
+    05     PASS rs1 = rs2 cung thanh ghi                                                                            
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  jal  (jal rd, offset)
+    01     PASS jal toi: link - pc(auipc truoc do) = 8, lenh bi nhay qua khong chay                                 
+    02     PASS jal lui (offset am)                                                                                 
+    03     PASS offset lon +4004 byte (bit 11, 12 cua imm), 1000 lenh 'li t0,0' o giua                              
+    04     PASS jal x0 (j): khong ghi link                                                                          
+    05     PASS dung link ngay sau jal (phu thuoc WB->EX)                                                           
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  jalr  (jalr rd, imm(rs1))
+    01     PASS dich = rs1 + imm voi imm 0, 12, -16, 2047, -2048; link - pc(auipc) = 8                              
+    02     PASS dich le (rs1 + imm co bit 0 = 1): bit 0 bi xoa                                                      
+    03     PASS rd = rs1: dich tinh tu rs1 CU                                                                       
+    04     PASS jalr x0 (ret): khong ghi link                                                                       
+    05     PASS rs1 vua tinh o lenh truoc (forwarding vao dich nhay)                                                
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  lb  (lb rd, imm(rs1))
+    01     PASS moi vi tri 1 byte trong 32 byte mau (bit dau 0/1 o moi byte), imm thay doi (ca 2047, -2048)         
+    02     PASS rd = x0: khong ghi                                                                                  
+    03     PASS dung ket qua ngay lenh sau (load-use: stall + forwarding)                                           
+    04     PASS rs1 = rd (ghi de chinh thanh ghi dia chi)                                                           
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  lh  (lh rd, imm(rs1))
+    01     PASS moi vi tri 2 byte trong 32 byte mau (bit dau 0/1 o moi byte), imm thay doi (ca 2047, -2048)         
+    02     PASS rd = x0: khong ghi                                                                                  
+    03     PASS dung ket qua ngay lenh sau (load-use: stall + forwarding)                                           
+    04     PASS rs1 = rd (ghi de chinh thanh ghi dia chi)                                                           
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  lw  (lw rd, imm(rs1))
+    01     PASS moi vi tri 4 byte trong 32 byte mau (bit dau 0/1 o moi byte), imm thay doi (ca 2047, -2048)         
+    02     PASS rd = x0: khong ghi                                                                                  
+    03     PASS dung ket qua ngay lenh sau (load-use: stall + forwarding)                                           
+    04     PASS rs1 = rd (ghi de chinh thanh ghi dia chi)                                                           
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  lbu  (lbu rd, imm(rs1))
+    01     PASS moi vi tri 1 byte trong 32 byte mau (bit dau 0/1 o moi byte), imm thay doi (ca 2047, -2048)         
+    02     PASS rd = x0: khong ghi                                                                                  
+    03     PASS dung ket qua ngay lenh sau (load-use: stall + forwarding)                                           
+    04     PASS rs1 = rd (ghi de chinh thanh ghi dia chi)                                                           
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  lhu  (lhu rd, imm(rs1))
+    01     PASS moi vi tri 2 byte trong 32 byte mau (bit dau 0/1 o moi byte), imm thay doi (ca 2047, -2048)         
+    02     PASS rd = x0: khong ghi                                                                                  
+    03     PASS dung ket qua ngay lenh sau (load-use: stall + forwarding)                                           
+    04     PASS rs1 = rd (ghi de chinh thanh ghi dia chi)                                                           
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  sb  (sb rs2, imm(rs1))
+    01     PASS ghi vao moi vi tri trong 16 byte (nen 0xA5), kiem tra ca 16 byte: dung byte, khong lan sang byte kha
+    02     PASS ghi roi doc ngay (lw sau store cung dia chi), 2 store lien tiep chong nhau, ghi x0                  
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  sh  (sh rs2, imm(rs1))
+    01     PASS ghi vao moi vi tri trong 16 byte (nen 0xA5), kiem tra ca 16 byte: dung byte, khong lan sang byte kha
+    02     PASS ghi roi doc ngay (lw sau store cung dia chi), 2 store lien tiep chong nhau, ghi x0                  
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  sw  (sw rs2, imm(rs1))
+    01     PASS ghi vao moi vi tri trong 16 byte (nen 0xA5), kiem tra ca 16 byte: dung byte, khong lan sang byte kha
+    02     PASS ghi roi doc ngay (lw sau store cung dia chi), 2 store lien tiep chong nhau, ghi x0                  
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  flw  (flw fd, imm(rs1))
+    01     PASS 8 word (NaN, sNaN, payload, -0, subnormal, ...) voi imm 0, +-4, 2044, -2048, ...                    
+    02     PASS dung ngay sau flw (fadd.s phu thuoc): 1.0 + 1.0 = 2.0                                               
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fsw  (fsw fs2, imm(rs1))
+    01     PASS 6 gia tri (NaN payload, sNaN, -0, subnormal) vao 4 vi tri, nen 0xA5: chi word dich doi              
+    02     PASS fsw roi lw ngay (cung dia chi)                                                                      
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fmadd.s  (fmadd.s fd, fs1, fs2, fs3, rm)
+    01     PASS rne: moi bo 3 trong 10 gia tri dac biet (1000 bo)                                                   
+    02     PASS rne: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    03     PASS rtz: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    04     PASS rdn: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    05     PASS rup: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    06     PASS rmm: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    07     PASS rm = dyn, frm = rne: 20 bo                                                                          
+    08     PASS rm = dyn, frm = rtz: 20 bo                                                                          
+    09     PASS rm = dyn, frm = rdn: 20 bo                                                                          
+    10     PASS rm = dyn, frm = rup: 20 bo                                                                          
+    11     PASS rm = dyn, frm = rmm: 20 bo                                                                          
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fmsub.s  (fmsub.s fd, fs1, fs2, fs3, rm)
+    01     PASS rne: moi bo 3 trong 10 gia tri dac biet (1000 bo)                                                   
+    02     PASS rne: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    03     PASS rtz: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    04     PASS rdn: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    05     PASS rup: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    06     PASS rmm: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    07     PASS rm = dyn, frm = rne: 20 bo                                                                          
+    08     PASS rm = dyn, frm = rtz: 20 bo                                                                          
+    09     PASS rm = dyn, frm = rdn: 20 bo                                                                          
+    10     PASS rm = dyn, frm = rup: 20 bo                                                                          
+    11     PASS rm = dyn, frm = rmm: 20 bo                                                                          
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fnmsub.s  (fnmsub.s fd, fs1, fs2, fs3, rm)
+    01     PASS rne: moi bo 3 trong 10 gia tri dac biet (1000 bo)                                                   
+    02     PASS rne: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    03     PASS rtz: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    04     PASS rdn: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    05     PASS rup: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    06     PASS rmm: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    07     PASS rm = dyn, frm = rne: 20 bo                                                                          
+    08     PASS rm = dyn, frm = rtz: 20 bo                                                                          
+    09     PASS rm = dyn, frm = rdn: 20 bo                                                                          
+    10     PASS rm = dyn, frm = rup: 20 bo                                                                          
+    11     PASS rm = dyn, frm = rmm: 20 bo                                                                          
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fnmadd.s  (fnmadd.s fd, fs1, fs2, fs3, rm)
+    01     PASS rne: moi bo 3 trong 10 gia tri dac biet (1000 bo)                                                   
+    02     PASS rne: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    03     PASS rtz: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    04     PASS rdn: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    05     PASS rup: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    06     PASS rmm: 80 bo ngau nhien, 1/3 co fs3 gan -(fs1*fs2) (triet tieu)                                       
+    07     PASS rm = dyn, frm = rne: 20 bo                                                                          
+    08     PASS rm = dyn, frm = rtz: 20 bo                                                                          
+    09     PASS rm = dyn, frm = rdn: 20 bo                                                                          
+    10     PASS rm = dyn, frm = rup: 20 bo                                                                          
+    11     PASS rm = dyn, frm = rmm: 20 bo                                                                          
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fadd.s  (fadd.s fd, fs1, fs2, rm)
+    01     PASS rne: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    02     PASS rtz: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    03     PASS rdn: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    04     PASS rup: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    05     PASS rmm: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    06     PASS rne: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    07     PASS rtz: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    08     PASS rdn: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    09     PASS rup: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    10     PASS rmm: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    11     PASS rm = dyn, frm = rne: 24 cap ngau nhien                                                              
+    12     PASS rm = dyn, frm = rtz: 24 cap ngau nhien                                                              
+    13     PASS rm = dyn, frm = rdn: 24 cap ngau nhien                                                              
+    14     PASS rm = dyn, frm = rup: 24 cap ngau nhien                                                              
+    15     PASS rm = dyn, frm = rmm: 24 cap ngau nhien                                                              
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fsub.s  (fsub.s fd, fs1, fs2, rm)
+    01     PASS rne: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    02     PASS rtz: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    03     PASS rdn: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    04     PASS rup: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    05     PASS rmm: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    06     PASS rne: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    07     PASS rtz: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    08     PASS rdn: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    09     PASS rup: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    10     PASS rmm: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    11     PASS rm = dyn, frm = rne: 24 cap ngau nhien                                                              
+    12     PASS rm = dyn, frm = rtz: 24 cap ngau nhien                                                              
+    13     PASS rm = dyn, frm = rdn: 24 cap ngau nhien                                                              
+    14     PASS rm = dyn, frm = rup: 24 cap ngau nhien                                                              
+    15     PASS rm = dyn, frm = rmm: 24 cap ngau nhien                                                              
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fmul.s  (fmul.s fd, fs1, fs2, rm)
+    01     PASS rne: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    02     PASS rtz: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    03     PASS rdn: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    04     PASS rup: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    05     PASS rmm: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    06     PASS rne: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    07     PASS rtz: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    08     PASS rdn: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    09     PASS rup: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    10     PASS rmm: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    11     PASS rm = dyn, frm = rne: 24 cap ngau nhien                                                              
+    12     PASS rm = dyn, frm = rtz: 24 cap ngau nhien                                                              
+    13     PASS rm = dyn, frm = rdn: 24 cap ngau nhien                                                              
+    14     PASS rm = dyn, frm = rup: 24 cap ngau nhien                                                              
+    15     PASS rm = dyn, frm = rmm: 24 cap ngau nhien                                                              
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fdiv.s  (fdiv.s fd, fs1, fs2, rm)
+    01     PASS rne: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    02     PASS rtz: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    03     PASS rdn: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    04     PASS rup: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    05     PASS rmm: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)          
+    06     PASS rne: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    07     PASS rtz: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    08     PASS rdn: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    09     PASS rup: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    10     PASS rmm: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien                   
+    11     PASS rm = dyn, frm = rne: 24 cap ngau nhien                                                              
+    12     PASS rm = dyn, frm = rtz: 24 cap ngau nhien                                                              
+    13     PASS rm = dyn, frm = rdn: 24 cap ngau nhien                                                              
+    14     PASS rm = dyn, frm = rup: 24 cap ngau nhien                                                              
+    15     PASS rm = dyn, frm = rmm: 24 cap ngau nhien                                                              
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fsqrt.s  (fsqrt.s fd, fs1, rm)
+    01     PASS rne: 19 dac biet + so chinh phuong + 60 ngau nhien (ca subnormal, so am)                            
+    02     PASS rtz: 19 dac biet + so chinh phuong + 60 ngau nhien (ca subnormal, so am)                            
+    03     PASS rdn: 19 dac biet + so chinh phuong + 60 ngau nhien (ca subnormal, so am)                            
+    04     PASS rup: 19 dac biet + so chinh phuong + 60 ngau nhien (ca subnormal, so am)                            
+    05     PASS rmm: 19 dac biet + so chinh phuong + 60 ngau nhien (ca subnormal, so am)                            
+    06     PASS rm = dyn, frm = rne                                                                                 
+    07     PASS rm = dyn, frm = rtz                                                                                 
+    08     PASS rm = dyn, frm = rdn                                                                                 
+    09     PASS rm = dyn, frm = rup                                                                                 
+    10     PASS rm = dyn, frm = rmm                                                                                 
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fsgnj.s  (fsgnj.s fd, fs1, fs2)
+    01     PASS moi cap trong 19 gia tri dac biet (+-0, subnormal, inf, qNaN, sNaN, payload)                        
+    02     PASS 64 cap ngau nhien + 8 cap bang nhau + 8 cap trai dau                                                
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fsgnjn.s  (fsgnjn.s fd, fs1, fs2)
+    01     PASS moi cap trong 19 gia tri dac biet (+-0, subnormal, inf, qNaN, sNaN, payload)                        
+    02     PASS 64 cap ngau nhien + 8 cap bang nhau + 8 cap trai dau                                                
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fsgnjx.s  (fsgnjx.s fd, fs1, fs2)
+    01     PASS moi cap trong 19 gia tri dac biet (+-0, subnormal, inf, qNaN, sNaN, payload)                        
+    02     PASS 64 cap ngau nhien + 8 cap bang nhau + 8 cap trai dau                                                
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fmin.s  (fmin.s fd, fs1, fs2)
+    01     PASS moi cap trong 19 gia tri dac biet (+-0, subnormal, inf, qNaN, sNaN, payload)                        
+    02     PASS 64 cap ngau nhien + 8 cap bang nhau + 8 cap trai dau                                                
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fmax.s  (fmax.s fd, fs1, fs2)
+    01     PASS moi cap trong 19 gia tri dac biet (+-0, subnormal, inf, qNaN, sNaN, payload)                        
+    02     PASS 64 cap ngau nhien + 8 cap bang nhau + 8 cap trai dau                                                
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fcvt.w.s  (fcvt.w.s rd, fs1, rm)
+    01     PASS rne: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31                 
+    02     PASS rtz: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31                 
+    03     PASS rdn: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31                 
+    04     PASS rup: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31                 
+    05     PASS rmm: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31                 
+    06     PASS rm = dyn, frm = rne                                                                                 
+    07     PASS rm = dyn, frm = rtz                                                                                 
+    08     PASS rm = dyn, frm = rdn                                                                                 
+    09     PASS rm = dyn, frm = rup                                                                                 
+    10     PASS rm = dyn, frm = rmm                                                                                 
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fcvt.wu.s  (fcvt.wu.s rd, fs1, rm)
+    01     PASS rne: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31                 
+    02     PASS rtz: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31                 
+    03     PASS rdn: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31                 
+    04     PASS rup: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31                 
+    05     PASS rmm: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31                 
+    06     PASS rm = dyn, frm = rne                                                                                 
+    07     PASS rm = dyn, frm = rtz                                                                                 
+    08     PASS rm = dyn, frm = rdn                                                                                 
+    09     PASS rm = dyn, frm = rup                                                                                 
+    10     PASS rm = dyn, frm = rmm                                                                                 
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fmv.x.w  (fmv.x.w rd, fs1)
+    01     PASS nap bang flw roi fmv.x.w: 19 dac biet (NaN giu payload, khong chuan hoa) + 32 ngau nhien; fflags = 0
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  feq.s  (feq.s rd, fs1, fs2)
+    01     PASS moi cap trong 19 gia tri dac biet (+-0, subnormal, inf, qNaN, sNaN, payload)                        
+    02     PASS 64 cap ngau nhien + 8 cap bang nhau + 8 cap trai dau                                                
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  flt.s  (flt.s rd, fs1, fs2)
+    01     PASS moi cap trong 19 gia tri dac biet (+-0, subnormal, inf, qNaN, sNaN, payload)                        
+    02     PASS 64 cap ngau nhien + 8 cap bang nhau + 8 cap trai dau                                                
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fle.s  (fle.s rd, fs1, fs2)
+    01     PASS moi cap trong 19 gia tri dac biet (+-0, subnormal, inf, qNaN, sNaN, payload)                        
+    02     PASS 64 cap ngau nhien + 8 cap bang nhau + 8 cap trai dau                                                
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fclass.s  (fclass.s rd, fs1)
+    01     PASS 19 gia tri dac biet + 64 ngau nhien (moi lop)                                                       
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fcvt.s.w  (fcvt.s.w fd, rs1, rm)
+    01     PASS rne: bien (0, +-1, INT_MIN/MAX, 2^24+1, 2^24+3) + 48 ngau nhien                                     
+    02     PASS rtz: bien (0, +-1, INT_MIN/MAX, 2^24+1, 2^24+3) + 48 ngau nhien                                     
+    03     PASS rdn: bien (0, +-1, INT_MIN/MAX, 2^24+1, 2^24+3) + 48 ngau nhien                                     
+    04     PASS rup: bien (0, +-1, INT_MIN/MAX, 2^24+1, 2^24+3) + 48 ngau nhien                                     
+    05     PASS rmm: bien (0, +-1, INT_MIN/MAX, 2^24+1, 2^24+3) + 48 ngau nhien                                     
+    06     PASS rm = dyn, frm = rne                                                                                 
+    07     PASS rm = dyn, frm = rtz                                                                                 
+    08     PASS rm = dyn, frm = rdn                                                                                 
+    09     PASS rm = dyn, frm = rup                                                                                 
+    10     PASS rm = dyn, frm = rmm                                                                                 
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fcvt.s.wu  (fcvt.s.wu fd, rs1, rm)
+    01     PASS rne: bien (0, +-1, INT_MIN/MAX, 2^24+1, 2^24+3) + 48 ngau nhien                                     
+    02     PASS rtz: bien (0, +-1, INT_MIN/MAX, 2^24+1, 2^24+3) + 48 ngau nhien                                     
+    03     PASS rdn: bien (0, +-1, INT_MIN/MAX, 2^24+1, 2^24+3) + 48 ngau nhien                                     
+    04     PASS rup: bien (0, +-1, INT_MIN/MAX, 2^24+1, 2^24+3) + 48 ngau nhien                                     
+    05     PASS rmm: bien (0, +-1, INT_MIN/MAX, 2^24+1, 2^24+3) + 48 ngau nhien                                     
+    06     PASS rm = dyn, frm = rne                                                                                 
+    07     PASS rm = dyn, frm = rtz                                                                                 
+    08     PASS rm = dyn, frm = rdn                                                                                 
+    09     PASS rm = dyn, frm = rup                                                                                 
+    10     PASS rm = dyn, frm = rmm                                                                                 
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fmv.w.x  (fmv.w.x fd, rs1)
+    01     PASS fmv.w.x roi fsw, doc lai bang lw: 19 dac biet + 32 ngau nhien; fflags = 0                           
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+  fcsr  (csrrw/csrrs/csrrc/csrrwi/csrrsi/csrrci rd, fflags|frm|fcsr, rs1|uimm)
+    01     PASS chuoi 14 lenh CSR (ca 6 dang, 3 CSR, gia tri ngoai mask, rs1 = x0 / uimm = 0 khong ghi), sau moi len
+    02     PASS fflags cong don (OR) qua nhieu lenh: 1/0 (DZ), 1+2^-24 (NX), sqrt(-1) (NV), max*max (OF|NX), ket qua
+    03     PASS frm quyet dinh lam tron khi rm = dyn; rm tinh khong bi frm anh huong (1/3)                          
+    MDONE  PASS chuong trinh chi co lenh RV32IF: khong lenh ma tran nao                                             
+
+======================================================================================================================
+ SCENARIO xif - GIAO DIEN CV-X-IF (CPU RV32IF <-> core ma tran): issue / accept-reject, register, result, memory, flush  -  board JTAG (pl_clk0 125.00 MHz)
+======================================================================================================================
+ issue / accept / tu choi / ghi GPR = so lenh 0x2B theo golden (accept = MDONE_CNT, lenh bi tu choi la NOP).
+ XIF_BUS = dem bat tay tren bus + kltn/tb/xif/xif_checker.sv: chi co trong mo phong (board: SKIP).
+----------------------------------------------------------------------------------------------------------------------
+Chuong trinh       KQ        Diem dung CYCLES   mo phong khop issue accept tu choi ghi GPR  MDONE  XIF_BUS Trong tam
+----------------------------------------------------------------------------------------------------------------------
+x01_issue_reject   PASS     419 / 419          793       793 khop    73     22      51       3     22  SKIP    issue / accept
+x02_register_fwd   PASS     418 / 418          507       507 khop    29     29       0       2     29  SKIP    register (rs1 / rs2)
+x03_result_wb      PASS     421 / 421          601       601 khop    29     29       0      14     29  SKIP    result (writeback)
+x04_mem_if         PASS     486 / 486          753       753 khop    37     37       0       0     37  SKIP    memory request / result
+x05_back_to_back   PASS     419 / 419         3356      3356 khop   101     97       4      14     97  SKIP    issue / result lien tiep
+x06_branch_flush   PASS     419 / 419         1180      1180 khop    31     31       0       4     31  SKIP    flush (khong issue lenh sai duong)
+----------------------------------------------------------------------------------------------------------------------
+ xif: 6 / 6 chuong trinh PASS
+
+ Chi tiet (bus = dem trong mo phong; EX = so chu ky lenh 0x2B giu tang EX, tu chuong trinh mo phong):
+  x01_issue_reject  -  Issue: coprocessor tu choi ma 0x2B reserved, lenh bi tu choi khong ghi gi
+    bus: issue 73, accept 22, result 22 (ghi GPR 3), mem_req 144 (ghi 16), mem_result 144, vi pham giao thuc 0
+    EX: lenh duoc nhan 4-54 chu ky (22 lenh), lenh bi tu choi 1-2 chu ky (51 lenh)
+    GPR      PASS   31 diem  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)                                          
+    DMEM     PASS  256 diem  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)                                          
+    MREG     PASS  128 diem  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)                                        
+    CSR      PASS    4 diem  CSR tile + so lenh ma tran da xong                                                        
+    XIF_BUS  SKIP    6 diem  dem tren bus CV-X-IF (chi mo phong; board SKIP): issue / accept / result = golden, mem_req
+  x02_register_fwd  -  Register: rs1 / rs2 gui sang coprocessor qua moi duong forward, du 32 bit
+    bus: issue 29, accept 29, result 29 (ghi GPR 2), mem_req 80 (ghi 16), mem_result 80, vi pham giao thuc 0
+    EX: lenh duoc nhan 4-42 chu ky (29 lenh), lenh bi tu choi - chu ky (0 lenh)
+    GPR      PASS   31 diem  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)                                          
+    FPR      PASS    2 diem  FPR chuong trinh da ghi (luu ra 0x680..)                                                  
+    DMEM     PASS  256 diem  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)                                          
+    MREG     PASS  125 diem  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)                                        
+    CSR      PASS    4 diem  CSR tile + so lenh ma tran da xong                                                        
+    XIF_BUS  SKIP    6 diem  dem tren bus CV-X-IF (chi mo phong; board SKIP): issue / accept / result = golden, mem_req
+  x03_result_wb  -  Result: mmovw.x.m ghi GPR, lenh scalar dung ngay; lenh ma tran khac khong dung rd
+    bus: issue 29, accept 29, result 29 (ghi GPR 14), mem_req 80 (ghi 16), mem_result 80, vi pham giao thuc 0
+    EX: lenh duoc nhan 4-54 chu ky (29 lenh), lenh bi tu choi - chu ky (0 lenh)
+    GPR      PASS   31 diem  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)                                          
+    FPR      PASS    2 diem  FPR chuong trinh da ghi (luu ra 0x680..)                                                  
+    DMEM     PASS  256 diem  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)                                          
+    MREG     PASS  128 diem  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)                                        
+    CSR      PASS    4 diem  CSR tile + so lenh ma tran da xong                                                        
+    XIF_BUS  SKIP    6 diem  dem tren bus CV-X-IF (chi mo phong; board SKIP): issue / accept / result = golden, mem_req
+  x04_mem_if  -  Memory: tile load / store qua cong bo nho cua CPU xen load / store scalar
+    bus: issue 37, accept 37, result 37 (ghi GPR 0), mem_req 302 (ghi 142), mem_result 302, vi pham giao thuc 0
+    EX: lenh duoc nhan 4-54 chu ky (37 lenh), lenh bi tu choi - chu ky (0 lenh)
+    GPR      PASS   31 diem  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)                                          
+    FPR      PASS    3 diem  FPR chuong trinh da ghi (luu ra 0x680..)                                                  
+    DMEM     PASS  256 diem  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)                                          
+    MREG     PASS  128 diem  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)                                        
+    DMEM_HI  PASS   64 diem  DMEM 0xFF00-0xFFFF (cuoi DMEM)                                                            
+    CSR      PASS    4 diem  CSR tile + so lenh ma tran da xong                                                        
+    XIF_BUS  SKIP    6 diem  dem tren bus CV-X-IF (chi mo phong; board SKIP): issue / accept / result = golden, mem_req
+  x05_back_to_back  -  Lenh offload lien tiep (id quay vong) va vong lap quanh lenh ma tran
+    bus: issue 101, accept 97, result 97 (ghi GPR 14), mem_req 192 (ghi 112), mem_result 192, vi pham giao thuc 0
+    EX: lenh duoc nhan 4-102 chu ky (97 lenh), lenh bi tu choi 1 chu ky (4 lenh)
+    GPR      PASS   31 diem  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)                                          
+    DMEM     PASS  256 diem  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)                                          
+    MREG     PASS  128 diem  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)                                        
+    CSR      PASS    4 diem  CSR tile + so lenh ma tran da xong                                                        
+    XIF_BUS  SKIP    6 diem  dem tren bus CV-X-IF (chi mo phong; board SKIP): issue / accept / result = golden, mem_req
+  x06_branch_flush  -  Lenh 0x2B sau nhanh / jal / jalr da nhay khong duoc offload
+    bus: issue 31, accept 31, result 31 (ghi GPR 4), mem_req 128 (ghi 0), mem_result 128, vi pham giao thuc 0
+    EX: lenh duoc nhan 4-58 chu ky (31 lenh), lenh bi tu choi - chu ky (0 lenh)
+    GPR      PASS   31 diem  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)                                          
+    DMEM     PASS  256 diem  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)                                          
+    MREG     PASS  128 diem  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)                                        
+    CSR      PASS    4 diem  CSR tile + so lenh ma tran da xong                                                        
+    XIF_BUS  SKIP    6 diem  dem tren bus CV-X-IF (chi mo phong; board SKIP): issue / accept / result = golden, mem_req
+
+======================================================================================================================
+ SCENARIO system - HE THONG RV32IF + CORE MA TRAN QUA CV-X-IF (chuong trinh cua tb_system / tb_top)  -  board JTAG (pl_clk0 125.00 MHz)
+======================================================================================================================
+Chuong trinh    KQ        Diem dung CYCLES   mo phong khop    MDONE  Noi dung
+----------------------------------------------------------------------------------------------------------------------
+sys58           PASS     399 / 399         2842      2842 khop       68  Chuong trinh he thong: ca 58 lenh ma tran + lenh scalar
+t05_gemm_int8   PASS     419 / 419          338       338 khop        9  GEMM int8 4x4x16 bang chuong trinh
+t06_gemm_fp32   PASS     422 / 422          435       435 khop       10  GEMM FP32 4x4x4 (mfmacc.s) + mfadd.s.mm + lenh F
+t07_tiled_k64   PASS     419 / 419          833       833 khop       21  GEMM int8 K = 64 (4 khoi K = 16 trong vong lap) + madd/mdupw
+t08_host_mreg   FAIL     422 / 422      7468218       555 KHAC        6  Cong host: PS ghi tr0/tr1 qua MREG, chuong trinh nhan, PS do
+t09_reset       PASS     422 / 422          325       325 khop        8  Reset trong luc core ma tran dang ban, chay lai tu dau
+t10_illegal     PASS     419 / 419          421       421 khop       13  Tile vuot gioi han (M = 5) + 2 mmacc giong het lien tiep
+t11_fpu_matrix  PASS     440 / 440          998       998 khop       11  FPU scalar <-> core ma tran: FPU ghi -> mlae32, fdiv / fsqrt
+----------------------------------------------------------------------------------------------------------------------
+ system: 7 / 8 chuong trinh PASS
+
+ Chu ky tung lenh ma tran trong chuong trinh (mo phong RTL; t = chu ky luc lenh vao EX, tinh tu luc chay):
+  sys58  (68 lenh ma tran da chay, tong EX 2654 chu ky / CYCLES 2842)
+    lan  PC      lenh                                                          t    EX  core
+    1    0x0064  msettilemi 4                                                 28     4     2
+    1    0x0068  msettileni 4                                                 32     4     2
+    1    0x006c  msettileki 16                                                36     4     2
+    1    0x0070  mlae8  tr0, (x1), x2                                         40    23    21
+    1    0x0074  mlbe8  tr1, (x3), x2                                         63    23    21
+    1    0x0078  mlce32 acc0, (x4), x2                                        86    23    21
+    1    0x007c  mmacc.w.b   acc0, tr1, tr0                                  109    77    75
+    1    0x0080  mmaccu.w.b  acc1, tr1, tr0                                  186    77    75
+    1    0x0084  mmaccus.w.b acc2, tr1, tr0                                  263    77    75
+    1    0x0088  mmaccsu.w.b acc3, tr1, tr0                                  340    77    75
+    1    0x008c  msce32 acc0, (x9), x2                                       417    22    20
+    1    0x0090  msae8  tr0, (x10), x2                                       439    22    20
+    1    0x0094  msbe8  tr1, (x11), x2                                       461    22    20
+    1    0x0098  madd.w.mm acc1, acc0, acc3                                  483    54    52
+    1    0x009c  msub.w.mm acc2, acc1, acc0                                  537    54    52
+    1    0x00a0  mmul.w.mm acc3, acc2, acc1                                  591    54    52
+    1    0x00a4  mmulh.w.mm acc1, acc3, acc0                                 645    54    52
+    1    0x00a8  mmax.w.mm acc2, acc1, acc3                                  699    54    52
+    1    0x00ac  mumax.w.mm acc3, acc2, acc0                                 753    54    52
+    1    0x00b0  mmin.w.mm acc1, acc3, acc2                                  807    54    52
+    1    0x00b4  mumin.w.mm acc2, acc1, acc0                                 861    54    52
+    1    0x00b8  msrl.w.mm acc3, acc0, acc2                                  915    54    52
+    1    0x00bc  msll.w.mm acc1, acc3, acc0                                  969    54    52
+    1    0x00c0  msra.w.mm acc2, acc0, acc1                                 1023    54    52
+    1    0x00c4  madd.w.mv.i acc3, acc2, acc1[0]                            1077    58    56
+    1    0x00c8  msub.w.mv.i acc1, acc3, acc0[1]                            1135    58    56
+    1    0x00cc  mmul.w.mv.i acc2, acc1, acc3[2]                            1193    58    56
+    1    0x00d0  mmulh.w.mv.i acc3, acc0, acc2[3]                           1251    58    56
+    1    0x00d4  mmax.w.mv.i acc1, acc3, acc2[0]                            1309    58    56
+    1    0x00d8  mumax.w.mv.i acc2, acc1, acc0[1]                           1367    58    56
+    1    0x00dc  mmin.w.mv.i acc3, acc2, acc1[2]                            1425    58    56
+    1    0x00e0  mumin.w.mv.i acc1, acc0, acc3[3]                           1483    58    56
+    1    0x00e4  msrl.w.mv.i acc2, acc1, acc0[0]                            1541    58    56
+    1    0x00e8  msll.w.mv.i acc3, acc2, acc1[1]                            1599    58    56
+    1    0x00ec  msra.w.mv.i acc1, acc3, acc2[2]                            1657    58    56
+    1    0x00f0  msce32 acc1, (x12), x2                                     1715    22    20
+    1    0x00f4  mmov.mm tr2, acc1                                          1737    22    20
+    1    0x00f8  mmovw.x.m x21, acc3, x18   # x21 = acc3[2][1]              1759     7     5
+    1    0x00fc  mmovw.m.x tr2, x17, x16    # tr2[0][3] = 0x12345678        1766     7     5
+    1    0x0100  mdupw.m.x tr3, x15         # tr3[*][*] = -7                1773    23    21
+    1    0x0104  mrslidedown tr3, tr2, 1                                    1796    38    36
+    1    0x0108  mrslideup acc0, acc1, 2                                    1834    38    36
+    1    0x010c  mcslidedown.w acc2, acc3, 1                                1872    38    36
+    1    0x0110  mcslideup.w tr3, tr2, 3                                    1910    38    36
+    1    0x0114  mzero acc3                                                 1948    22    20
+    1    0x0140  msae32 tr2, (x13), x2                                      1981     6     4
+    1    0x0144  msettileki 4                                               1987     4     2
+    1    0x0148  mlae32 tr0, (x5), x2                                       1991    23    21
+    1    0x014c  mlbe32 tr1, (x6), x2                                       2014    23    21
+    1    0x0150  mlce32 acc0, (x7), x2                                      2037    23    21
+    1    0x0154  mfmacc.s acc0, tr1, tr0                                    2060    46    44
+    1    0x0158  mlce32 acc1, (x5), x2                                      2106    23    21
+    1    0x015c  mfadd.s.mm acc2, acc0, acc1                                2129   102   100
+    1    0x0160  mfsub.s.mm acc3, acc0, acc1                                2231   102   100
+    1    0x0164  mfmul.s.mm acc1, acc2, acc3                                2333   102   100
+    1    0x0168  mfmax.s.mm acc2, acc1, acc0                                2435    54    52
+    1    0x016c  mfmin.s.mm acc3, acc1, acc0                                2489    54    52
+    1    0x0170  msce32 acc0, (x14), x2                                     2543    22    20
+    1    0x0174  msbe32 tr1, (x20), x2                                      2565    22    20
+    1    0x0178  msettilem x16           # M = 3                            2587     4     2
+    1    0x017c  msettilen x19           # N = 2                            2591     4     2
+    1    0x0180  msettilek x25           # mtilek = 0xFFFFF000              2595     4     2
+    1    0x0184  mmacc.w.b acc3, tr1, tr0 # K > 16 -> illegal, khong ghi    2599     6     4
+    1    0x0188  madd.w.mm acc2, acc3, acc0 # tile 3x2                      2605    24    22
+    1    0x018c  msce32 acc3, (x8), x2  # 3 hang x 2 word                   2629    12    10
+    1    0x0190  mrelease                                                   2641     4     2
+    1    0x01cc  madd.w.mm acc1, acc1, acc0 # lan 1                         2662    24    22
+    1    0x01d0  madd.w.mm acc1, acc1, acc0 # lan 2 (giong het)             2686    24    22
+  t05_gemm_int8  (9 lenh ma tran da chay, tong EX 187 chu ky / CYCLES 338)
+    lan  PC      lenh                                                          t    EX  core
+    1    0x0028  msettilem x15           # dang thanh ghi                     13     4     2
+    1    0x002c  msettileni 4                                                 17     4     2
+    1    0x0030  msettileki 16                                                21     4     2
+    1    0x0034  mlae8  tr0, (x10), x14                                       25    23    21
+    1    0x0038  mlbe8  tr1, (x11), x14                                       48    23    21
+    1    0x003c  mlce32 acc0, (x12), x14                                      71    23    21
+    1    0x0040  mmacc.w.b acc0, tr1, tr0                                     94    77    75
+    1    0x0044  msce32 acc0, (x13), x14                                     171    22    20
+    1    0x0050  mmovw.x.m x22, acc0, x21  # acc0[1][2]                      196     7     5
+  t06_gemm_fp32  (10 lenh ma tran da chay, tong EX 272 chu ky / CYCLES 435)
+    lan  PC      lenh                                                          t    EX  core
+    1    0x001c  msettilemi 4                                                 10     4     2
+    1    0x0020  msettileni 4                                                 14     4     2
+    1    0x0024  msettileki 4                                                 18     4     2
+    1    0x0028  mlae32 tr2, (x10), x14                                       22    23    21
+    1    0x002c  mlbe32 tr3, (x11), x14                                       45    23    21
+    1    0x0030  mzero acc1                                                   68    22    20
+    1    0x0034  mfmacc.s acc1, tr3, tr2                                      90    46    44
+    1    0x0038  mfadd.s.mm acc2, acc1, acc1                                 136   102   100
+    1    0x003c  msce32 acc1, (x13), x14                                     238    22    20
+    1    0x0048  msce32 acc2, (x15), x14                                     262    22    20
+  t07_tiled_k64  (21 lenh ma tran da chay, tong EX 654 chu ky / CYCLES 833)
+    lan  PC      lenh                                                          t    EX  core
+    1    0x0024  msettilemi 4                                                 12     4     2
+    1    0x0028  msettileni 4                                                 16     4     2
+    1    0x002c  msettileki 16                                                20     4     2
+    1    0x0030  mzero acc0                                                   24    22    20
+    1    0x0038  mlae8  tr0, (x10), x14                                       47    23    21
+    1    0x003c  mlbe8  tr1, (x11), x14                                       70    23    21
+    1    0x0040  mmacc.w.b acc0, tr1, tr0                                     93    77    75
+    1    0x0038  mlae8  tr0, (x10), x14                                      178    23    21
+    1    0x003c  mlbe8  tr1, (x11), x14                                      201    23    21
+    1    0x0040  mmacc.w.b acc0, tr1, tr0                                    224    77    75
+    1    0x0038  mlae8  tr0, (x10), x14                                      309    23    21
+    1    0x003c  mlbe8  tr1, (x11), x14                                      332    23    21
+    1    0x0040  mmacc.w.b acc0, tr1, tr0                                    355    77    75
+    1    0x0038  mlae8  tr0, (x10), x14                                      440    23    21
+    1    0x003c  mlbe8  tr1, (x11), x14                                      463    23    21
+    1    0x0040  mmacc.w.b acc0, tr1, tr0                                    486    77    75
+    1    0x0054  msce32 acc0, (x13), x16                                     567    22    20
+    1    0x0058  madd.w.mm acc1, acc0, acc0                                  589    54    52
+    1    0x0064  msce32 acc1, (x17), x16                                     645    22    20
+    1    0x0070  mdupw.m.x acc2, x18                                         669    23    21
+    1    0x007c  mmovw.m.x acc2, x20, x19  # acc2[2][1] = 77                 694     7     5
+  t08_host_mreg  (6 lenh ma tran da chay, tong EX 133 chu ky / CYCLES 555)
+    lan  PC      lenh                                                          t    EX  core
+    1    0x0014  msettilemi 4                                                290     4     2
+    1    0x0018  msettileni 4                                                294     4     2
+    1    0x001c  msettileki 16                                               298     4     2
+    1    0x0020  mzero acc3                                                  302    22    20
+    1    0x0024  mmacc.w.b acc3, tr1, tr0                                    324    77    75
+    1    0x0028  msce32 acc3, (x13), x14                                     401    22    20
+  t09_reset  (14 lenh ma tran da chay, tong EX 261 chu ky / CYCLES 325)
+    lan  PC      lenh                                                          t    EX  core
+    1    0x0028  msettilem x15           # dang thanh ghi                     13     4     2
+    1    0x002c  msettileni 4                                                 17     4     2
+    1    0x0030  msettileki 16                                                21     4     2
+    1    0x0034  mlae8  tr0, (x10), x14                                       25    23    21
+    1    0x0038  mlbe8  tr1, (x11), x14                                       48    23    21
+    1    0x003c  mlce32 acc0, (x12), x14                                      71    23    21
+    2    0x0028  msettilem x15           # dang thanh ghi                     13     4     2
+    2    0x002c  msettileni 4                                                 17     4     2
+    2    0x0030  msettileki 16                                                21     4     2
+    2    0x0034  mlae8  tr0, (x10), x14                                       25    23    21
+    2    0x0038  mlbe8  tr1, (x11), x14                                       48    23    21
+    2    0x003c  mlce32 acc0, (x12), x14                                      71    23    21
+    2    0x0040  mmacc.w.b acc0, tr1, tr0                                     94    77    75
+    2    0x0044  msce32 acc0, (x13), x14                                     171    22    20
+  t10_illegal  (13 lenh ma tran da chay, tong EX 276 chu ky / CYCLES 421)
+    lan  PC      lenh                                                          t    EX  core
+    1    0x0024  msettilemi 4                                                 12     4     2
+    1    0x0028  msettileni 4                                                 16     4     2
+    1    0x002c  msettileki 16                                                20     4     2
+    1    0x0030  mlae8  tr0, (x10), x14                                       24    23    21
+    1    0x0034  mlbe8  tr1, (x11), x14                                       47    23    21
+    1    0x0038  mzero acc0                                                   70    22    20
+    1    0x003c  mmacc.w.b acc0, tr1, tr0                                     92    77    75
+    1    0x0040  mmacc.w.b acc0, tr1, tr0  # giong het                       169    77    75
+    1    0x0044  msce32 acc0, (x13), x14                                     246    22    20
+    1    0x0048  msettilemi 5             # vuot gioi han                    268     4     2
+    1    0x004c  mmacc.w.b acc0, tr1, tr0  # illegal -> khong ghi            272     6     4
+    1    0x0050  msce32 acc0, (x15), x14   # illegal -> khong ghi bo nho     278     6     4
+    1    0x0054  msettilemi 4                                                284     4     2
+  t11_fpu_matrix  (11 lenh ma tran da chay, tong EX 318 chu ky / CYCLES 998)
+    lan  PC      lenh                                                          t    EX  core
+    1    0x01b4  msettilemi 4                                                394     4     2
+    1    0x01b8  msettileni 4                                                398     4     2
+    1    0x01bc  msettileki 4                                                402     4     2
+    1    0x01c0  mlae32 tr0, (x10), x14    # A vua duoc FPU ghi              406    23    21
+    1    0x01c4  mlbe32 tr1, (x11), x14    # B vua duoc FPU ghi              429    23    21
+    1    0x01dc  mzero acc0                                                  492    22    20
+    1    0x01e4  mfmacc.s acc0, tr1, tr0                                     546    46    44
+    1    0x01ec  mfmacc.s acc0, tr1, tr0   # cong don lan 2                  600    46    44
+    1    0x0200  mfadd.s.mm acc1, acc0, acc0                                 650   102   100
+    1    0x0208  msce32 acc0, (x15), x14                                     784    22    20
+    1    0x023c  msce32 acc1, (x16), x14                                     843    22    20
+
+========================================================================================================================
+ SCENARIO gemm_speedup - NHAN MA TRAN: RV32IF CO CORE MA TRAN (lenh ma tran qua CV-X-IF) vs KHONG CO (chi RV32IF)  -  board JTAG (pl_clk0 125.00 MHz)
+========================================================================================================================
+ Moi he chay o Fmax cua minh (bao cao timing Vivado): co core ma tran = SoC 121.0 MHz, khong co = RV32IF mot minh 147.6 MHz.
+ Thoi gian t = chu ky / Fmax (chu ky = thanh ghi CYCLES, do tu luc tha reset toi jal x0,0; ket qua C so tung bit).
+ x = t_khong / t_co (so lan nhanh hon), cai thien % = (1 - t_co / t_khong) x 100 (phan thoi gian giam duoc).
+------------------------------------------------------------------------------------------------------------------------
+Bai           MxNxK     KQ     chu ky co chu ky khong |     t co (us)  t khong (us)        x     cai %
+------------------------------------------------------------------------------------------------------------------------
+i8_user4x4    4x4x4     PASS         256        2940 |          2.12         19.92      9.4    89.38%
+i8_8x8x8      8x8x8     PASS         779       99196 |          6.44        672.06    104.4    99.04%
+i8_10x10x10   10x10x10  PASS        1588      205516 |         13.12       1392.38    106.1    99.06%
+i8_6x9x7      6x9x7     PASS         945       75152 |          7.81        509.16     65.2    98.47%
+i8_5x3x20     5x3x20    PASS         564       57596 |          4.66        390.22     83.7    98.81%
+i8_8x8x33     8x8x33    PASS        1803      397476 |         14.90       2692.93    180.7    99.45%
+f32_4x4x4     4x4x4     PASS         284        1393 |          2.35          9.44      4.0    75.13%
+f32_8x8x8     8x8x8     PASS        1234        9929 |         10.20         67.27      6.6    84.84%
+f32_10x10x10  10x10x10  PASS        3188       19057 |         26.35        129.11      4.9    79.59%
+f32_5x7x9     5x7x9     PASS        1371        6092 |         11.33         41.27      3.6    72.55%
+------------------------------------------------------------------------------------------------------------------------
+TONG                    PASS       12012      874347 |         99.27       5923.76     59.7    98.32%
+ Core ma tran nhanh hon o moi bai; it loi nhat: f32_5x7x9 (x3.6, giam 72.5% thoi gian).
+
+======================================================================================================================
+ SCENARIO random - CHUONG TRINH NGAU NHIEN THEO NHOM (lenh RV32I / RV32F / ma tran + du lieu ngau nhien)  -  board JTAG (pl_clk0 125.00 MHz)
+======================================================================================================================
+ Ten = <nhom>_<so thu tu>; moi chuong trinh tu 1 seed (tai tao bang tools/gen_random.py); golden = ISS;
+ so GPR, FPR, DMEM 0x000-0x3FF, 8 thanh ghi ma tran, CSR tile, MDONE_CNT.
+----------------------------------------------------------------------------------------------------------------------
+Nhom       So CT   PASS Lenh ma tran  Trong tam
+mix           20     20         1952  tron deu moi nhom lenh (trong so goc)
+int8_mac      14     14         1674  mmacc* int8 + load / store tile 8 bit, K toi 16
+fp32_mac      14     14         1519  mfmacc.s + load / store tile 32 bit + lenh FPU scalar (FPU <-> core ma tran)
+ew            14     14         1730  element-wise int / FP (.mm, .mv.i), mmov, slide, mdupw, mzero, mmovw.m.x
+tile_cfg      12     12         1352  msettile vuot gioi han / = 0 / gia tri la, mrelease: lenh illegal khong ghi
+hazard        14     14         1587  store ma tran -> lw / flw, store -> load ma tran, mmovw.x.m -> dung ngay rd
+branch        12     12          942  nhanh / jal nhay qua lenh ma tran va lenh FPU
+----------------------------------------------------------------------------------------------------------------------
+Ten          Seed        KQ          Diem dung CYCLES   mo phong khop   MDONE  Case sai
+----------------------------------------------------------------------------------------------------------------------
+mix_00       0x878c297c  PASS     379 / 379         2406      2406 khop      97  
+mix_01       0x878c2d6d  PASS     371 / 371         2194      2194 khop      94  
+mix_02       0x878c315f  PASS     401 / 401         3172      3172 khop      92  
+mix_03       0x878c354f  PASS     333 / 333         2080      2080 khop      93  
+mix_04       0x878c3940  PASS     436 / 436         2789      2789 khop      92  
+mix_05       0x878c3d31  PASS     394 / 394         3037      3037 khop      91  
+mix_06       0x878c4123  PASS     371 / 371         2334      2334 khop     101  
+mix_07       0x878c4513  PASS     341 / 341         2250      2250 khop     109  
+mix_08       0x878c4904  PASS     451 / 451         1570      1570 khop      92  
+mix_09       0x878c4cf8  PASS     407 / 407         2757      2757 khop     107  
+mix_10       0x878c50e7  PASS     411 / 411         3111      3111 khop      91  
+mix_11       0x878c54d8  PASS     407 / 407         3369      3369 khop     104  
+mix_12       0x878c58c9  PASS     429 / 429         2213      2213 khop      88  
+mix_13       0x878c5cb9  PASS     333 / 333         2573      2573 khop      94  
+mix_14       0x878c60aa  PASS     414 / 414         2129      2129 khop      98  
+mix_15       0x878c649c  PASS     368 / 368         2705      2705 khop      98  
+mix_16       0x878c688c  PASS     387 / 387         2292      2292 khop      98  
+mix_17       0x878c6c7d  PASS     359 / 359         2782      2782 khop     108  
+mix_18       0x878c706e  PASS     345 / 345         2377      2377 khop      99  
+mix_19       0x878c745f  PASS     376 / 376         2435      2435 khop     106  
+int8_mac_00  0x878c7850  PASS     391 / 391         4194      4194 khop     116  
+int8_mac_01  0x878c7c43  PASS     395 / 395         2514      2514 khop     131  
+int8_mac_02  0x878c8032  PASS     349 / 349         3909      3909 khop     117  
+int8_mac_03  0x878c8424  PASS     350 / 350         3192      3192 khop     126  
+int8_mac_04  0x878c8814  PASS     361 / 361         3492      3492 khop     126  
+int8_mac_05  0x878c8c05  PASS     358 / 358         3463      3463 khop     112  
+int8_mac_06  0x878c8ff6  PASS     333 / 333         3022      3022 khop     128  
+int8_mac_07  0x878c93e7  PASS     354 / 354         2961      2961 khop     114  
+int8_mac_08  0x878c97d8  PASS     415 / 415         2855      2855 khop     108  
+int8_mac_09  0x878c9bca  PASS     348 / 348         2685      2685 khop     112  
+int8_mac_10  0x878c9fba  PASS     356 / 356         3155      3155 khop     123  
+int8_mac_11  0x878ca3ad  PASS     359 / 359         2850      2850 khop     118  
+int8_mac_12  0x878ca79c  PASS     326 / 326         2845      2845 khop     116  
+int8_mac_13  0x878cab8d  PASS     379 / 379         3862      3862 khop     127  
+fp32_mac_00  0x878caf7e  PASS     335 / 335         2577      2577 khop     106  
+fp32_mac_01  0x878cb36f  PASS     342 / 342         2727      2727 khop     101  
+fp32_mac_02  0x878cb760  PASS     344 / 344         2732      2732 khop     113  
+fp32_mac_03  0x878cbb51  PASS     443 / 443         3885      3885 khop     108  
+fp32_mac_04  0x878cbf42  PASS     443 / 443         1636      1636 khop     108  
+fp32_mac_05  0x878cc333  PASS     391 / 391         3502      3502 khop      99  
+fp32_mac_06  0x878cc724  PASS     346 / 346         3768      3768 khop     117  
+fp32_mac_07  0x878ccb15  PASS     332 / 332         4055      4055 khop     114  
+fp32_mac_08  0x878ccf06  PASS     390 / 390         3258      3258 khop     103  
+fp32_mac_09  0x878cd2f8  PASS     409 / 409         2762      2762 khop     110  
+fp32_mac_10  0x878cd6e8  PASS     393 / 393         3155      3155 khop      96  
+fp32_mac_11  0x878cdadb  PASS     330 / 330         3543      3543 khop     122  
+fp32_mac_12  0x878cdecb  PASS     442 / 442         3344      3344 khop     108  
+fp32_mac_13  0x878ce2bc  PASS     413 / 413         2916      2916 khop     114  
+ew_00        0x878ce6ad  PASS     385 / 385         4386      4386 khop     123  
+ew_01        0x878ceaa0  PASS     326 / 326         3916      3916 khop     144  
+ew_02        0x878cee8e  PASS     442 / 442         2898      2898 khop     124  
+ew_03        0x878cf27f  PASS     368 / 368         3455      3455 khop     126  
+ew_04        0x878cf670  PASS     451 / 451         2944      2944 khop     109  
+ew_05        0x878cfa61  PASS     366 / 366         3988      3988 khop     121  
+ew_06        0x878cfe52  PASS     395 / 395         2872      2872 khop     124  
+ew_07        0x878d0243  PASS     355 / 355         3567      3567 khop     112  
+ew_08        0x878d0634  PASS     341 / 341         4557      4557 khop     123  
+ew_09        0x878d0a25  PASS     411 / 411         4579      4579 khop     131  
+ew_10        0x878d0e16  PASS     391 / 391         4799      4799 khop     125  
+ew_11        0x878d1207  PASS     401 / 401         3838      3838 khop     123  
+ew_12        0x878d15f8  PASS     351 / 351         5096      5096 khop     122  
+ew_13        0x878d19ea  PASS     362 / 362         3563      3563 khop     123  
+tile_cfg_00  0x878d1dda  PASS     339 / 339         1696      1696 khop     114  
+tile_cfg_01  0x878d21cb  PASS     381 / 381         2126      2126 khop     116  
+tile_cfg_02  0x878d25bc  PASS     428 / 428         1580      1580 khop     109  
+tile_cfg_03  0x878d29ad  PASS     440 / 440         1497      1497 khop     115  
+tile_cfg_04  0x878d2d9e  PASS     381 / 381         1776      1776 khop     113  
+tile_cfg_05  0x878d318f  PASS     359 / 359         1422      1422 khop     104  
+tile_cfg_06  0x878d3580  PASS     390 / 390         1753      1753 khop     136  
+tile_cfg_07  0x878d3971  PASS     434 / 434         1436      1436 khop     118  
+tile_cfg_08  0x878d3d62  PASS     340 / 340         1557      1557 khop     106  
+tile_cfg_09  0x878d4153  PASS     447 / 447         1603      1603 khop     100  
+tile_cfg_10  0x878d4545  PASS     419 / 419         1438      1438 khop     104  
+tile_cfg_11  0x878d4935  PASS     385 / 385         1802      1802 khop     117  
+hazard_00    0x878d4d29  PASS     339 / 339         3257      3257 khop     130  
+hazard_01    0x878d511d  PASS     335 / 335         1626      1626 khop     123  
+hazard_02    0x878d550f  PASS     355 / 355         2937      2937 khop     115  
+hazard_03    0x878d58f9  PASS     386 / 386         3019      3019 khop     120  
+hazard_04    0x878d5cee  PASS     357 / 357         3013      3013 khop     102  
+hazard_05    0x878d60db  PASS     378 / 378         3505      3505 khop     121  
+hazard_06    0x878d64cc  PASS     375 / 375         2051      2051 khop     108  
+hazard_07    0x878d68c0  PASS     369 / 369         2414      2414 khop     111  
+hazard_08    0x878d6caf  PASS     386 / 386         2585      2585 khop     110  
+hazard_09    0x878d70a0  PASS     356 / 356         3145      3145 khop     108  
+hazard_10    0x878d7491  PASS     362 / 362         2041      2041 khop     103  
+hazard_11    0x878d7881  PASS     403 / 403         2162      2162 khop     107  
+hazard_12    0x878d7c72  PASS     375 / 375         3019      3019 khop     122  
+hazard_13    0x878d8066  PASS     390 / 390         3170      3170 khop     107  
+branch_00    0x878d8454  PASS     369 / 369         1949      1949 khop      56  
+branch_01    0x878d8846  PASS     370 / 370         1566      1566 khop      72  
+branch_02    0x878d8c36  PASS     439 / 439         2998      2998 khop      77  
+branch_03    0x878d9027  PASS     403 / 403         2280      2280 khop      81  
+branch_04    0x878d9418  PASS     423 / 423         3151      3151 khop      79  
+branch_05    0x878d9809  PASS     403 / 403         1860      1860 khop      89  
+branch_06    0x878d9bfa  PASS     378 / 378         2445      2445 khop      81  
+branch_07    0x878d9feb  PASS     361 / 361         2676      2676 khop      85  
+branch_08    0x878da3dd  PASS     397 / 397         2379      2379 khop      72  
+branch_09    0x878da7cd  PASS     375 / 375         1795      1795 khop      86  
+branch_10    0x878dabbe  PASS     357 / 357         2421      2421 khop      90  
+branch_11    0x878dafaf  PASS     394 / 394         2020      2020 khop      74  
+----------------------------------------------------------------------------------------------------------------------
+ random: 100 / 100 chuong trinh PASS
+
+
+######################################################################################################################
+ soc_infra: 3 / 5 test PASS
+ matrix_insn: 58 / 58 lenh PASS
+ rv32if_insn: 64 / 64 lenh PASS
+ xif: 6 / 6 chuong trinh PASS
+ system: 7 / 8 chuong trinh PASS
+ gemm_speedup: 10 / 10 bai PASS, tong thoi gian theo Fmax co 99.27 us / khong 5923.76 us -> x59.7, giam 98.32%
+ random: 100 / 100 chuong trinh ngau nhien PASS
+ CYCLES board = mo phong: 255 / 255 test (khong so: soc_infra, t08 - phu thuoc thoi diem PS)
+ KET QUA CHUNG: FAIL (b03_dualport, b05_clock, t08_host_mreg)
+######################################################################################################################

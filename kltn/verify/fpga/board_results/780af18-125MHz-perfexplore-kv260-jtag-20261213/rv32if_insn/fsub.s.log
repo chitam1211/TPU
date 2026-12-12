@@ -1,0 +1,59 @@
+==========================================================================================
+Test       : fsub.s   (scenario rv32if_insn)   RV32F tinh toan co lam tron
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : fsub.s fd, fs1, fs2, rm
+Tuong ung  : Verify/rv32if/ctest/tests/fsub.s/test.c (gen_rv32if_ctests.py)
+Noi dung   : fd = fs1 - fs2, lam tron theo rm (tinh) hoac frm (dyn); fflags NV/DZ/OF/UF/NX
+Ket thuc   : CYCLES 112059, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000044, IRQ_STATUS 0x1
+Mo phong   : CYCLES 112059 -> KHOP
+==========================================================================================
+[CASE 01] edge   rne: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)
+  => CASE 01 : PASS (722/722 diem dung)
+
+[CASE 02] edge   rtz: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)
+  => CASE 02 : PASS (722/722 diem dung)
+
+[CASE 03] edge   rdn: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)
+  => CASE 03 : PASS (722/722 diem dung)
+
+[CASE 04] edge   rup: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)
+  => CASE 04 : PASS (722/722 diem dung)
+
+[CASE 05] edge   rmm: moi cap trong 19 gia tri dac biet (+-0, subnormal, +-max, +-inf, qNaN, sNaN, payload)
+  => CASE 05 : PASS (722/722 diem dung)
+
+[CASE 06] normal rne: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien
+  => CASE 06 : PASS (192/192 diem dung)
+
+[CASE 07] normal rtz: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien
+  => CASE 07 : PASS (192/192 diem dung)
+
+[CASE 08] normal rdn: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien
+  => CASE 08 : PASS (192/192 diem dung)
+
+[CASE 09] normal rup: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien
+  => CASE 09 : PASS (192/192 diem dung)
+
+[CASE 10] normal rmm: 96 cap co chu dich (triet tieu, gan tran so, ket qua subnormal) + ngau nhien
+  => CASE 10 : PASS (192/192 diem dung)
+
+[CASE 11] normal rm = dyn, frm = rne: 24 cap ngau nhien
+  => CASE 11 : PASS (48/48 diem dung)
+
+[CASE 12] normal rm = dyn, frm = rtz: 24 cap ngau nhien
+  => CASE 12 : PASS (48/48 diem dung)
+
+[CASE 13] normal rm = dyn, frm = rdn: 24 cap ngau nhien
+  => CASE 13 : PASS (48/48 diem dung)
+
+[CASE 14] normal rm = dyn, frm = rup: 24 cap ngau nhien
+  => CASE 14 : PASS (48/48 diem dung)
+
+[CASE 15] normal rm = dyn, frm = rmm: 24 cap ngau nhien
+  => CASE 15 : PASS (48/48 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 16 / 16
+KET QUA             : PASS

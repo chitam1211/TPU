@@ -1,0 +1,29 @@
+==========================================================================================
+Test       : jalr   (scenario rv32if_insn)   RV32I nhay gian tiep (I-type)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : jalr rd, imm(rs1)
+Tuong ung  : Verify/rv32if/ctest/tests/jalr/test.c (gen_rv32if_ctests.py)
+Noi dung   : rd = pc + 4; pc = (rs1 + sext(imm)) & ~1
+Ket thuc   : CYCLES 231, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000040, IRQ_STATUS 0x1
+Mo phong   : CYCLES 231 -> KHOP
+==========================================================================================
+[CASE 01] normal dich = rs1 + imm voi imm 0, 12, -16, 2047, -2048; link - pc(auipc) = 8
+  => CASE 01 : PASS (5/5 diem dung)
+
+[CASE 02] edge   dich le (rs1 + imm co bit 0 = 1): bit 0 bi xoa
+  => CASE 02 : PASS (2/2 diem dung)
+
+[CASE 03] edge   rd = rs1: dich tinh tu rs1 CU
+  => CASE 03 : PASS (1/1 diem dung)
+
+[CASE 04] edge   jalr x0 (ret): khong ghi link
+  => CASE 04 : PASS (1/1 diem dung)
+
+[CASE 05] edge   rs1 vua tinh o lenh truoc (forwarding vao dich nhay)
+  => CASE 05 : PASS (1/1 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 6 / 6
+KET QUA             : PASS

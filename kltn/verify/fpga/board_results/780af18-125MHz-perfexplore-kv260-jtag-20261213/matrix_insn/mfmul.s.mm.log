@@ -1,0 +1,48 @@
+==========================================================================================
+Test       : mfmul.s.mm   (scenario matrix_insn)   Element-wise floating-point (FP32, matrix-matrix)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : mfmul.s.mm md, ms2, ms1
+Tuong ung  : Verify/matrix/sv/mfmul.s.mm/ (testbench SV) - Verify/matrix/ctest/tests/mfmul.s.mm/test.c
+Ket thuc   : CYCLES 14179, EXIT_CODE 1, MDONE_CNT 220, STATUS 0x2b, PC 0x00000040, IRQ_STATUS 0x1
+Mo phong   : CYCLES 14179 -> KHOP
+==========================================================================================
+[CASE 01] normal tile 4x4, so FP32 de doc
+    chu ky  mfmul.s.mm acc0, acc1, acc2                  EX  102   core  100
+  => CASE 01 : PASS (128/128 diem dung)
+
+[CASE 02] normal tile 4x4, so FP32 ngau nhien (lam tron RNE)
+    chu ky  mfmul.s.mm acc1, acc2, acc3                  EX  102   core  100
+  => CASE 02 : PASS (128/128 diem dung)
+
+[CASE 03] normal tile chua day M=2 N=3; ngoai tile agnostic
+    chu ky  mfmul.s.mm acc0, acc1, acc2                  EX   42   core   40
+  => CASE 03 : PASS (128/128 diem dung)
+
+[CASE 04] edge   gia tri dac biet: +-0, +-inf, qNaN, sNaN, FLT_MAX, subnormal
+    chu ky  mfmul.s.mm acc0, acc1, acc2                  EX  102   core  100
+  => CASE 04 : PASS (128/128 diem dung)
+
+[CASE 05] edge   lam tron hoa (tie-to-even), tran so, underflow ve subnormal/0, triet tieu -> +0
+    chu ky  mfmul.s.mm acc3, acc1, acc2                  EX  102   core  100
+  => CASE 05 : PASS (128/128 diem dung)
+
+[CASE 06] edge   trung thanh ghi md = ms1 = ms2 (acc3 OP acc3)
+    chu ky  mfmul.s.mm acc3, acc3, acc3                  EX  102   core  100
+  => CASE 06 : PASS (128/128 diem dung)
+
+[CASE 07] edge   tile rong mtilem = 0
+    chu ky  mfmul.s.mm acc0, acc1, acc2                  EX    6   core    4
+  => CASE 07 : PASS (128/128 diem dung)
+
+[CASE 08] edge   cau hinh vuot gioi han M=6 N=5 -> illegal, khong ghi md (proposal 5.5.2)
+    chu ky  mfmul.s.mm acc0, acc1, acc2                  EX    6   core    4
+  => CASE 08 : PASS (128/128 diem dung)
+
+[CASE 09] edge   dang .mv.i (imm3 = 0) cua lenh FP chua ho tro -> phai bi bo qua
+  => CASE 09 : PASS (128/128 diem dung)
+
+[CASE 10] edge   FP16 (s_size = d_size = 01) chua ho tro -> phai bi bo qua
+  => CASE 10 : PASS (128/128 diem dung)
+
+So case PASS / tong : 10 / 10
+KET QUA             : PASS

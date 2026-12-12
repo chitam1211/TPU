@@ -1,0 +1,25 @@
+==========================================================================================
+Test       : fp32_mac_07   (scenario random)   Ngau nhien nhom fp32_mac, 200 lenh (seed 0x878ccb15): mfmacc.s + load / store tile 32 bit + lenh FPU scalar (FPU <-> core ma tran)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Tuong ung  : Verify/fpga/tools/gen_random.py (nhom fp32_mac, seed 0x878ccb15, golden ISS gen_system.py)
+Noi dung   : nhom fp32_mac - mfmacc.s + load / store tile 32 bit + lenh FPU scalar (FPU <-> core ma tran); lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 114 lenh ma tran da chay, 313 lenh da chay
+Ket thuc   : CYCLES 4055, EXIT_CODE 1, MDONE_CNT 114, STATUS 0x2b, PC 0x000005fc, IRQ_STATUS 0x1
+Mo phong   : CYCLES 4055 -> KHOP
+==========================================================================================
+[CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (31/31 diem dung)
+
+[CASE FPR] state  FPR chuong trinh da ghi (luu ra 0x680..)
+  => CASE FPR : PASS (31/31 diem dung)
+
+[CASE DMEM] state  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)
+  => CASE DMEM : PASS (235/235 diem dung)
+
+[CASE MREG] state  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)
+  => CASE MREG : PASS (31/31 diem dung)
+
+[CASE CSR] state  CSR tile + so lenh ma tran da xong
+  => CASE CSR : PASS (4/4 diem dung)
+
+So case PASS / tong : 5 / 5
+KET QUA             : PASS

@@ -1,0 +1,25 @@
+==========================================================================================
+Test       : t06_gemm_fp32   (scenario system)   GEMM FP32 4x4x4 (mfmacc.s) + mfadd.s.mm + lenh F
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Tuong ung  : Verify/system/tb_top/tb_top.sv T06
+Noi dung   : mlae32/mlbe32/mzero/mfmacc.s/mfadd.s.mm/msce32, ket qua dung tiep bang flw/fadd.s/fsw/fcvt.w.s
+Ket thuc   : CYCLES 435, EXIT_CODE 1, MDONE_CNT 10, STATUS 0x2b, PC 0x00000174, IRQ_STATUS 0x1
+Mo phong   : CYCLES 435 -> KHOP
+==========================================================================================
+[CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (31/31 diem dung)
+
+[CASE FPR] state  FPR chuong trinh da ghi (luu ra 0x680..)
+  => CASE FPR : PASS (3/3 diem dung)
+
+[CASE DMEM] state  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)
+  => CASE DMEM : PASS (256/256 diem dung)
+
+[CASE MREG] state  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)
+  => CASE MREG : PASS (128/128 diem dung)
+
+[CASE CSR] state  CSR tile + so lenh ma tran da xong
+  => CASE CSR : PASS (4/4 diem dung)
+
+So case PASS / tong : 5 / 5
+KET QUA             : PASS

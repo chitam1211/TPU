@@ -1,0 +1,26 @@
+==========================================================================================
+Test       : lbu   (scenario rv32if_insn)   RV32I nap tu bo nho
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : lbu rd, imm(rs1)
+Tuong ung  : Verify/rv32if/ctest/tests/lbu/test.c (gen_rv32if_ctests.py)
+Noi dung   : rd = zext(mem[rs1 + sext(imm)], 1 byte)
+Ket thuc   : CYCLES 547, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000040, IRQ_STATUS 0x1
+Mo phong   : CYCLES 547 -> KHOP
+==========================================================================================
+[CASE 01] normal moi vi tri 1 byte trong 32 byte mau (bit dau 0/1 o moi byte), imm thay doi (ca 2047, -2048)
+  => CASE 01 : PASS (32/32 diem dung)
+
+[CASE 02] edge   rd = x0: khong ghi
+  => CASE 02 : PASS (1/1 diem dung)
+
+[CASE 03] edge   dung ket qua ngay lenh sau (load-use: stall + forwarding)
+  => CASE 03 : PASS (2/2 diem dung)
+
+[CASE 04] edge   rs1 = rd (ghi de chinh thanh ghi dia chi)
+  => CASE 04 : PASS (1/1 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 5 / 5
+KET QUA             : PASS

@@ -1,0 +1,29 @@
+==========================================================================================
+Test       : jal   (scenario rv32if_insn)   RV32I nhay vo dieu kien (J-type)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : jal rd, offset
+Tuong ung  : Verify/rv32if/ctest/tests/jal/test.c (gen_rv32if_ctests.py)
+Noi dung   : rd = pc + 4; pc = pc + offset
+Ket thuc   : CYCLES 139, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000003c, IRQ_STATUS 0x1
+Mo phong   : CYCLES 139 -> KHOP
+==========================================================================================
+[CASE 01] normal jal toi: link - pc(auipc truoc do) = 8, lenh bi nhay qua khong chay
+  => CASE 01 : PASS (1/1 diem dung)
+
+[CASE 02] normal jal lui (offset am)
+  => CASE 02 : PASS (1/1 diem dung)
+
+[CASE 03] edge   offset lon +4004 byte (bit 11, 12 cua imm), 1000 lenh 'li t0,0' o giua
+  => CASE 03 : PASS (1/1 diem dung)
+
+[CASE 04] edge   jal x0 (j): khong ghi link
+  => CASE 04 : PASS (1/1 diem dung)
+
+[CASE 05] edge   dung link ngay sau jal (phu thuoc WB->EX)
+  => CASE 05 : PASS (1/1 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 6 / 6
+KET QUA             : PASS

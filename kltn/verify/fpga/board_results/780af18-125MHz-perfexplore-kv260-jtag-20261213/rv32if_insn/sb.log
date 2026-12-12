@@ -1,0 +1,20 @@
+==========================================================================================
+Test       : sb   (scenario rv32if_insn)   RV32I ghi bo nho
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : sb rs2, imm(rs1)
+Tuong ung  : Verify/rv32if/ctest/tests/sb/test.c (gen_rv32if_ctests.py)
+Noi dung   : mem[rs1 + sext(imm)] = rs2[7:0]; cac byte khac khong doi
+Ket thuc   : CYCLES 1576, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000040, IRQ_STATUS 0x1
+Mo phong   : CYCLES 1576 -> KHOP
+==========================================================================================
+[CASE 01] normal ghi vao moi vi tri trong 16 byte (nen 0xA5), kiem tra ca 16 byte: dung byte, khong lan sang byte khac
+  => CASE 01 : PASS (64/64 diem dung)
+
+[CASE 02] edge   ghi roi doc ngay (lw sau store cung dia chi), 2 store lien tiep chong nhau, ghi x0
+  => CASE 02 : PASS (3/3 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 3 / 3
+KET QUA             : PASS

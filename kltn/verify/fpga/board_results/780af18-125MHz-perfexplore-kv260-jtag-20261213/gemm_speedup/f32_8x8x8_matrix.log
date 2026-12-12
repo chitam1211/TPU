@@ -1,0 +1,12 @@
+==========================================================================================
+Test       : f32_8x8x8_matrix   (scenario gemm_speedup)   GEMM f32 8x8x8, co core ma tran (matmul.c, lenh ma tran qua CV-X-IF)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Tuong ung  : kltn/sw/matrix/matmul.c + Verify/system/bench/run_bench.py
+Ket thuc   : CYCLES 1234, EXIT_CODE 1, MDONE_CNT 48, STATUS 0x2b, PC 0x00000020, IRQ_STATUS 0x1
+Mo phong   : CYCLES 1234 -> KHOP
+==========================================================================================
+[CASE C] normal ma tran ket qua C 8x8 (f32, so tung bit)
+  => CASE C : PASS (64/64 diem dung)
+
+So case PASS / tong : 1 / 1
+KET QUA             : PASS

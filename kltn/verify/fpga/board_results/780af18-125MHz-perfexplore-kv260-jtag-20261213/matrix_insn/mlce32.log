@@ -1,0 +1,58 @@
+==========================================================================================
+Test       : mlce32   (scenario matrix_insn)   Load/Store tile (load, ma tran C, e32)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : mlce32 md, (rs1), rs2
+Tuong ung  : Verify/matrix/sv/mlce32/ (testbench SV) - Verify/matrix/ctest/tests/mlce32/test.c
+Ket thuc   : CYCLES 17395, EXIT_CODE 1, MDONE_CNT 323, STATUS 0x2b, PC 0x00000040, IRQ_STATUS 0x1
+Mo phong   : CYCLES 17395 -> KHOP
+==========================================================================================
+[CASE 01] normal tile day du: M=4, N=4, base=+0x100, stride=16
+    chu ky  mlce32 acc0, (t0), t1 - base +0x100, stride  EX   23   core   21
+  => CASE 01 : PASS (128/128 diem dung)
+
+[CASE 02] normal stride = 32 (giua cac hang co khoang trong), base=+0x200
+    chu ky  mlce32 acc0, (t0), t1 - base +0x200, stride  EX   23   core   21
+  => CASE 02 : PASS (128/128 diem dung)
+
+[CASE 03] normal tile chua day: M=3, N=3, base=+0x340, stride=24
+    chu ky  mlce32 acc0, (t0), t1 - base +0x340, stride  EX   16   core   14
+  => CASE 03 : PASS (128/128 diem dung)
+
+[CASE 04] edge   N=1: moi hang chi 1 phan tu 32-bit
+    chu ky  mlce32 acc0, (t0), t1 - base +0x400, stride  EX   11   core    9
+  => CASE 04 : PASS (128/128 diem dung)
+
+[CASE 05] edge   M=1, N=2: tile 1 hang x 2 phan tu
+    chu ky  mlce32 acc0, (t0), t1 - base +0x480, stride  EX    9   core    7
+  => CASE 05 : PASS (128/128 diem dung)
+
+[CASE 06] edge   stride = 0: moi hang dung chung 1 dia chi
+    chu ky  mlce32 acc0, (t0), t1 - base +0x500, stride  EX   23   core   21
+  => CASE 06 : PASS (128/128 diem dung)
+
+[CASE 07] edge   base o cuoi vung 2 KB: +0x7C0..+0x7FF
+    chu ky  mlce32 acc0, (t0), t1 - base +0x7C0, stride  EX   23   core   21
+  => CASE 07 : PASS (128/128 diem dung)
+
+[CASE 08] edge   M = 0: tile rong -> khong truyen du lieu
+    chu ky  mlce32 acc0, (t0), t1 - base +0x100, stride  EX    6   core    4
+  => CASE 08 : PASS (128/128 diem dung)
+
+[CASE 09] edge   N = 0: hang rong -> khong truyen du lieu
+    chu ky  mlce32 acc0, (t0), t1 - base +0x100, stride  EX    6   core    4
+  => CASE 09 : PASS (128/128 diem dung)
+
+[CASE 10] edge   vuot gioi han M=9 -> illegal, khong truyen du lieu
+    chu ky  mlce32 acc0, (t0), t1 - base +0x600, stride  EX    6   core    4
+  => CASE 10 : PASS (128/128 diem dung)
+
+[CASE 11] edge   thanh ghi chi so lon nhat acc3, thanh ghi khac giu nguyen
+    chu ky  mlce32 acc3, (t0), t1 - base +0x700, stride  EX   23   core   21
+  => CASE 11 : PASS (128/128 diem dung)
+
+[CASE 12] edge   do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua
+    chu ky  mlce32 acc0, (t0), t1 [d_size=1] - base +0x1 EX    1   core    0   (coprocessor tu choi)
+  => CASE 12 : PASS (128/128 diem dung)
+
+So case PASS / tong : 12 / 12
+KET QUA             : PASS

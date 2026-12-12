@@ -1,0 +1,29 @@
+==========================================================================================
+Test       : sub   (scenario rv32if_insn)   RV32I tinh toan thanh ghi - thanh ghi (R-type)
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Cu phap    : sub rd, rs1, rs2
+Tuong ung  : Verify/rv32if/ctest/tests/sub/test.c (gen_rv32if_ctests.py)
+Noi dung   : rd = rs1 - rs2 (wrap 32 bit)
+Ket thuc   : CYCLES 8390, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000038, IRQ_STATUS 0x1
+Mo phong   : CYCLES 8390 -> KHOP
+==========================================================================================
+[CASE 01] normal bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)
+  => CASE 01 : PASS (256/256 diem dung)
+
+[CASE 02] normal 64 cap ngau nhien
+  => CASE 02 : PASS (64/64 diem dung)
+
+[CASE 03] edge   rd = rs1 = rs2 (cung 1 thanh ghi t0)
+  => CASE 03 : PASS (16/16 diem dung)
+
+[CASE 04] edge   rd = x0: ket qua bi bo, x0 van = 0
+  => CASE 04 : PASS (16/16 diem dung)
+
+[CASE 05] edge   3 lenh phu thuoc lien tiep (forwarding EX->EX, MEM->EX), toan hang dao vi tri
+  => CASE 05 : PASS (24/24 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 6 / 6
+KET QUA             : PASS
