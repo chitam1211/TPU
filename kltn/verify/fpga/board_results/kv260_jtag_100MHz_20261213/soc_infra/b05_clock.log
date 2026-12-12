@@ -1,0 +1,13 @@
+==========================================================================================
+Test       : b05_clock   (scenario soc_infra)   Tan so pl_clk0 tren board (CYCLES / thoi gian thuc)
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Tuong ung  : Verify/fpga/tools/gen_board.py (mo ta thanh ghi: kltn/rtl/core_matrix_xif/rv32if_xif_soc.v)
+Noi dung   : watchdog 200000000 chu ky (~2 s o 100 MHz) tren vong lap vo han, PS do thoi gian bang time.perf_counter
+Ket thuc   : CYCLES 200583325, EXIT_CODE 0, MDONE_CNT 0, STATUS 0x10, PC 0x00000000, IRQ_STATUS 0x0
+Mo phong   : CYCLES 0 (khong so: phu thuoc thoi diem PS thao tac)
+==========================================================================================
+[CASE CLK] board  tan so pl_clk0 = MAX_CYCLES / thoi gian tu RUN = 1 toi IRQ_STATUS timeout (chi do tren board)
+  => CASE CLK : PASS (1/1 diem dung)
+
+So case PASS / tong : 1 / 1
+KET QUA             : PASS

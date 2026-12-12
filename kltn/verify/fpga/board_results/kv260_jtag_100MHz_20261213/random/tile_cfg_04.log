@@ -1,0 +1,25 @@
+==========================================================================================
+Test       : tile_cfg_04   (scenario random)   Ngau nhien nhom tile_cfg, 200 lenh (seed 0x878d2d9e): msettile vuot gioi han / = 0 / gia tri la, mrelease: lenh illegal khong ghi
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Tuong ung  : Verify/fpga/tools/gen_random.py (nhom tile_cfg, seed 0x878d2d9e, golden ISS gen_system.py)
+Noi dung   : nhom tile_cfg - msettile vuot gioi han / = 0 / gia tri la, mrelease: lenh illegal khong ghi; lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 113 lenh ma tran da chay, 322 lenh da chay
+Ket thuc   : CYCLES 1776, EXIT_CODE 1, MDONE_CNT 113, STATUS 0x2b, PC 0x00000644, IRQ_STATUS 0x1
+Mo phong   : CYCLES 1776 -> KHOP
+==========================================================================================
+[CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (29/29 diem dung)
+
+[CASE FPR] state  FPR chuong trinh da ghi (luu ra 0x680..)
+  => CASE FPR : PASS (32/32 diem dung)
+
+[CASE DMEM] state  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)
+  => CASE DMEM : PASS (256/256 diem dung)
+
+[CASE MREG] state  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)
+  => CASE MREG : PASS (60/60 diem dung)
+
+[CASE CSR] state  CSR tile + so lenh ma tran da xong
+  => CASE CSR : PASS (4/4 diem dung)
+
+So case PASS / tong : 5 / 5
+KET QUA             : PASS

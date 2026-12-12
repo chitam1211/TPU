@@ -1,0 +1,20 @@
+==========================================================================================
+Test       : b01_regs   (scenario soc_infra)   Khoi thanh ghi AXI4-Lite qua SmartConnect, RUN / IRQ_STATUS / chan irq
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Tuong ung  : Verify/fpga/tools/gen_board.py (mo ta thanh ghi: kltn/rtl/core_matrix_xif/rv32if_xif_soc.v)
+Noi dung   : PS doc / ghi 16 thanh ghi va offset ngoai pham vi khi core trong reset, roi chay 1 chuong trinh ngan bang hoi vong IRQ_STATUS, xoa tung bit (W1C), dung, chay lai khong nap lai
+Ket thuc   : CYCLES 136, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000110, IRQ_STATUS 0x0
+Mo phong   : CYCLES 136 (khong so: phu thuoc thoi diem PS thao tac)
+==========================================================================================
+[CASE REG] board  ID, CONFIG, gia tri khi core trong reset, doc lai thanh ghi RW, RO bo qua ghi, offset >= 0x40 doc 0
+  => CASE REG : PASS (21/21 diem dung)
+
+[CASE RUN] board  RUN 0 -> 1, IRQ_STATUS done (W1C tung bit), STATUS giu exit sau RUN = 0, chay lai khong nap lai
+  => CASE RUN : PASS (14/14 diem dung)
+
+[CASE IRQ_PIN] board  chan irq -> pl_ps_irq0: muc cao khi IRQ_STATUS & IRQ_EN != 0
+    SKIP: board JTAG (pl_clk0 100.00 MHz) khong doc duoc gia tri cua case nay (khong tinh la loi)
+  => CASE IRQ_PIN : SKIP (4/4 diem dung)
+
+So case PASS / tong : 2 / 3  (SKIP 1)
+KET QUA             : PASS

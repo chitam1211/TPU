@@ -1,0 +1,22 @@
+==========================================================================================
+Test       : t07_tiled_k64   (scenario system)   GEMM int8 K = 64 (4 khoi K = 16 trong vong lap) + madd/mdupw/mmovw.m.x
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Tuong ung  : Verify/system/tb_top/tb_top.sv T07
+Noi dung   : nhanh quanh lenh ma tran, mmacc tich luy qua 4 vong, madd.w.mm, mdupw.m.x, mmovw.m.x
+Ket thuc   : CYCLES 833, EXIT_CODE 1, MDONE_CNT 21, STATUS 0x2b, PC 0x00000194, IRQ_STATUS 0x1
+Mo phong   : CYCLES 833 -> KHOP
+==========================================================================================
+[CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (31/31 diem dung)
+
+[CASE DMEM] state  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)
+  => CASE DMEM : PASS (256/256 diem dung)
+
+[CASE MREG] state  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)
+  => CASE MREG : PASS (128/128 diem dung)
+
+[CASE CSR] state  CSR tile + so lenh ma tran da xong
+  => CASE CSR : PASS (4/4 diem dung)
+
+So case PASS / tong : 4 / 4
+KET QUA             : PASS

@@ -1,0 +1,25 @@
+==========================================================================================
+Test       : ew_00   (scenario random)   Ngau nhien nhom ew, 200 lenh (seed 0x878ce6ad): element-wise int / FP (.mm, .mv.i), mmov, slide, mdupw, mzero, mmovw.m.x
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Tuong ung  : Verify/fpga/tools/gen_random.py (nhom ew, seed 0x878ce6ad, golden ISS gen_system.py)
+Noi dung   : nhom ew - element-wise int / FP (.mm, .mv.i), mmov, slide, mdupw, mzero, mmovw.m.x; lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 123 lenh ma tran da chay, 308 lenh da chay
+Ket thuc   : CYCLES 4386, EXIT_CODE 1, MDONE_CNT 123, STATUS 0x2b, PC 0x00000608, IRQ_STATUS 0x1
+Mo phong   : CYCLES 4386 -> KHOP
+==========================================================================================
+[CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (31/31 diem dung)
+
+[CASE FPR] state  FPR chuong trinh da ghi (luu ra 0x680..)
+  => CASE FPR : PASS (32/32 diem dung)
+
+[CASE DMEM] state  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)
+  => CASE DMEM : PASS (256/256 diem dung)
+
+[CASE MREG] state  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)
+  => CASE MREG : PASS (62/62 diem dung)
+
+[CASE CSR] state  CSR tile + so lenh ma tran da xong
+  => CASE CSR : PASS (4/4 diem dung)
+
+So case PASS / tong : 5 / 5
+KET QUA             : PASS

@@ -1,0 +1,38 @@
+==========================================================================================
+Test       : msettileni   (scenario matrix_insn)   Configuration
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Cu phap    : msettileni uimm10
+Tuong ung  : Verify/matrix/sv/msettileni/ (testbench SV) - Verify/matrix/ctest/tests/msettileni/test.c
+Ket thuc   : CYCLES 13354, EXIT_CODE 1, MDONE_CNT 175, STATUS 0x2b, PC 0x00000038, IRQ_STATUS 0x1
+Mo phong   : CYCLES 13354 -> KHOP
+==========================================================================================
+[CASE 01] normal imm = 4 (0x4): gia tri lon nhat hop le
+    chu ky  msettileni 4                                 EX    4   core    2
+  => CASE 01 : PASS (160/160 diem dung)
+
+[CASE 02] normal imm = 2 (0x2): gia tri 2
+    chu ky  msettileni 2                                 EX    4   core    2
+  => CASE 02 : PASS (160/160 diem dung)
+
+[CASE 03] normal imm = 1 (0x1): gia tri 1
+    chu ky  msettileni 1                                 EX    4   core    2
+  => CASE 03 : PASS (160/160 diem dung)
+
+[CASE 04] edge   imm = 0 (0x0): gia tri 0 (tile rong)
+    chu ky  msettileni 0                                 EX    4   core    2
+  => CASE 04 : PASS (160/160 diem dung)
+
+[CASE 05] edge   imm = 5 (0x5): vuot gioi han -> CSR giu 5, lenh dung tile la illegal
+    chu ky  msettileni 5                                 EX    4   core    2
+  => CASE 05 : PASS (160/160 diem dung)
+
+[CASE 06] edge   imm = 1023 (0x3FF): uimm10 lon nhat (1023)
+    chu ky  msettileni 1023                              EX    4   core    2
+  => CASE 06 : PASS (160/160 diem dung)
+
+[CASE 07] edge   imm = 7 (0x7): gia tri 7 (vuot gioi han)
+    chu ky  msettileni 7                                 EX    4   core    2
+  => CASE 07 : PASS (160/160 diem dung)
+
+So case PASS / tong : 7 / 7
+KET QUA             : PASS

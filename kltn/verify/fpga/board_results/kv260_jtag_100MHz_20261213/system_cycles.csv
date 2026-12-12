@@ -1,0 +1,153 @@
+chuong_trinh,lan_chay,pc,lenh,t_vao_EX,EX_chu_ky,core_chu_ky,accepted
+sys58,1,0x0064,msettilemi 4,28,4,2,1
+sys58,1,0x0068,msettileni 4,32,4,2,1
+sys58,1,0x006c,msettileki 16,36,4,2,1
+sys58,1,0x0070,"mlae8  tr0, (x1), x2",40,23,21,1
+sys58,1,0x0074,"mlbe8  tr1, (x3), x2",63,23,21,1
+sys58,1,0x0078,"mlce32 acc0, (x4), x2",86,23,21,1
+sys58,1,0x007c,"mmacc.w.b   acc0, tr1, tr0",109,77,75,1
+sys58,1,0x0080,"mmaccu.w.b  acc1, tr1, tr0",186,77,75,1
+sys58,1,0x0084,"mmaccus.w.b acc2, tr1, tr0",263,77,75,1
+sys58,1,0x0088,"mmaccsu.w.b acc3, tr1, tr0",340,77,75,1
+sys58,1,0x008c,"msce32 acc0, (x9), x2",417,22,20,1
+sys58,1,0x0090,"msae8  tr0, (x10), x2",439,22,20,1
+sys58,1,0x0094,"msbe8  tr1, (x11), x2",461,22,20,1
+sys58,1,0x0098,"madd.w.mm acc1, acc0, acc3",483,54,52,1
+sys58,1,0x009c,"msub.w.mm acc2, acc1, acc0",537,54,52,1
+sys58,1,0x00a0,"mmul.w.mm acc3, acc2, acc1",591,54,52,1
+sys58,1,0x00a4,"mmulh.w.mm acc1, acc3, acc0",645,54,52,1
+sys58,1,0x00a8,"mmax.w.mm acc2, acc1, acc3",699,54,52,1
+sys58,1,0x00ac,"mumax.w.mm acc3, acc2, acc0",753,54,52,1
+sys58,1,0x00b0,"mmin.w.mm acc1, acc3, acc2",807,54,52,1
+sys58,1,0x00b4,"mumin.w.mm acc2, acc1, acc0",861,54,52,1
+sys58,1,0x00b8,"msrl.w.mm acc3, acc0, acc2",915,54,52,1
+sys58,1,0x00bc,"msll.w.mm acc1, acc3, acc0",969,54,52,1
+sys58,1,0x00c0,"msra.w.mm acc2, acc0, acc1",1023,54,52,1
+sys58,1,0x00c4,"madd.w.mv.i acc3, acc2, acc1[0]",1077,58,56,1
+sys58,1,0x00c8,"msub.w.mv.i acc1, acc3, acc0[1]",1135,58,56,1
+sys58,1,0x00cc,"mmul.w.mv.i acc2, acc1, acc3[2]",1193,58,56,1
+sys58,1,0x00d0,"mmulh.w.mv.i acc3, acc0, acc2[3]",1251,58,56,1
+sys58,1,0x00d4,"mmax.w.mv.i acc1, acc3, acc2[0]",1309,58,56,1
+sys58,1,0x00d8,"mumax.w.mv.i acc2, acc1, acc0[1]",1367,58,56,1
+sys58,1,0x00dc,"mmin.w.mv.i acc3, acc2, acc1[2]",1425,58,56,1
+sys58,1,0x00e0,"mumin.w.mv.i acc1, acc0, acc3[3]",1483,58,56,1
+sys58,1,0x00e4,"msrl.w.mv.i acc2, acc1, acc0[0]",1541,58,56,1
+sys58,1,0x00e8,"msll.w.mv.i acc3, acc2, acc1[1]",1599,58,56,1
+sys58,1,0x00ec,"msra.w.mv.i acc1, acc3, acc2[2]",1657,58,56,1
+sys58,1,0x00f0,"msce32 acc1, (x12), x2",1715,22,20,1
+sys58,1,0x00f4,"mmov.mm tr2, acc1",1737,22,20,1
+sys58,1,0x00f8,"mmovw.x.m x21, acc3, x18   # x21 = acc3[2][1]",1759,7,5,1
+sys58,1,0x00fc,"mmovw.m.x tr2, x17, x16    # tr2[0][3] = 0x12345678",1766,7,5,1
+sys58,1,0x0100,"mdupw.m.x tr3, x15         # tr3[*][*] = -7",1773,23,21,1
+sys58,1,0x0104,"mrslidedown tr3, tr2, 1",1796,38,36,1
+sys58,1,0x0108,"mrslideup acc0, acc1, 2",1834,38,36,1
+sys58,1,0x010c,"mcslidedown.w acc2, acc3, 1",1872,38,36,1
+sys58,1,0x0110,"mcslideup.w tr3, tr2, 3",1910,38,36,1
+sys58,1,0x0114,mzero acc3,1948,22,20,1
+sys58,1,0x0140,"msae32 tr2, (x13), x2",1981,6,4,1
+sys58,1,0x0144,msettileki 4,1987,4,2,1
+sys58,1,0x0148,"mlae32 tr0, (x5), x2",1991,23,21,1
+sys58,1,0x014c,"mlbe32 tr1, (x6), x2",2014,23,21,1
+sys58,1,0x0150,"mlce32 acc0, (x7), x2",2037,23,21,1
+sys58,1,0x0154,"mfmacc.s acc0, tr1, tr0",2060,46,44,1
+sys58,1,0x0158,"mlce32 acc1, (x5), x2",2106,23,21,1
+sys58,1,0x015c,"mfadd.s.mm acc2, acc0, acc1",2129,102,100,1
+sys58,1,0x0160,"mfsub.s.mm acc3, acc0, acc1",2231,102,100,1
+sys58,1,0x0164,"mfmul.s.mm acc1, acc2, acc3",2333,102,100,1
+sys58,1,0x0168,"mfmax.s.mm acc2, acc1, acc0",2435,54,52,1
+sys58,1,0x016c,"mfmin.s.mm acc3, acc1, acc0",2489,54,52,1
+sys58,1,0x0170,"msce32 acc0, (x14), x2",2543,22,20,1
+sys58,1,0x0174,"msbe32 tr1, (x20), x2",2565,22,20,1
+sys58,1,0x0178,msettilem x16           # M = 3,2587,4,2,1
+sys58,1,0x017c,msettilen x19           # N = 2,2591,4,2,1
+sys58,1,0x0180,msettilek x25           # mtilek = 0xFFFFF000,2595,4,2,1
+sys58,1,0x0184,"mmacc.w.b acc3, tr1, tr0 # K > 16 -> illegal, khong ghi acc3",2599,6,4,1
+sys58,1,0x0188,"madd.w.mm acc2, acc3, acc0 # tile 3x2",2605,24,22,1
+sys58,1,0x018c,"msce32 acc3, (x8), x2  # 3 hang x 2 word",2629,12,10,1
+sys58,1,0x0190,mrelease,2641,4,2,1
+sys58,1,0x01cc,"madd.w.mm acc1, acc1, acc0 # lan 1",2662,24,22,1
+sys58,1,0x01d0,"madd.w.mm acc1, acc1, acc0 # lan 2 (giong het)",2686,24,22,1
+t05_gemm_int8,1,0x0028,msettilem x15           # dang thanh ghi,13,4,2,1
+t05_gemm_int8,1,0x002c,msettileni 4,17,4,2,1
+t05_gemm_int8,1,0x0030,msettileki 16,21,4,2,1
+t05_gemm_int8,1,0x0034,"mlae8  tr0, (x10), x14",25,23,21,1
+t05_gemm_int8,1,0x0038,"mlbe8  tr1, (x11), x14",48,23,21,1
+t05_gemm_int8,1,0x003c,"mlce32 acc0, (x12), x14",71,23,21,1
+t05_gemm_int8,1,0x0040,"mmacc.w.b acc0, tr1, tr0",94,77,75,1
+t05_gemm_int8,1,0x0044,"msce32 acc0, (x13), x14",171,22,20,1
+t05_gemm_int8,1,0x0050,"mmovw.x.m x22, acc0, x21  # acc0[1][2]",196,7,5,1
+t06_gemm_fp32,1,0x001c,msettilemi 4,10,4,2,1
+t06_gemm_fp32,1,0x0020,msettileni 4,14,4,2,1
+t06_gemm_fp32,1,0x0024,msettileki 4,18,4,2,1
+t06_gemm_fp32,1,0x0028,"mlae32 tr2, (x10), x14",22,23,21,1
+t06_gemm_fp32,1,0x002c,"mlbe32 tr3, (x11), x14",45,23,21,1
+t06_gemm_fp32,1,0x0030,mzero acc1,68,22,20,1
+t06_gemm_fp32,1,0x0034,"mfmacc.s acc1, tr3, tr2",90,46,44,1
+t06_gemm_fp32,1,0x0038,"mfadd.s.mm acc2, acc1, acc1",136,102,100,1
+t06_gemm_fp32,1,0x003c,"msce32 acc1, (x13), x14",238,22,20,1
+t06_gemm_fp32,1,0x0048,"msce32 acc2, (x15), x14",262,22,20,1
+t07_tiled_k64,1,0x0024,msettilemi 4,12,4,2,1
+t07_tiled_k64,1,0x0028,msettileni 4,16,4,2,1
+t07_tiled_k64,1,0x002c,msettileki 16,20,4,2,1
+t07_tiled_k64,1,0x0030,mzero acc0,24,22,20,1
+t07_tiled_k64,1,0x0038,"mlae8  tr0, (x10), x14",47,23,21,1
+t07_tiled_k64,1,0x003c,"mlbe8  tr1, (x11), x14",70,23,21,1
+t07_tiled_k64,1,0x0040,"mmacc.w.b acc0, tr1, tr0",93,77,75,1
+t07_tiled_k64,1,0x0038,"mlae8  tr0, (x10), x14",178,23,21,1
+t07_tiled_k64,1,0x003c,"mlbe8  tr1, (x11), x14",201,23,21,1
+t07_tiled_k64,1,0x0040,"mmacc.w.b acc0, tr1, tr0",224,77,75,1
+t07_tiled_k64,1,0x0038,"mlae8  tr0, (x10), x14",309,23,21,1
+t07_tiled_k64,1,0x003c,"mlbe8  tr1, (x11), x14",332,23,21,1
+t07_tiled_k64,1,0x0040,"mmacc.w.b acc0, tr1, tr0",355,77,75,1
+t07_tiled_k64,1,0x0038,"mlae8  tr0, (x10), x14",440,23,21,1
+t07_tiled_k64,1,0x003c,"mlbe8  tr1, (x11), x14",463,23,21,1
+t07_tiled_k64,1,0x0040,"mmacc.w.b acc0, tr1, tr0",486,77,75,1
+t07_tiled_k64,1,0x0054,"msce32 acc0, (x13), x16",567,22,20,1
+t07_tiled_k64,1,0x0058,"madd.w.mm acc1, acc0, acc0",589,54,52,1
+t07_tiled_k64,1,0x0064,"msce32 acc1, (x17), x16",645,22,20,1
+t07_tiled_k64,1,0x0070,"mdupw.m.x acc2, x18",669,23,21,1
+t07_tiled_k64,1,0x007c,"mmovw.m.x acc2, x20, x19  # acc2[2][1] = 77",694,7,5,1
+t08_host_mreg,1,0x0014,msettilemi 4,290,4,2,1
+t08_host_mreg,1,0x0018,msettileni 4,294,4,2,1
+t08_host_mreg,1,0x001c,msettileki 16,298,4,2,1
+t08_host_mreg,1,0x0020,mzero acc3,302,22,20,1
+t08_host_mreg,1,0x0024,"mmacc.w.b acc3, tr1, tr0",324,77,75,1
+t08_host_mreg,1,0x0028,"msce32 acc3, (x13), x14",401,22,20,1
+t09_reset,1,0x0028,msettilem x15           # dang thanh ghi,13,4,2,1
+t09_reset,1,0x002c,msettileni 4,17,4,2,1
+t09_reset,1,0x0030,msettileki 16,21,4,2,1
+t09_reset,1,0x0034,"mlae8  tr0, (x10), x14",25,23,21,1
+t09_reset,1,0x0038,"mlbe8  tr1, (x11), x14",48,23,21,1
+t09_reset,1,0x003c,"mlce32 acc0, (x12), x14",71,23,21,1
+t09_reset,2,0x0028,msettilem x15           # dang thanh ghi,13,4,2,1
+t09_reset,2,0x002c,msettileni 4,17,4,2,1
+t09_reset,2,0x0030,msettileki 16,21,4,2,1
+t09_reset,2,0x0034,"mlae8  tr0, (x10), x14",25,23,21,1
+t09_reset,2,0x0038,"mlbe8  tr1, (x11), x14",48,23,21,1
+t09_reset,2,0x003c,"mlce32 acc0, (x12), x14",71,23,21,1
+t09_reset,2,0x0040,"mmacc.w.b acc0, tr1, tr0",94,77,75,1
+t09_reset,2,0x0044,"msce32 acc0, (x13), x14",171,22,20,1
+t10_illegal,1,0x0024,msettilemi 4,12,4,2,1
+t10_illegal,1,0x0028,msettileni 4,16,4,2,1
+t10_illegal,1,0x002c,msettileki 16,20,4,2,1
+t10_illegal,1,0x0030,"mlae8  tr0, (x10), x14",24,23,21,1
+t10_illegal,1,0x0034,"mlbe8  tr1, (x11), x14",47,23,21,1
+t10_illegal,1,0x0038,mzero acc0,70,22,20,1
+t10_illegal,1,0x003c,"mmacc.w.b acc0, tr1, tr0",92,77,75,1
+t10_illegal,1,0x0040,"mmacc.w.b acc0, tr1, tr0  # giong het",169,77,75,1
+t10_illegal,1,0x0044,"msce32 acc0, (x13), x14",246,22,20,1
+t10_illegal,1,0x0048,msettilemi 5             # vuot gioi han,268,4,2,1
+t10_illegal,1,0x004c,"mmacc.w.b acc0, tr1, tr0  # illegal -> khong ghi",272,6,4,1
+t10_illegal,1,0x0050,"msce32 acc0, (x15), x14   # illegal -> khong ghi bo nho",278,6,4,1
+t10_illegal,1,0x0054,msettilemi 4,284,4,2,1
+t11_fpu_matrix,1,0x01b4,msettilemi 4,394,4,2,1
+t11_fpu_matrix,1,0x01b8,msettileni 4,398,4,2,1
+t11_fpu_matrix,1,0x01bc,msettileki 4,402,4,2,1
+t11_fpu_matrix,1,0x01c0,"mlae32 tr0, (x10), x14    # A vua duoc FPU ghi",406,23,21,1
+t11_fpu_matrix,1,0x01c4,"mlbe32 tr1, (x11), x14    # B vua duoc FPU ghi",429,23,21,1
+t11_fpu_matrix,1,0x01dc,mzero acc0,492,22,20,1
+t11_fpu_matrix,1,0x01e4,"mfmacc.s acc0, tr1, tr0",546,46,44,1
+t11_fpu_matrix,1,0x01ec,"mfmacc.s acc0, tr1, tr0   # cong don lan 2",600,46,44,1
+t11_fpu_matrix,1,0x0200,"mfadd.s.mm acc1, acc0, acc0",650,102,100,1
+t11_fpu_matrix,1,0x0208,"msce32 acc0, (x15), x14",784,22,20,1
+t11_fpu_matrix,1,0x023c,"msce32 acc1, (x16), x14",843,22,20,1

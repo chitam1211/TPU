@@ -1,0 +1,301 @@
+chuong_trinh,pc,lenh,t_vao_EX,EX_chu_ky,core_chu_ky,accepted
+x01_issue_reject,0x0004,msettilemi 4,4,4,2,1
+x01_issue_reject,0x0008,msettileni 4,8,4,2,1
+x01_issue_reject,0x000c,msettileki 4,12,4,2,1
+x01_issue_reject,0x0014,"mlae32 tr0, (x1), x2",17,23,21,1
+x01_issue_reject,0x001c,"mlbe32 tr1, (x1), x2",41,23,21,1
+x01_issue_reject,0x0024,"mlae32 tr2, (x1), x2",65,23,21,1
+x01_issue_reject,0x002c,"mlbe32 tr3, (x1), x2",89,23,21,1
+x01_issue_reject,0x0034,"mlce32 acc0, (x1), x2",113,23,21,1
+x01_issue_reject,0x003c,"mlce32 acc1, (x1), x2",137,23,21,1
+x01_issue_reject,0x0044,"mlce32 acc2, (x1), x2",161,23,21,1
+x01_issue_reject,0x004c,"mlce32 acc3, (x1), x2",185,23,21,1
+x01_issue_reject,0x0124,mrelease voi rd = x5                     # reserved -> coprocessor tu choi,261,1,0,0
+x01_issue_reject,0x0128,msettilemi 7 voi rd = x6                 # reserved -> coprocessor tu choi,262,1,0,0
+x01_issue_reject,0x012c,msettilek x9 voi [24:20] = 3             # reserved -> coprocessor tu choi,263,1,0,0
+x01_issue_reject,0x0130,cau hinh func4 = 4                       # reserved -> coprocessor tu choi,264,1,0,0
+x01_issue_reject,0x0134,mrelease voi [25:15] != 0                # reserved -> coprocessor tu choi,265,1,0,0
+x01_issue_reject,0x0138,msettileni 4             # hop le ngay sau lenh bi tu choi,266,4,2,1
+x01_issue_reject,0x013c,mlae16 tr2 (d_size = 01)                 # reserved -> coprocessor tu choi,270,1,0,0
+x01_issue_reject,0x0140,mlce8 acc1 (d_size = 00)                 # reserved -> coprocessor tu choi,271,1,0,0
+x01_issue_reject,0x0144,"msce8 acc0, (x30) (d_size = 00)          # reserved -> coprocessor tu choi",272,1,0,0
+x01_issue_reject,0x0148,"msae tr0, (x30) (d_size = 11)            # reserved -> coprocessor tu choi",273,1,0,0
+x01_issue_reject,0x014c,load tile func4 = 3                      # reserved -> coprocessor tu choi,274,1,0,0
+x01_issue_reject,0x0150,store tile func4 = 3                     # reserved -> coprocessor tu choi,275,1,0,0
+x01_issue_reject,0x0154,"madd.w.mm acc3, acc0, acc1   # hop le",276,54,52,1
+x01_issue_reject,0x0158,mmacc int4 (size_sup = 100)              # reserved -> coprocessor tu choi,330,1,0,0
+x01_issue_reject,0x015c,mmacc.w.b voi s_size = 10                # reserved -> coprocessor tu choi,331,1,0,0
+x01_issue_reject,0x0160,mmacc.w.b voi d_size = 00                # reserved -> coprocessor tu choi,332,1,0,0
+x01_issue_reject,0x0164,mfmacc voi size_sup = 001                # reserved -> coprocessor tu choi,333,1,0,0
+x01_issue_reject,0x0168,nhan ma tran func4 = 2                   # reserved -> coprocessor tu choi,334,1,0,0
+x01_issue_reject,0x016c,"mmacc.w.b acc1, tr1, tr0   # hop le: M = 4 (msettilemi 7 bi tu choi)",335,47,45,1
+x01_issue_reject,0x0170,mzero acc2 voi ms1 = 1                   # reserved -> coprocessor tu choi,382,1,0,0
+x01_issue_reject,0x0174,"mmov.mm tr3, acc1 voi d_size = 01        # reserved -> coprocessor tu choi",383,1,0,0
+x01_issue_reject,0x0178,"mmovw.x.m x7, acc0, x3 voi size = 01     # reserved -> coprocessor tu choi",384,1,0,0
+x01_issue_reject,0x017c,"mdupw.m.x tr3, x9 voi rs1 = x1           # reserved -> coprocessor tu choi",385,1,0,0
+x01_issue_reject,0x0180,"mrslidedown tr3, acc1 (khac bank)        # reserved -> coprocessor tu choi",386,1,0,0
+x01_issue_reject,0x0184,"mcslidedown.w acc3, tr1 (khac bank)      # reserved -> coprocessor tu choi",387,1,0,0
+x01_issue_reject,0x0188,misc func4 = 4                           # reserved -> coprocessor tu choi,388,1,0,0
+x01_issue_reject,0x018c,"mrslidedown tr3, tr2, 1   # hop le (cung bank)",389,38,36,1
+x01_issue_reject,0x0190,element-wise uop = 11                    # reserved -> coprocessor tu choi,427,1,0,0
+x01_issue_reject,0x0194,element-wise uop = 00                    # reserved -> coprocessor tu choi,428,1,0,0
+x01_issue_reject,0x0198,madd.w.mm voi s_size = 00                # reserved -> coprocessor tu choi,429,1,0,0
+x01_issue_reject,0x019c,element-wise int func4 = 11              # reserved -> coprocessor tu choi,430,1,0,0
+x01_issue_reject,0x01a0,mfadd.s.mv.i (FP chi co .mm)             # reserved -> coprocessor tu choi,431,1,0,0
+x01_issue_reject,0x01a4,element-wise FP func4 = 5                # reserved -> coprocessor tu choi,432,1,0,0
+x01_issue_reject,0x01a8,func3 = 2 (rd = x8)                      # reserved -> coprocessor tu choi,433,1,0,0
+x01_issue_reject,0x01ac,func3 = 7 (rd = x9)                      # reserved -> coprocessor tu choi,434,1,0,0
+x01_issue_reject,0x01b0,func3 = 4 (rd = x10)                     # reserved -> coprocessor tu choi,435,1,0,0
+x01_issue_reject,0x01b4,"mmovw.x.m x10, acc0, x3   # x10 = acc0[5]",436,7,5,1
+x01_issue_reject,0x01b8,"mmovw.x.m x12, acc0, x3 (size = 01)      # reserved -> coprocessor tu choi",443,1,0,0
+x01_issue_reject,0x01bc,func3 = 7 (rd = x13)                     # reserved -> coprocessor tu choi,444,1,0,0
+x01_issue_reject,0x01c4,msettileki 3 voi rd = x15                # reserved -> coprocessor tu choi,446,1,0,0
+x01_issue_reject,0x01c8,"mmovw.x.m x15, acc1, x4   # x15 = acc1[10]",447,7,5,1
+x01_issue_reject,0x01d0,cau hinh func4 = 4 [chuoi 0]             # reserved -> coprocessor tu choi,455,1,0,0
+x01_issue_reject,0x01d4,"msae tr0, (x30) (d_size = 11) [chuoi 1]  # reserved -> coprocessor tu choi",456,1,0,0
+x01_issue_reject,0x01d8,mmacc.w.b voi d_size = 00 [chuoi 2]      # reserved -> coprocessor tu choi,457,1,0,0
+x01_issue_reject,0x01dc,"mmovw.x.m x7, acc0, x3 voi size = 01 [chuoi 3] # reserved -> coprocessor tu choi",458,1,0,0
+x01_issue_reject,0x01e0,element-wise uop = 11 [chuoi 4]          # reserved -> coprocessor tu choi,459,1,0,0
+x01_issue_reject,0x01e4,element-wise FP func4 = 5 [chuoi 5]      # reserved -> coprocessor tu choi,460,1,0,0
+x01_issue_reject,0x01e8,msettilemi 7 voi rd = x6 [chuoi 6]       # reserved -> coprocessor tu choi,461,1,0,0
+x01_issue_reject,0x01ec,mlce8 acc1 (d_size = 00) [chuoi 7]       # reserved -> coprocessor tu choi,462,1,0,0
+x01_issue_reject,0x01f0,mmacc int4 (size_sup = 100) [chuoi 8]    # reserved -> coprocessor tu choi,463,1,0,0
+x01_issue_reject,0x01f4,mzero acc2 voi ms1 = 1 [chuoi 9]         # reserved -> coprocessor tu choi,464,1,0,0
+x01_issue_reject,0x01f8,"mcslidedown.w acc3, tr1 (khac bank) [chuoi 10] # reserved -> coprocessor tu choi",465,1,0,0
+x01_issue_reject,0x01fc,element-wise int func4 = 11 [chuoi 11]   # reserved -> coprocessor tu choi,466,1,0,0
+x01_issue_reject,0x0200,"mmovw.x.m x17, acc2, x4   # sau chuoi tu choi",467,7,5,1
+x01_issue_reject,0x0208,"msce8 acc0, (x30) (d_size = 00)          # reserved -> coprocessor tu choi",475,2,0,0
+x01_issue_reject,0x0210,"mmovw.x.m x7, acc0, x3 voi size = 01     # reserved -> coprocessor tu choi",478,2,0,0
+x01_issue_reject,0x0218,"madd.w.mm acc2, acc0, acc0",481,54,52,1
+x01_issue_reject,0x021c,element-wise uop = 11                    # reserved -> coprocessor tu choi,535,1,0,0
+x01_issue_reject,0x0220,"madd.w.mm acc2, acc2, acc0   # dung acc2 vua tinh",536,54,52,1
+x01_issue_reject,0x0224,msettilemi 7 voi rd = x6                 # reserved -> coprocessor tu choi,590,1,0,0
+x01_issue_reject,0x0228,"mmacc.w.b acc1, tr3, tr2",591,47,45,1
+x01_issue_reject,0x0230,"msce32 acc1, (x20), x2",639,22,20,1
+x02_register_fwd,0x0000,msettilemi 4,3,4,2,1
+x02_register_fwd,0x0004,msettileni 4,7,4,2,1
+x02_register_fwd,0x0008,msettileki 4,11,4,2,1
+x02_register_fwd,0x0014,"mlae32 tr0, (x10), x11   # stride cach 1 (EX), base cach 2 (MEM)",17,23,21,1
+x02_register_fwd,0x0024,"mlbe32 tr1, (x12), x11   # base cach 3 (WB)",43,23,21,1
+x02_register_fwd,0x002c,"mlce32 acc0, (x13), x11",67,23,21,1
+x02_register_fwd,0x0034,"mlce32 acc3, (x13), x11   # cung rd, cach 1",91,23,21,1
+x02_register_fwd,0x003c,msettilem x14   # load-use: M = 3,117,4,2,1
+x02_register_fwd,0x0040,"madd.w.mm acc2, acc0, acc0   # tile 3x4",121,42,40,1
+x02_register_fwd,0x0044,msettilemi 4,163,4,2,1
+x02_register_fwd,0x004c,msettilek x15   # K = 65540,170,4,2,1
+x02_register_fwd,0x0050,"mmacc.w.b acc3, tr1, tr0   # K > 16 -> illegal, acc3 giu nguyen (rs1 cat 16 bit thi K = 4 va acc3 doi)",174,6,4,1
+x02_register_fwd,0x0054,msettileki 4,180,4,2,1
+x02_register_fwd,0x0060,"mmovw.m.x tr2, x16, x17   # tr2[6]",187,7,5,1
+x02_register_fwd,0x006c,"mmovw.m.x tr2, x16, x17   # load-use rs2: tr2[9]",198,7,5,1
+x02_register_fwd,0x0078,"mdupw.m.x tr3, x18   # tr3 = dia chi tra ve cua jal   <L_jal: 0x78>",209,23,21,1
+x02_register_fwd,0x0080,"mdupw.m.x acc1, x19   # acc1 = pc + 0x12345000",233,23,21,1
+x02_register_fwd,0x008c,"mmovw.m.x acc1, x20, x0   # chi so x0 = 0",258,7,5,1
+x02_register_fwd,0x0090,"mmovw.m.x acc1, x0, x17   # gia tri x0: acc1[9] = 0",265,7,5,1
+x02_register_fwd,0x009c,"mmovw.m.x tr2, x21, x0   # tr2[0] = 0x200",274,7,5,1
+x02_register_fwd,0x00a8,"mmovw.m.x tr2, x23, x22   # tr2[1] = 32",283,7,5,1
+x02_register_fwd,0x00ac,"mmovw.x.m x24, tr2, x0   # x24 = 0x200",290,7,5,1
+x02_register_fwd,0x00b0,"mmovw.x.m x25, tr2, x22   # x25 = 32",297,7,5,1
+x02_register_fwd,0x00b4,"msce32 acc0, (x24), x25   # base / stride = ket qua 2 lenh XIF ngay truoc",304,22,20,1
+x02_register_fwd,0x00c4,"mmovw.m.x tr2, x26, x27   # tr2[12] = 2",334,7,5,1
+x02_register_fwd,0x00d0,"mmovw.m.x tr2, x28, x26   # tr2[2] = 0xC0E00000",345,7,5,1
+x02_register_fwd,0x00d8,"mmovw.m.x acc2, x29, x27   # rs2 ngay sau fcvt.w.s: acc2[12] = -7",356,7,5,1
+x02_register_fwd,0x00e4,msettilen x30   # MTILEN = 0xFFFFFFFC,365,4,2,1
+x02_register_fwd,0x00f0,msettilem x31   # MTILEM = 0x80000003,371,4,2,1
+x03_result_wb,0x0004,msettilemi 4,4,4,2,1
+x03_result_wb,0x0008,msettileni 4,8,4,2,1
+x03_result_wb,0x000c,msettileki 4,12,4,2,1
+x03_result_wb,0x0014,"mlce32 acc0, (x1), x2",17,23,21,1
+x03_result_wb,0x001c,"mlae32 tr0, (x1), x2",41,23,21,1
+x03_result_wb,0x0024,"mlbe32 tr1, (x1), x2",65,23,21,1
+x03_result_wb,0x002c,"mmovw.x.m x5, acc0, x1",89,7,5,1
+x03_result_wb,0x0038,"mmovw.x.m x7, acc0, x1",98,7,5,1
+x03_result_wb,0x0048,"mmovw.x.m x9, acc0, x1",108,7,5,1
+x03_result_wb,0x005c,"mmovw.x.m x11, acc0, x1   # = acc0[0]",119,7,5,1
+x03_result_wb,0x0070,"mmovw.x.m x11, acc0, x1",131,7,5,1
+x03_result_wb,0x0080,"mmovw.x.m x13, acc0, x1",141,7,5,1
+x03_result_wb,0x0094,"mmovw.x.m x14, acc0, x1   # = 0x140",155,7,5,1
+x03_result_wb,0x00a4,"mmovw.x.m x17, acc0, x1   # 0x40490FDB (pi)",167,7,5,1
+x03_result_wb,0x00c0,"mmovw.x.m x18, acc0, x20",188,7,5,1
+x03_result_wb,0x00c4,"mmovw.x.m x18, acc0, x21   # ghi de x18 ngay",195,7,5,1
+x03_result_wb,0x00cc,"mmovw.x.m x0, acc0, x20   # rd = x0: writeback = 0",203,7,5,1
+x03_result_wb,0x00dc,"mmovw.x.m x24, acc0, x24   # rd = rs1",214,7,5,1
+x03_result_wb,0x00e4,"mmovw.x.m x26, acc0, x20",222,7,5,1
+x03_result_wb,0x00e8,"mmovw.m.x tr1, x26, x21   # rs2 = ket qua ngay truoc",229,7,5,1
+x03_result_wb,0x00ec,"mmovw.x.m x27, tr1, x21",236,7,5,1
+x03_result_wb,0x00fc,"mmovw.m.x tr2, x29, x0   # tr2[0] = dia chi L_k",246,7,5,1
+x03_result_wb,0x0100,"mmovw.x.m x30, tr2, x0",253,7,5,1
+x03_result_wb,0x014c,"mlae32 tr0, (x0), x2   # [11:7] = 16 -> x16 giu nguyen",278,23,21,1
+x03_result_wb,0x0150,"msce32 acc0, (x1), x2   # [11:7] = 20 -> x20",301,22,20,1
+x03_result_wb,0x0154,mzero acc1   # [11:7] = 5 -> x5,323,22,20,1
+x03_result_wb,0x0158,"madd.w.mm acc1, acc0, acc0   # [11:7] = 21 -> x21",345,54,52,1
+x03_result_wb,0x015c,"mmov.mm tr3, acc1   # [11:7] = 3 -> x3",399,22,20,1
+x03_result_wb,0x0160,"mmacc.w.b acc2, tr1, tr0   # [11:7] = 22 -> x22",421,47,45,1
+x04_mem_if,0x0004,msettilemi 4,4,4,2,1
+x04_mem_if,0x0008,msettileni 4,8,4,2,1
+x04_mem_if,0x000c,msettileki 4,12,4,2,1
+x04_mem_if,0x001c,"mlae32 tr0, (x0), x2   # ngay sau sw cung hang",19,23,21,1
+x04_mem_if,0x0030,"mlbe32 tr1, (x12), x2   # hang 3 chua word 0x074 vua sw (cach 2)",47,23,21,1
+x04_mem_if,0x004c,msettileki 16,79,4,2,1
+x04_mem_if,0x0050,"mlae8  tr2, (x14), x2   # doc lai cac byte vua ghi",83,23,21,1
+x04_mem_if,0x0054,msettileki 4,106,4,2,1
+x04_mem_if,0x0058,"mlce32 acc0, (x0), x2",110,23,21,1
+x04_mem_if,0x0060,"msce32 acc0, (x15), x2",134,22,20,1
+x04_mem_if,0x007c,msettileki 6,167,4,2,1
+x04_mem_if,0x0084,"msae8  tr2, (x22), x2   # 4 hang x 6 byte, byte 6..15 giu 0xA5",172,14,12,1
+x04_mem_if,0x0088,msettilemi 4,186,4,2,1
+x04_mem_if,0x008c,msettileni 3,190,4,2,1
+x04_mem_if,0x0090,msettileki 7,194,4,2,1
+x04_mem_if,0x0098,"msbe8  tr1, (x24), x2   # 3 hang x 7 byte",199,12,10,1
+x04_mem_if,0x00a4,msettilemi 4,214,4,2,1
+x04_mem_if,0x00a8,msettileni 4,218,4,2,1
+x04_mem_if,0x00ac,msettileki 4,222,4,2,1
+x04_mem_if,0x00b8,"msce32 acc0, (x27), x2   # ghi de word 0x3C4 vua sw",229,22,20,1
+x04_mem_if,0x00c0,"msce32 acc0, (x28), x2",252,22,20,1
+x04_mem_if,0x00cc,"mlce32 acc1, (x0), x2   # lw dang o tang MEM",277,23,21,1
+x04_mem_if,0x00d8,"mlce32 acc2, (x30), x2",302,23,21,1
+x04_mem_if,0x00dc,"madd.w.mm acc3, acc2, acc1",325,54,52,1
+x04_mem_if,0x00e0,"msce32 acc3, (x30), x2   # hang cuoi 0xFFF0-0xFFFF",379,22,20,1
+x04_mem_if,0x00ec,"mlbe32 tr3, (x31), x2   # dia chi 0x1234FF80 -> DMEM 0xFF80 (bit cao bi bo)",403,23,21,1
+x04_mem_if,0x00f4,"msae32 tr0, (x12), x2",427,22,20,1
+x04_mem_if,0x00f8,"msbe32 tr1, (x15), x2   # 0x300: ghi de vung C",449,22,20,1
+x04_mem_if,0x00fc,"mlce32 acc1, (x12), x2   # doc lai vung vua msae32",471,23,21,1
+x04_mem_if,0x0100,"msce32 acc1, (x14), x2",494,22,20,1
+x04_mem_if,0x0104,"mlae32 tr0, (x15), x2   # doc lai vung vua msbe32",516,23,21,1
+x04_mem_if,0x0118,"mlbe32 tr3, (x13), x2   # ngay sau fsw",552,23,21,1
+x04_mem_if,0x011c,"msce32 acc1, (x13), x2",575,22,20,1
+x04_mem_if,0x0124,msettilemi 5,598,4,2,1
+x04_mem_if,0x012c,"msce32 acc0, (x9), x2   # illegal: khong ghi",603,6,4,1
+x04_mem_if,0x0130,"mlae32 tr2, (x9), x2   # illegal: tr2 giu nguyen",609,6,4,1
+x04_mem_if,0x0134,msettilemi 4,615,4,2,1
+x05_back_to_back,0x0034,msettilemi 4   # ---- dau chuoi 61 lenh 0x2B lien tiep ----,16,4,2,1
+x05_back_to_back,0x0038,msettileni 4,20,4,2,1
+x05_back_to_back,0x003c,msettileki 16,24,4,2,1
+x05_back_to_back,0x0040,"mlae8  tr0, (x1), x2",28,23,21,1
+x05_back_to_back,0x0044,"mlbe8  tr1, (x3), x2",51,23,21,1
+x05_back_to_back,0x0048,"mlce32 acc0, (x4), x2",74,23,21,1
+x05_back_to_back,0x004c,"mmacc.w.b acc0, tr1, tr0",97,77,75,1
+x05_back_to_back,0x0050,"mmaccu.w.b acc1, tr1, tr0",174,77,75,1
+x05_back_to_back,0x0054,mzero acc2,251,22,20,1
+x05_back_to_back,0x0058,"mmaccsu.w.b acc2, tr1, tr0",273,77,75,1
+x05_back_to_back,0x005c,"mmaccus.w.b acc2, tr0, tr1",350,77,75,1
+x05_back_to_back,0x0060,"madd.w.mm acc3, acc0, acc1",427,54,52,1
+x05_back_to_back,0x0064,"msub.w.mv.i acc3, acc3, acc2[2]",481,58,56,1
+x05_back_to_back,0x0068,mmacc int4 (size_sup = 100)              # reserved -> coprocessor tu choi,539,1,0,0
+x05_back_to_back,0x006c,"mmovw.m.x acc3, x6, x5",540,7,5,1
+x05_back_to_back,0x0070,"mdupw.m.x tr2, x7",547,23,21,1
+x05_back_to_back,0x0074,"mrslidedown tr3, tr0, 1",570,38,36,1
+x05_back_to_back,0x0078,"mcslideup.w acc1, acc3, 2",608,38,36,1
+x05_back_to_back,0x007c,"mmax.w.mm acc2, acc1, acc3",646,54,52,1
+x05_back_to_back,0x0080,"msra.w.mv.i acc1, acc2, acc0[1]",700,58,56,1
+x05_back_to_back,0x0084,"mrslidedown tr3, acc1 (khac bank)        # reserved -> coprocessor tu choi",758,1,0,0
+x05_back_to_back,0x0088,mrelease voi rd = x5                     # reserved -> coprocessor tu choi,759,1,0,0
+x05_back_to_back,0x008c,"mmovw.x.m x13, acc3, x5",760,7,5,1
+x05_back_to_back,0x0090,"mmovw.x.m x14, acc0, x11",767,7,5,1
+x05_back_to_back,0x0094,"mmovw.x.m x15, acc1, x5",774,7,5,1
+x05_back_to_back,0x0098,"mmovw.x.m x16, acc2, x11",781,7,5,1
+x05_back_to_back,0x009c,"msce32 acc0, (x10), x2",788,22,20,1
+x05_back_to_back,0x00a0,"msce32 acc3, (x12), x2",810,22,20,1
+x05_back_to_back,0x00a4,"msae8  tr3, (x10), x2",832,22,20,1
+x05_back_to_back,0x00a8,msettileki 4,854,4,2,1
+x05_back_to_back,0x00ac,"mlae32 tr2, (x8), x2",858,23,21,1
+x05_back_to_back,0x00b0,"mlbe32 tr3, (x9), x2",881,23,21,1
+x05_back_to_back,0x00b4,mzero acc2,904,22,20,1
+x05_back_to_back,0x00b8,"mfmacc.s acc2, tr3, tr2",926,46,44,1
+x05_back_to_back,0x00bc,"mfmacc.s acc2, tr2, tr3",972,46,44,1
+x05_back_to_back,0x00c0,"mfadd.s.mm acc1, acc2, acc2",1018,102,100,1
+x05_back_to_back,0x00c4,"mfmul.s.mm acc1, acc1, acc2",1120,102,100,1
+x05_back_to_back,0x00c8,"mfmax.s.mm acc2, acc1, acc2",1222,54,52,1
+x05_back_to_back,0x00cc,"mrslideup tr1, tr2, 3",1276,38,36,1
+x05_back_to_back,0x00d0,"mcslidedown.w acc0, acc1, 1",1314,38,36,1
+x05_back_to_back,0x00d4,"mmov.mm tr0, acc2",1352,22,20,1
+x05_back_to_back,0x00d8,"msll.w.mv.i acc3, acc3, acc3[0]",1374,58,56,1
+x05_back_to_back,0x00dc,"mmin.w.mm acc0, acc3, acc0",1432,54,52,1
+x05_back_to_back,0x00e0,"mdupw.m.x tr1, x6",1486,23,21,1
+x05_back_to_back,0x00e4,"mmovw.m.x tr1, x7, x11",1509,7,5,1
+x05_back_to_back,0x00e8,mrelease,1516,4,2,1
+x05_back_to_back,0x00ec,msettilemi 4,1520,4,2,1
+x05_back_to_back,0x00f0,msettileni 4,1524,4,2,1
+x05_back_to_back,0x00f4,msettileki 4,1528,4,2,1
+x05_back_to_back,0x00f8,"mmul.w.mm acc3, acc0, acc3",1532,54,52,1
+x05_back_to_back,0x00fc,"mmulh.w.mv.i acc0, acc3, acc0[3]",1586,58,56,1
+x05_back_to_back,0x0100,"mumax.w.mm acc1, acc0, acc3",1644,54,52,1
+x05_back_to_back,0x0104,"mumin.w.mv.i acc1, acc1, acc0[0]",1698,58,56,1
+x05_back_to_back,0x0108,"mmaccus.w.b acc0, tr1, tr0",1756,47,45,1
+x05_back_to_back,0x010c,"mmovw.x.m x17, acc1, x11",1803,7,5,1
+x05_back_to_back,0x0110,"mmovw.x.m x18, acc0, x5",1810,7,5,1
+x05_back_to_back,0x0114,"msce32 acc1, (x12), x2",1817,22,20,1
+x05_back_to_back,0x0118,mfadd.s.mv.i (FP chi co .mm)             # reserved -> coprocessor tu choi,1839,1,0,0
+x05_back_to_back,0x011c,"msae32 tr0, (x10), x2",1840,22,20,1
+x05_back_to_back,0x0120,"msbe32 tr1, (x3), x2",1862,22,20,1
+x05_back_to_back,0x0124,"msce32 acc2, (x9), x2",1884,22,20,1
+x05_back_to_back,0x0138,"mmacc.w.b acc3, tr1, tr0   <L_v1: 0x138>",1910,47,45,1
+x05_back_to_back,0x0140,"madd.w.mm acc2, acc2, acc3",1958,54,52,1
+x05_back_to_back,0x0138,"mmacc.w.b acc3, tr1, tr0   <L_v1: 0x138>",2016,47,45,1
+x05_back_to_back,0x0140,"madd.w.mm acc2, acc2, acc3",2064,54,52,1
+x05_back_to_back,0x0138,"mmacc.w.b acc3, tr1, tr0   <L_v1: 0x138>",2122,47,45,1
+x05_back_to_back,0x0140,"madd.w.mm acc2, acc2, acc3",2170,54,52,1
+x05_back_to_back,0x0138,"mmacc.w.b acc3, tr1, tr0   <L_v1: 0x138>",2228,47,45,1
+x05_back_to_back,0x0140,"madd.w.mm acc2, acc2, acc3",2276,54,52,1
+x05_back_to_back,0x0138,"mmacc.w.b acc3, tr1, tr0   <L_v1: 0x138>",2334,47,45,1
+x05_back_to_back,0x0140,"madd.w.mm acc2, acc2, acc3",2382,54,52,1
+x05_back_to_back,0x0138,"mmacc.w.b acc3, tr1, tr0   <L_v1: 0x138>",2440,47,45,1
+x05_back_to_back,0x0140,"madd.w.mm acc2, acc2, acc3",2488,54,52,1
+x05_back_to_back,0x014c,"mmovw.m.x tr2, x21, x0",2544,7,5,1
+x05_back_to_back,0x0150,"madd.w.mv.i acc1, acc1, acc0[1]   <L_v2: 0x150>",2551,58,56,1
+x05_back_to_back,0x0158,"mmovw.m.x tr2, x21, x21",2610,7,5,1
+x05_back_to_back,0x0150,"madd.w.mv.i acc1, acc1, acc0[1]   <L_v2: 0x150>",2621,58,56,1
+x05_back_to_back,0x0158,"mmovw.m.x tr2, x21, x21",2680,7,5,1
+x05_back_to_back,0x0150,"madd.w.mv.i acc1, acc1, acc0[1]   <L_v2: 0x150>",2691,58,56,1
+x05_back_to_back,0x0158,"mmovw.m.x tr2, x21, x21",2750,7,5,1
+x05_back_to_back,0x0150,"madd.w.mv.i acc1, acc1, acc0[1]   <L_v2: 0x150>",2761,58,56,1
+x05_back_to_back,0x0158,"mmovw.m.x tr2, x21, x21",2820,7,5,1
+x05_back_to_back,0x0150,"madd.w.mv.i acc1, acc1, acc0[1]   <L_v2: 0x150>",2831,58,56,1
+x05_back_to_back,0x0158,"mmovw.m.x tr2, x21, x21",2890,7,5,1
+x05_back_to_back,0x0164,"mmovw.m.x tr3, x22, x0   # dem vong trong tr3[0]",2899,7,5,1
+x05_back_to_back,0x016c,"madd.w.mm acc0, acc0, acc0   <L_v3: 0x16c>",2907,54,52,1
+x05_back_to_back,0x0170,"mmovw.x.m x22, tr3, x0",2961,7,5,1
+x05_back_to_back,0x0178,"mmovw.m.x tr3, x22, x0",2969,7,5,1
+x05_back_to_back,0x017c,"mmovw.x.m x24, tr3, x0",2976,7,5,1
+x05_back_to_back,0x016c,"madd.w.mm acc0, acc0, acc0   <L_v3: 0x16c>",2987,54,52,1
+x05_back_to_back,0x0170,"mmovw.x.m x22, tr3, x0",3041,7,5,1
+x05_back_to_back,0x0178,"mmovw.m.x tr3, x22, x0",3049,7,5,1
+x05_back_to_back,0x017c,"mmovw.x.m x24, tr3, x0",3056,7,5,1
+x05_back_to_back,0x016c,"madd.w.mm acc0, acc0, acc0   <L_v3: 0x16c>",3067,54,52,1
+x05_back_to_back,0x0170,"mmovw.x.m x22, tr3, x0",3121,7,5,1
+x05_back_to_back,0x0178,"mmovw.m.x tr3, x22, x0",3129,7,5,1
+x05_back_to_back,0x017c,"mmovw.x.m x24, tr3, x0",3136,7,5,1
+x05_back_to_back,0x016c,"madd.w.mm acc0, acc0, acc0   <L_v3: 0x16c>",3147,54,52,1
+x05_back_to_back,0x0170,"mmovw.x.m x22, tr3, x0",3201,7,5,1
+x05_back_to_back,0x0178,"mmovw.m.x tr3, x22, x0",3209,7,5,1
+x05_back_to_back,0x017c,"mmovw.x.m x24, tr3, x0",3216,7,5,1
+x06_branch_flush,0x0004,msettilemi 4,4,4,2,1
+x06_branch_flush,0x0008,msettileni 4,8,4,2,1
+x06_branch_flush,0x000c,msettileki 4,12,4,2,1
+x06_branch_flush,0x0014,"mlae32 tr0, (x1), x2",17,23,21,1
+x06_branch_flush,0x001c,"mlbe32 tr1, (x1), x2",41,23,21,1
+x06_branch_flush,0x0024,"mlae32 tr2, (x1), x2",65,23,21,1
+x06_branch_flush,0x002c,"mlbe32 tr3, (x1), x2",89,23,21,1
+x06_branch_flush,0x0034,"mlce32 acc0, (x1), x2",113,23,21,1
+x06_branch_flush,0x003c,"mlce32 acc1, (x1), x2",137,23,21,1
+x06_branch_flush,0x0044,"mlce32 acc2, (x1), x2",161,23,21,1
+x06_branch_flush,0x004c,"mlce32 acc3, (x1), x2",185,23,21,1
+x06_branch_flush,0x0074,"madd.w.mv.i acc2, acc2, acc0[0]   # dich nhanh: chay   <L_b0: 0x74>",217,58,56,1
+x06_branch_flush,0x0088,"madd.w.mv.i acc2, acc2, acc0[1]   # dich nhanh: chay   <L_b1: 0x88>",279,58,56,1
+x06_branch_flush,0x009c,"madd.w.mv.i acc2, acc2, acc0[2]   # dich nhanh: chay   <L_b2: 0x9c>",341,58,56,1
+x06_branch_flush,0x00b0,"madd.w.mv.i acc2, acc2, acc0[3]   # dich nhanh: chay   <L_b3: 0xb0>",403,58,56,1
+x06_branch_flush,0x00c4,"madd.w.mv.i acc2, acc2, acc0[0]   # dich nhanh: chay   <L_b4: 0xc4>",465,58,56,1
+x06_branch_flush,0x00d8,"madd.w.mv.i acc2, acc2, acc0[1]   # dich nhanh: chay   <L_b5: 0xd8>",527,58,56,1
+x06_branch_flush,0x0108,"madd.w.mm acc1, acc1, acc0   # chay",596,54,52,1
+x06_branch_flush,0x010c,"mmovw.x.m x8, acc1, x1   # chay",650,7,5,1
+x06_branch_flush,0x0114,"mmovw.m.x tr2, x8, x1   # chay",658,7,5,1
+x06_branch_flush,0x0118,"mmovw.x.m x9, acc0, x0   <L_nt2: 0x118>",665,7,5,1
+x06_branch_flush,0x012c,"mmovw.x.m x10, acc0, x0   <L_x: 0x12c>",676,7,5,1
+x06_branch_flush,0x0144,"madd.w.mm acc3, acc3, acc0   # dich nhanh   <L_loop: 0x144>",688,54,52,1
+x06_branch_flush,0x014c,"mmacc.w.b acc3, tr1, tr0",743,47,45,1
+x06_branch_flush,0x0144,"madd.w.mm acc3, acc3, acc0   # dich nhanh   <L_loop: 0x144>",794,54,52,1
+x06_branch_flush,0x014c,"mmacc.w.b acc3, tr1, tr0",849,47,45,1
+x06_branch_flush,0x0144,"madd.w.mm acc3, acc3, acc0   # dich nhanh   <L_loop: 0x144>",900,54,52,1
+x06_branch_flush,0x014c,"mmacc.w.b acc3, tr1, tr0",955,47,45,1
+x06_branch_flush,0x0154,"mmovw.m.x acc3, x11, x0   # sau bne: chi chay khi thoat vong",1003,7,5,1
+x06_branch_flush,0x0158,"mmovw.x.m x12, acc3, x1",1010,7,5,1
+x06_branch_flush,0x0168,"mdupw.m.x tr3, x13   # sau bne (bi huy 1 lan khi nhay, chay 1 lan khi thoat)",1025,23,21,1

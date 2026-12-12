@@ -1,0 +1,50 @@
+==========================================================================================
+Test       : madd.w.mm   (scenario matrix_insn)   Element-wise integer (.w = 32-bit)
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Cu phap    : madd.w.mm md, ms2, ms1
+Tuong ung  : Verify/matrix/sv/madd.w.mm/ (testbench SV) - Verify/matrix/ctest/tests/madd.w.mm/test.c
+Ket thuc   : CYCLES 14169, EXIT_CODE 1, MDONE_CNT 237, STATUS 0x2b, PC 0x00000044, IRQ_STATUS 0x1
+Mo phong   : CYCLES 14169 -> KHOP
+==========================================================================================
+[CASE 01] normal tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien
+    chu ky  madd.w.mm acc0, acc1, acc2                   EX   54   core   52
+  => CASE 01 : PASS (128/128 diem dung)
+
+[CASE 02] normal tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0
+    chu ky  madd.w.mm acc3, acc2, acc0                   EX   54   core   52
+  => CASE 02 : PASS (128/128 diem dung)
+
+[CASE 03] normal tile chua day M=3 N=2: chi 3x2 phan tu duoc tinh, phan con lai agnostic
+    chu ky  madd.w.mm acc3, acc1, acc2                   EX   24   core   22
+  => CASE 03 : PASS (128/128 diem dung)
+
+[CASE 04] edge   gia tri bien: INT32_MAX/MIN, -1, 0, tran so
+    chu ky  madd.w.mm acc0, acc1, acc2                   EX   54   core   52
+  => CASE 04 : PASS (128/128 diem dung)
+
+[CASE 05] edge   trung thanh ghi md = ms2 (ghi de len chinh nguon)
+    chu ky  madd.w.mm acc1, acc1, acc2                   EX   54   core   52
+  => CASE 05 : PASS (128/128 diem dung)
+
+[CASE 06] edge   trung thanh ghi md = ms1 = ms2 (ca 3 la acc2)
+    chu ky  madd.w.mm acc2, acc2, acc2                   EX   54   core   52
+  => CASE 06 : PASS (128/128 diem dung)
+
+[CASE 07] edge   tile 1x1 (chi phan tu [0][0])
+    chu ky  madd.w.mm acc1, acc0, acc3                   EX    9   core    7
+  => CASE 07 : PASS (128/128 diem dung)
+
+[CASE 08] edge   tile rong mtilem = 0: lenh van phai hoan thanh
+    chu ky  madd.w.mm acc0, acc1, acc2                   EX    6   core    4
+  => CASE 08 : PASS (128/128 diem dung)
+
+[CASE 09] edge   cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (proposal 5.5.1)
+    chu ky  madd.w.mm acc1, acc3, acc0                   EX    6   core    4
+  => CASE 09 : PASS (128/128 diem dung)
+
+[CASE 10] edge   encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo qua, trang thai khong doi
+    chu ky  madd.w.mm (s_size = d_size = 00)  [phai bi t EX    1   core    0   (coprocessor tu choi)
+  => CASE 10 : PASS (128/128 diem dung)
+
+So case PASS / tong : 10 / 10
+KET QUA             : PASS

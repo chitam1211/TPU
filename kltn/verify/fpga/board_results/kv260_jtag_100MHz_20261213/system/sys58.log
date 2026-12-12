@@ -1,0 +1,22 @@
+==========================================================================================
+Test       : sys58   (scenario system)   Chuong trinh he thong: ca 58 lenh ma tran + lenh scalar
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Tuong ung  : Verify/system/tb_system/tb_system.sv
+Noi dung   : P0 khoi tao GPR, P1 cau hinh tile, P2 load + 4 mmacc* + store, P3 22 lenh element-wise int noi chuoi qua acc, P4 misc + trao doi GPR, P5 FP32 (mfmacc + 5 EW FP), P6 cau hinh bang thanh ghi + tile chua day + K vuot gioi han, P7 CPU doc lai ket qua, P8 2 lenh ma tran giong het lien tiep
+Ket thuc   : CYCLES 2842, EXIT_CODE 1, MDONE_CNT 68, STATUS 0x2b, PC 0x000002e0, IRQ_STATUS 0x1
+Mo phong   : CYCLES 2842 -> KHOP
+==========================================================================================
+[CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (31/31 diem dung)
+
+[CASE DMEM] state  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)
+  => CASE DMEM : PASS (256/256 diem dung)
+
+[CASE MREG] state  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)
+  => CASE MREG : PASS (108/108 diem dung)
+
+[CASE CSR] state  CSR tile + so lenh ma tran da xong
+  => CASE CSR : PASS (4/4 diem dung)
+
+So case PASS / tong : 4 / 4
+KET QUA             : PASS

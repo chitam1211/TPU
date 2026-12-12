@@ -1,0 +1,26 @@
+==========================================================================================
+Test       : t08_host_mreg   (scenario system)   Cong host: PS ghi tr0/tr1 qua MREG, chuong trinh nhan, PS doc acc3
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Tuong ung  : Verify/system/tb_top/tb_top.sv T08
+Noi dung   : chuong trinh cho co DMEM[0x3F0] != 0; PS ghi tr0 = A, tr1 = B qua MREG_SEL / MREG_DATA (RUN = 1), doc lai tr0[3][2], ghi ngoai pham vi (hang 5) bi bo qua, roi bat co
+Ket thuc   : CYCLES 4863322, EXIT_CODE 1, MDONE_CNT 6, STATUS 0x3b, PC 0x00000140, IRQ_STATUS 0x3
+Mo phong   : CYCLES 555 (khong so: phu thuoc thoi diem PS thao tac)
+==========================================================================================
+[CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (31/31 diem dung)
+
+[CASE DMEM] state  DMEM 0x000-0x3FF (vung du lieu cua testbench SV)
+  => CASE DMEM : PASS (256/256 diem dung)
+
+[CASE MREG] state  8 thanh ghi ma tran (doc qua MREG_SEL / MREG_DATA)
+  => CASE MREG : PASS (128/128 diem dung)
+
+[CASE CSR] state  CSR tile + so lenh ma tran da xong
+  => CASE CSR : PASS (4/4 diem dung)
+
+[CASE HOST] host   thao tac cua PS trong luc chay
+  => CASE HOST : PASS (3/3 diem dung)
+
+CHUONG TRINH KHONG KET THUC DUNG: STATUS bao timeout
+So case PASS / tong : 5 / 5
+KET QUA             : FAIL

@@ -1,0 +1,15 @@
+==========================================================================================
+Test       : i8_8x8x8_rv32if   (scenario gemm_speedup)   GEMM i8 8x8x8, khong co core ma tran (matmul_scalar.c, chi lenh RV32IF)
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Tuong ung  : kltn/sw/matrix/matmul_scalar.c + Verify/system/bench/run_bench.py
+Ket thuc   : CYCLES 99196, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000028, IRQ_STATUS 0x1
+Mo phong   : CYCLES 99196 -> KHOP
+==========================================================================================
+[CASE C] normal ma tran ket qua C 8x8 (i8, so tung bit)
+  => CASE C : PASS (64/64 diem dung)
+
+[CASE MDONE] normal khong dung lenh ma tran
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 2 / 2
+KET QUA             : PASS

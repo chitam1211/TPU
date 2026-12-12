@@ -1,0 +1,25 @@
+==========================================================================================
+Test       : b03_dualport   (scenario soc_infra)   BRAM 2 cong: PS (cong A) <-> core (cong B), byte / halfword, cuoi DMEM, doc dong thoi
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Tuong ung  : Verify/fpga/tools/gen_board.py (mo ta thanh ghi: kltn/rtl/core_matrix_xif/rv32if_xif_soc.v)
+Noi dung   : PS ghi 16 word + byte / halfword vao 0x8000.., core cong / xor / lb / lh roi ghi lai; core ghi sb / sh / sw vao 0x200.. va 0xFFF0..; PS doc 0x300 khi core dang ghi
+Ket thuc   : CYCLES 140363, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x000001bc, IRQ_STATUS 0x1
+Mo phong   : CYCLES 140363 (khong so: phu thuoc thoi diem PS thao tac)
+Thong tin  : mid1 = 0x00004c23
+Thong tin  : mid2 = 0x00004e20
+==========================================================================================
+[CASE GPR] board  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)
+  => CASE GPR : PASS (31/31 diem dung)
+
+[CASE DMEM] board  DMEM 0x000-0x3FF: tong / xor 16 word PS ghi (0x100, 0x104), lb / lbu / lh / lhu tren byte PS ghi (0x108..), sb / sh / sw cua core (0x200..), dem cuoi vong (0x300)
+  => CASE DMEM : PASS (256/256 diem dung)
+
+[CASE TOP] board  core ghi o cuoi DMEM (0xFFF0..0xFFFF), PS doc qua AXI BRAM Controller
+  => CASE TOP : PASS (4/4 diem dung)
+
+[CASE CONC] board  PS doc DMEM[0x300] 2 lan trong luc core dang ghi no (BRAM 2 cong dong thoi)
+    [FAIL] lan doc 2: vong dang chay          can 0x1 <= mid2 <= 0x4e1f, doc = 0x00004e20
+  => CASE CONC : FAIL (2/3 diem dung)
+
+So case PASS / tong : 3 / 4
+KET QUA             : FAIL

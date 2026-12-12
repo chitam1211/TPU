@@ -1,0 +1,54 @@
+==========================================================================================
+Test       : mmaccu.w.b   (scenario matrix_insn)   Matrix multiplication integer (int8 -> int32)
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Cu phap    : mmaccu.w.b md, ms2, ms1
+Tuong ung  : Verify/matrix/sv/mmaccu.w.b/ (testbench SV) - Verify/matrix/ctest/tests/mmaccu.w.b/test.c
+Ket thuc   : CYCLES 16026, EXIT_CODE 1, MDONE_CNT 280, STATUS 0x2b, PC 0x00000040, IRQ_STATUS 0x1
+Mo phong   : CYCLES 16026 -> KHOP
+==========================================================================================
+[CASE 01] normal tile day du M=4 N=4 K=16, A/B/C ngau nhien
+    chu ky  mmaccu.w.b acc0, tr1, tr0                    EX   77   core   75
+  => CASE 01 : PASS (128/128 diem dung)
+
+[CASE 02] normal K=4, gia tri nho de doc, C = 0; byte ngoai K la rac (phai bi bo qua)
+    chu ky  mmaccu.w.b acc1, tr3, tr2                    EX   47   core   45
+  => CASE 02 : PASS (128/128 diem dung)
+
+[CASE 03] normal tile chua day M=2 N=3 K=7
+    chu ky  mmaccu.w.b acc2, tr2, tr0                    EX   33   core   31
+  => CASE 03 : PASS (128/128 diem dung)
+
+[CASE 04] edge   moi byte = 0x80, K=16: tong tich lon nhat ve do lon
+    chu ky  mmaccu.w.b acc0, tr1, tr0                    EX   77   core   75
+  => CASE 04 : PASS (128/128 diem dung)
+
+[CASE 05] edge   moi byte = 0xFF, C = 0x7FFFFFF0 -> tran so 32-bit phai wrap
+    chu ky  mmaccu.w.b acc3, tr1, tr0                    EX   77   core   75
+  => CASE 05 : PASS (128/128 diem dung)
+
+[CASE 06] edge   K = 1, byte 0x7F / 0x80 xen ke
+    chu ky  mmaccu.w.b acc1, tr1, tr0                    EX   47   core   45
+  => CASE 06 : PASS (128/128 diem dung)
+
+[CASE 07] edge   K = 5: phan tu k=4 o word 1, byte 5..15 la rac
+    chu ky  mmaccu.w.b acc0, tr3, tr2                    EX   57   core   55
+  => CASE 07 : PASS (128/128 diem dung)
+
+[CASE 08] edge   ms1 = ms2 = tr1: C += A * A^T
+    chu ky  mmaccu.w.b acc2, tr1, tr1                    EX   77   core   75
+  => CASE 08 : PASS (128/128 diem dung)
+
+[CASE 09] edge   K = 0: tong rong -> C giu nguyen
+    chu ky  mmaccu.w.b acc1, tr1, tr0                    EX    6   core    4
+  => CASE 09 : PASS (128/128 diem dung)
+
+[CASE 10] edge   vuot gioi han M=9 N=6 K=20 -> illegal, khong ghi C
+    chu ky  mmaccu.w.b acc3, tr0, tr3                    EX    6   core    4
+  => CASE 10 : PASS (128/128 diem dung)
+
+[CASE 11] edge   bien the int4 (inst[25] = 1) chua ho tro -> phai bi bo qua
+    chu ky  mmaccu.w.b acc0, tr1, tr0 (int4)  [phai bi t EX    1   core    0   (coprocessor tu choi)
+  => CASE 11 : PASS (128/128 diem dung)
+
+So case PASS / tong : 11 / 11
+KET QUA             : PASS

@@ -1,0 +1,7 @@
+build      : 20261212_210654_soc_xif_full_120MHz_eff
+pl_clk0     : 100 MHz
+git commit  : 780af18 2026-12-11 11:47 Fair Fmax comparison on the same SoC (matrix vs RV32IF-only), update GEMM speedup
+finished    : 2026-12-12 22:22:44  (76 min)
+pl_clk0: requested 100 MHz, actual 99.999001 MHz, timed period 10.000 ns, extra setup uncertainty 1.7 ns, effective target 8.300 ns (120.5 MHz)
+  WNS 0.037 ns   TNS 0.000 ns   failing endpoints 0   WHS 0.011 ns
+bundled    : 2026-12-12 23:48 from git 780af18

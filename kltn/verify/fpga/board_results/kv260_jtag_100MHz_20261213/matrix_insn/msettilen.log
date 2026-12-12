@@ -1,0 +1,42 @@
+==========================================================================================
+Test       : msettilen   (scenario matrix_insn)   Configuration
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Cu phap    : msettilen rs1
+Tuong ung  : Verify/matrix/sv/msettilen/ (testbench SV) - Verify/matrix/ctest/tests/msettilen/test.c
+Ket thuc   : CYCLES 15261, EXIT_CODE 1, MDONE_CNT 200, STATUS 0x2b, PC 0x00000040, IRQ_STATUS 0x1
+Mo phong   : CYCLES 15261 -> KHOP
+==========================================================================================
+[CASE 01] normal rs1 = 3 (0x3): gia tri hop le
+    chu ky  msettilen t0 - t0 = 0x00000003               EX    4   core    2
+  => CASE 01 : PASS (160/160 diem dung)
+
+[CASE 02] normal rs1 = 4 (0x4): gia tri lon nhat hop le
+    chu ky  msettilen t0 - t0 = 0x00000004               EX    4   core    2
+  => CASE 02 : PASS (160/160 diem dung)
+
+[CASE 03] normal rs1 = 1 (0x1): gia tri 1
+    chu ky  msettilen t0 - t0 = 0x00000001               EX    4   core    2
+  => CASE 03 : PASS (160/160 diem dung)
+
+[CASE 04] edge   rs1 = 0 (0x0): gia tri 0 (tile rong)
+    chu ky  msettilen t0 - t0 = 0x00000000               EX    4   core    2
+  => CASE 04 : PASS (160/160 diem dung)
+
+[CASE 05] edge   rs1 = 5 (0x5): vuot gioi han -> CSR giu 5, lenh dung tile la illegal
+    chu ky  msettilen t0 - t0 = 0x00000005               EX    4   core    2
+  => CASE 05 : PASS (160/160 diem dung)
+
+[CASE 06] edge   rs1 = 4294967295 (0xFFFFFFFF): CSR giu du 32 bit khong dau
+    chu ky  msettilen t0 - t0 = 0xFFFFFFFF               EX    4   core    2
+  => CASE 06 : PASS (160/160 diem dung)
+
+[CASE 07] edge   rs1 = 2147483648 (0x80000000): CSR giu du 32 bit khong dau
+    chu ky  msettilen t0 - t0 = 0x80000000               EX    4   core    2
+  => CASE 07 : PASS (160/160 diem dung)
+
+[CASE 08] edge   rs1 = 65538 (0x10002): CSR giu 65538, khong cat bit (neu cat -> 2 se ghi 2 hang)
+    chu ky  msettilen t0 - t0 = 0x00010002               EX    4   core    2
+  => CASE 08 : PASS (160/160 diem dung)
+
+So case PASS / tong : 8 / 8
+KET QUA             : PASS

@@ -1,0 +1,58 @@
+==========================================================================================
+Test       : msra.w.mv.i   (scenario matrix_insn)   Element-wise integer (.w = 32-bit)
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Cu phap    : msra.w.mv.i md, ms2, ms1[imm3]
+Tuong ung  : Verify/matrix/sv/msra.w.mv.i/ (testbench SV) - Verify/matrix/ctest/tests/msra.w.mv.i/test.c
+Ket thuc   : CYCLES 17105, EXIT_CODE 1, MDONE_CNT 287, STATUS 0x2b, PC 0x00000038, IRQ_STATUS 0x1
+Mo phong   : CYCLES 17105 -> KHOP
+==========================================================================================
+[CASE 01] normal tile 4x4, md=acc0 ms2=acc1 ms1=acc2, du lieu ngau nhien, vector hang 0
+    chu ky  msra.w.mv.i acc0, acc1, acc2[0]              EX   58   core   56
+  => CASE 01 : PASS (128/128 diem dung)
+
+[CASE 02] normal tile 4x4, gia tri de doc, md=acc3 ms2=acc2 ms1=acc0, vector hang 2
+    chu ky  msra.w.mv.i acc3, acc2, acc0[2]              EX   58   core   56
+  => CASE 02 : PASS (128/128 diem dung)
+
+[CASE 03] normal tile M=2 N=3, vector la hang 3 (nam ngoai M - van hop le)
+    chu ky  msra.w.mv.i acc3, acc1, acc2[3]              EX   27   core   25
+  => CASE 03 : PASS (128/128 diem dung)
+
+[CASE 04] edge   gia tri bien cua luong dich: 0, 31, 32, 33, 63, am, 0x80000000, vector hang 1
+    chu ky  msra.w.mv.i acc0, acc1, acc2[1]              EX   58   core   56
+  => CASE 04 : PASS (128/128 diem dung)
+
+[CASE 05] edge   vector la hang 3 cua ms1, cac gia tri bien
+    chu ky  msra.w.mv.i acc0, acc1, acc2[3]              EX   58   core   56
+  => CASE 05 : PASS (128/128 diem dung)
+
+[CASE 06] edge   trung thanh ghi md = ms2 (ghi de len chinh nguon)
+    chu ky  msra.w.mv.i acc1, acc1, acc2[0]              EX   58   core   56
+  => CASE 06 : PASS (128/128 diem dung)
+
+[CASE 07] edge   trung thanh ghi md = ms1: hang vector 1 bi ghi de giua chung (phai dung gia tri cu)
+    chu ky  msra.w.mv.i acc2, acc1, acc2[1]              EX   58   core   56
+  => CASE 07 : PASS (128/128 diem dung)
+
+[CASE 08] edge   tile 1x1 (chi phan tu [0][0])
+    chu ky  msra.w.mv.i acc1, acc0, acc3[2]              EX   10   core    8
+  => CASE 08 : PASS (128/128 diem dung)
+
+[CASE 09] edge   tile rong mtilem = 0: lenh van phai hoan thanh
+    chu ky  msra.w.mv.i acc0, acc1, acc2[0]              EX    6   core    4
+  => CASE 09 : PASS (128/128 diem dung)
+
+[CASE 10] edge   cau hinh vuot gioi han M=7 N=9 -> illegal, khong ghi md (proposal 5.5.1)
+    chu ky  msra.w.mv.i acc1, acc3, acc0[0]              EX    6   core    4
+  => CASE 10 : PASS (128/128 diem dung)
+
+[CASE 11] edge   encoding sai kich thuoc (s_size = d_size = 00) -> phai bi bo qua, trang thai khong doi
+    chu ky  msra.w.mv.i (s_size = d_size = 00)  [phai bi EX    1   core    0   (coprocessor tu choi)
+  => CASE 11 : PASS (128/128 diem dung)
+
+[CASE 12] edge   imm3 = 4 vuot ROWNUM -> chi dung 2 bit thap -> hang 0
+    chu ky  msra.w.mv.i acc0, acc1, acc2[4]              EX   58   core   56
+  => CASE 12 : PASS (128/128 diem dung)
+
+So case PASS / tong : 12 / 12
+KET QUA             : PASS

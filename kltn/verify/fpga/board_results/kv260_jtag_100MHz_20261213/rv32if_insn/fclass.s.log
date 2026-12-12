@@ -1,0 +1,17 @@
+==========================================================================================
+Test       : fclass.s   (scenario rv32if_insn)   RV32F phan loai
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Cu phap    : fclass.s rd, fs1
+Tuong ung  : Verify/rv32if/ctest/tests/fclass.s/test.c (gen_rv32if_ctests.py)
+Noi dung   : rd = 1 bit trong 10 lop (-inf .. qNaN)
+Ket thuc   : CYCLES 2955, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000038, IRQ_STATUS 0x1
+Mo phong   : CYCLES 2955 -> KHOP
+==========================================================================================
+[CASE 01] normal 19 gia tri dac biet + 64 ngau nhien (moi lop)
+  => CASE 01 : PASS (166/166 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 2 / 2
+KET QUA             : PASS

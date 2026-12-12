@@ -1,0 +1,29 @@
+==========================================================================================
+Test       : bne   (scenario rv32if_insn)   RV32I re nhanh co dieu kien (B-type)
+Chay tren  : board JTAG (pl_clk0 100.00 MHz)   2026-12-13 04:14
+Cu phap    : bne rs1, rs2, offset
+Tuong ung  : Verify/rv32if/ctest/tests/bne/test.c (gen_rv32if_ctests.py)
+Noi dung   : nhay neu rs1 != rs2
+Ket thuc   : CYCLES 10467, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000044, IRQ_STATUS 0x1
+Mo phong   : CYCLES 10467 -> KHOP
+==========================================================================================
+[CASE 01] normal nhay toi (+8): 64 cap gia tri bien (co dau / khong dau khac nhau), kq 1 = nhay
+  => CASE 01 : PASS (64/64 diem dung)
+
+[CASE 02] normal nhay lui (offset am): kq 1 = nhay
+  => CASE 02 : PASS (64/64 diem dung)
+
+[CASE 03] normal 32 cap ngau nhien (nua bang nhau)
+  => CASE 03 : PASS (32/32 diem dung)
+
+[CASE 04] edge   offset lon (~2.8 KB, bit 11 cua imm): 700 lenh 'li %0,0' o giua
+  => CASE 04 : PASS (8/8 diem dung)
+
+[CASE 05] edge   rs1 = rs2 cung thanh ghi
+  => CASE 05 : PASS (8/8 diem dung)
+
+[CASE MDONE] normal chuong trinh chi co lenh RV32IF: khong lenh ma tran nao
+  => CASE MDONE : PASS (1/1 diem dung)
+
+So case PASS / tong : 6 / 6
+KET QUA             : PASS
