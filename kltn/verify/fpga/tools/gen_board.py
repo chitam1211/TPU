@@ -201,7 +201,9 @@ def b02_mem():
 
 
 def b03_dualport():
-    N = 20000
+    # N du lon de vong cua core con chay khi PS (JTAG ~0.87 ms / lan truy cap) doc 2 lan: ~7 chu ky / vong
+    # -> 5.6 ms o 125 MHz, 7 ms o 100 MHz
+    N = 100000
     p = S.Prog("b03_dualport", "", "", "")
     data = []
     x = 0x0BADF00D
@@ -254,7 +256,7 @@ def b03_dualport():
     p.host_dmem_after = after
     p.host = host + [["run"], ["waitcyc", 5000], ["rmem", "d", 0x300, "mid1"], ["waitcyc", 40000],
                      ["rmem", "d", 0x300, "mid2"], ["wait_done"]]
-    exp, imem, dmem = S.make(p, max_cycles=2_000_000)
+    exp, imem, dmem = S.make(p, max_cycles=4_000_000)
     iss = S.golden(p)
     top_chk = []
     for a in range(0xFFF0, 0x10000, 4):
@@ -326,19 +328,20 @@ def b04_watchdog_irq():
     return exp, {"image": loop_forever()}
 
 
-def b05_clock():
+def b05_clock(f_board=100.0):
     n = 200_000_000
+    lo, hi = int(f_board * 1000 * 0.98), int(f_board * 1000 * 1.02)
     st = [["clock", n, "clk_khz"]]
     cases = [case("CLK", "tan so pl_clk0 = MAX_CYCLES / thoi gian tu RUN = 1 toi IRQ_STATUS timeout (chi do tren board)", [
-        hrange("clk_khz", 98000, 102000, "pl_clk0 = 100 MHz +- 2% (kHz)")], optional=True)]
+        hrange("clk_khz", lo, hi, "pl_clk0 = %g MHz +- 2%% (kHz)" % f_board)], optional=True)]
     exp = base_exp("b05_clock", "Tan so pl_clk0 tren board (CYCLES / thoi gian thuc)",
-                   "watchdog %d chu ky (~2 s o 100 MHz) tren vong lap vo han, PS do thoi gian bang time.perf_counter" % n,
+                   "watchdog %d chu ky (~%.1f s o %g MHz) tren vong lap vo han, PS do thoi gian bang time.perf_counter" % (n, n / f_board / 1e6, f_board),
                    {"image": "image.hex"}, st, cases)
     return exp, {"image": loop_forever()}
 
 
-def tests():
-    return [b01_regs(), b02_mem(), b03_dualport(), b04_watchdog_irq(), b05_clock()]
+def tests(f_board=100.0):
+    return [b01_regs(), b02_mem(), b03_dualport(), b04_watchdog_irq(), b05_clock(f_board)]
 
 
 if __name__ == "__main__":

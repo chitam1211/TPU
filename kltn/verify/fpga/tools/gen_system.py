@@ -661,6 +661,7 @@ def p_t08(D):
               ["r", REG["PC"], "pc_waiting"], ["dmem", 0x3F0, 1], ["wait_done"]]
     p.host = steps
     p.cycles_check = False                 # chuong trinh cho co PS ghi: CYCLES phu thuoc toc do PS
+    p.max_cycles = 20_000_000              # ~40 lan ghi MREG qua JTAG (~0.87 ms / lan) > watchdog mac dinh 2M chu ky
     p.dmem[0x3F0] = 0
     p.host_dmem_after = {0x3F0: 1}
     p.host_checks = [["waitpc_ok", 1, M32, "CPU dang cho co (PC trong vong cho)"],
@@ -808,6 +809,7 @@ def golden(p, snap_pc=None, iss_cls=None):
 
 
 def make(p, max_cycles=2_000_000, iss_cls=None):
+    max_cycles = getattr(p, "max_cycles", max_cycles)       # chuong trinh co the nang watchdog (vd. t08: PS qua JTAG cham)
     """Them doan ket thuc, chay golden, tra ve (expect dict, imem words, dmem dict); ISS da chay o p.iss."""
     body_end = p.here()
     epi = p.epilogue()
