@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : mix_05   (scenario random)   Ngau nhien nhom mix, 200 lenh (seed 0x878c3d31): tron deu moi nhom lenh (trong so goc)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_random.py (nhom mix, seed 0x878c3d31, golden ISS gen_system.py)
 Noi dung   : nhom mix - tron deu moi nhom lenh (trong so goc); lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 91 lenh ma tran da chay, 296 lenh da chay
-Ket thuc   : CYCLES 3037, EXIT_CODE 1, MDONE_CNT 91, STATUS 0x2b, PC 0x000005f0, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 3037, EXIT_CODE 1, MDONE_CNT 91, STATUS 0x2b, PC 0x000005f8, IRQ_STATUS 0x1
 Mo phong   : CYCLES 3037 -> KHOP
 ==========================================================================================
 [CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)

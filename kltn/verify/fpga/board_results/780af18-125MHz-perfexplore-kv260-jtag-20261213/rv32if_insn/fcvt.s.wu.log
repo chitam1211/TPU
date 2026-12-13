@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : fcvt.s.wu   (scenario rv32if_insn)   RV32F doi so nguyen -> so thuc
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : fcvt.s.wu fd, rs1, rm
 Tuong ung  : Verify/rv32if/ctest/tests/fcvt.s.wu/test.c (gen_rv32if_ctests.py)
 Noi dung   : fd = float(uint32 rs1), lam tron khi |rs1| > 2^24; khong dung -> NX

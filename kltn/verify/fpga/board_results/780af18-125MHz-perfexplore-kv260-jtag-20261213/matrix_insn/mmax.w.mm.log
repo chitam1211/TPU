@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : mmax.w.mm   (scenario matrix_insn)   Element-wise integer (.w = 32-bit)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : mmax.w.mm md, ms2, ms1
 Tuong ung  : Verify/matrix/sv/mmax.w.mm/ (testbench SV) - Verify/matrix/ctest/tests/mmax.w.mm/test.c
 Ket thuc   : CYCLES 14169, EXIT_CODE 1, MDONE_CNT 237, STATUS 0x2b, PC 0x00000040, IRQ_STATUS 0x1

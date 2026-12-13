@@ -1,10 +1,10 @@
 ==========================================================================================
 Test       : jal   (scenario rv32if_insn)   RV32I nhay vo dieu kien (J-type)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : jal rd, offset
 Tuong ung  : Verify/rv32if/ctest/tests/jal/test.c (gen_rv32if_ctests.py)
 Noi dung   : rd = pc + 4; pc = pc + offset
-Ket thuc   : CYCLES 139, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000003c, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 139, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000038, IRQ_STATUS 0x1
 Mo phong   : CYCLES 139 -> KHOP
 ==========================================================================================
 [CASE 01] normal jal toi: link - pc(auipc truoc do) = 8, lenh bi nhay qua khong chay

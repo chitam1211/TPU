@@ -1,10 +1,10 @@
 ==========================================================================================
 Test       : beq   (scenario rv32if_insn)   RV32I re nhanh co dieu kien (B-type)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : beq rs1, rs2, offset
 Tuong ung  : Verify/rv32if/ctest/tests/beq/test.c (gen_rv32if_ctests.py)
 Noi dung   : nhay neu rs1 == rs2
-Ket thuc   : CYCLES 4419, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000040, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 4419, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000003c, IRQ_STATUS 0x1
 Mo phong   : CYCLES 4419 -> KHOP
 ==========================================================================================
 [CASE 01] normal nhay toi (+8): 64 cap gia tri bien (co dau / khong dau khac nhau), kq 1 = nhay

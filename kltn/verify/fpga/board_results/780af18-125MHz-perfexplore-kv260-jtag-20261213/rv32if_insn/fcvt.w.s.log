@@ -1,10 +1,10 @@
 ==========================================================================================
 Test       : fcvt.w.s   (scenario rv32if_insn)   RV32F doi so thuc -> so nguyen
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : fcvt.w.s rd, fs1, rm
 Tuong ung  : Verify/rv32if/ctest/tests/fcvt.w.s/test.c (gen_rv32if_ctests.py)
 Noi dung   : rd = int32(round(fs1)); NaN/vuot -> 2^31-1 / -2^31 + NV; khong dung -> NX
-Ket thuc   : CYCLES 21324, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000044, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 21324, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000040, IRQ_STATUS 0x1
 Mo phong   : CYCLES 21324 -> KHOP
 ==========================================================================================
 [CASE 01] normal rne: dac biet + bien +-2^31, 2^32, +-0.5/1.5/2.5 (tie), so ngau nhien quanh 1..2^31

@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : x03_result_wb   (scenario xif)   Result: mmovw.x.m ghi GPR, lenh scalar dung ngay; lenh ma tran khac khong dung rd
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_xif.py (golden ISS + matrix_dispatch accept/reject)
 Noi dung   : ket qua dung cach 1 / 2 / 3 lenh, lam dieu kien nhanh, dia chi load, du lieu sw / sh / sb, dich jalr, fmv.w.x; WAW, rd = x0, rd = rs1, chuoi XIF -> XIF; cac lenh ma tran co truong [11:7] trung GPR canh gac (mlae32 -> x16, msce32 -> x20, mzero acc1 -> x5, ...) khong ghi GPR
-Ket thuc   : CYCLES 601, EXIT_CODE 1, MDONE_CNT 29, STATUS 0x2b, PC 0x00000278, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 601, EXIT_CODE 1, MDONE_CNT 29, STATUS 0x2b, PC 0x00000274, IRQ_STATUS 0x1
 Mo phong   : CYCLES 601 -> KHOP
 ==========================================================================================
 [CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)

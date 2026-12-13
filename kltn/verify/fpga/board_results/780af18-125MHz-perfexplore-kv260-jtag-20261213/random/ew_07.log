@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : ew_07   (scenario random)   Ngau nhien nhom ew, 200 lenh (seed 0x878d0243): element-wise int / FP (.mm, .mv.i), mmov, slide, mdupw, mzero, mmovw.m.x
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_random.py (nhom ew, seed 0x878d0243, golden ISS gen_system.py)
 Noi dung   : nhom ew - element-wise int / FP (.mm, .mv.i), mmov, slide, mdupw, mzero, mmovw.m.x; lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 112 lenh ma tran da chay, 306 lenh da chay
-Ket thuc   : CYCLES 3567, EXIT_CODE 1, MDONE_CNT 112, STATUS 0x2b, PC 0x00000600, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 3567, EXIT_CODE 1, MDONE_CNT 112, STATUS 0x2b, PC 0x0000060c, IRQ_STATUS 0x1
 Mo phong   : CYCLES 3567 -> KHOP
 ==========================================================================================
 [CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)

@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : x02_register_fwd   (scenario xif)   Register: rs1 / rs2 gui sang coprocessor qua moi duong forward, du 32 bit
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_xif.py (golden ISS + matrix_dispatch accept/reject)
 Noi dung   : base / stride / chi so / gia tri tu lenh ngay truoc (EX), cach 2 (MEM), cach 3 (WB), load-use, jal / auipc / lui, fcvt / fmv (FPU -> GPR), ket qua mmovw.x.m truoc do; msettilek 0x00010004 -> mmacc illegal (can du 32 bit), MTILEN / MTILEM cuoi = 0xFFFFFFFC / 0x80000003
-Ket thuc   : CYCLES 507, EXIT_CODE 1, MDONE_CNT 29, STATUS 0x2b, PC 0x00000200, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 507, EXIT_CODE 1, MDONE_CNT 29, STATUS 0x2b, PC 0x00000204, IRQ_STATUS 0x1
 Mo phong   : CYCLES 507 -> KHOP
 ==========================================================================================
 [CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)

@@ -1,10 +1,10 @@
 ==========================================================================================
 Test       : fcsr   (scenario rv32if_insn)   RV32F thanh ghi trang thai (Zicsr tren fflags / frm / fcsr)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : csrrw/csrrs/csrrc/csrrwi/csrrsi/csrrci rd, fflags|frm|fcsr, rs1|uimm
 Tuong ung  : Verify/rv32if/ctest/tests/fcsr/test.c (gen_rv32if_ctests.py)
 Noi dung   : rd = CSR cu; CSR = rs1 / CSR|rs1 / CSR&~rs1 (rs1 = x0 hoac uimm = 0: khong ghi). fcsr = {frm, fflags}
-Ket thuc   : CYCLES 1132, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000040, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 1132, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000038, IRQ_STATUS 0x1
 Mo phong   : CYCLES 1132 -> KHOP
 ==========================================================================================
 [CASE 01] normal chuoi 14 lenh CSR (ca 6 dang, 3 CSR, gia tri ngoai mask, rs1 = x0 / uimm = 0 khong ghi), sau moi lenh doc lai fcsr, fflags, frm

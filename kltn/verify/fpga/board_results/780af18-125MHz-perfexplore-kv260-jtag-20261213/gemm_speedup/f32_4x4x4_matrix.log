@@ -1,8 +1,8 @@
 ==========================================================================================
 Test       : f32_4x4x4_matrix   (scenario gemm_speedup)   GEMM f32 4x4x4, co core ma tran (matmul.c, lenh ma tran qua CV-X-IF)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : kltn/sw/matrix/matmul.c + Verify/system/bench/run_bench.py
-Ket thuc   : CYCLES 284, EXIT_CODE 1, MDONE_CNT 8, STATUS 0x2b, PC 0x00000020, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 284, EXIT_CODE 1, MDONE_CNT 8, STATUS 0x2b, PC 0x0000002c, IRQ_STATUS 0x1
 Mo phong   : CYCLES 284 -> KHOP
 ==========================================================================================
 [CASE C] normal ma tran ket qua C 4x4 (f32, so tung bit)

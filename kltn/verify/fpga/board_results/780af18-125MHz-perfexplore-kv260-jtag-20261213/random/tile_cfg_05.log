@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : tile_cfg_05   (scenario random)   Ngau nhien nhom tile_cfg, 200 lenh (seed 0x878d318f): msettile vuot gioi han / = 0 / gia tri la, mrelease: lenh illegal khong ghi
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_random.py (nhom tile_cfg, seed 0x878d318f, golden ISS gen_system.py)
 Noi dung   : nhom tile_cfg - msettile vuot gioi han / = 0 / gia tri la, mrelease: lenh illegal khong ghi; lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 104 lenh ma tran da chay, 319 lenh da chay
-Ket thuc   : CYCLES 1422, EXIT_CODE 1, MDONE_CNT 104, STATUS 0x2b, PC 0x0000063c, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 1422, EXIT_CODE 1, MDONE_CNT 104, STATUS 0x2b, PC 0x00000638, IRQ_STATUS 0x1
 Mo phong   : CYCLES 1422 -> KHOP
 ==========================================================================================
 [CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)

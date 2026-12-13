@@ -1,10 +1,10 @@
 ==========================================================================================
 Test       : and   (scenario rv32if_insn)   RV32I tinh toan thanh ghi - thanh ghi (R-type)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : and rd, rs1, rs2
 Tuong ung  : Verify/rv32if/ctest/tests/and/test.c (gen_rv32if_ctests.py)
 Noi dung   : rd = rs1 & rs2
-Ket thuc   : CYCLES 8390, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000003c, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 8390, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000040, IRQ_STATUS 0x1
 Mo phong   : CYCLES 8390 -> KHOP
 ==========================================================================================
 [CASE 01] normal bang gia tri bien: moi cap trong 16 gia tri (0, +-1, INT_MIN/MAX, mau bit, 31/32 cho dich)

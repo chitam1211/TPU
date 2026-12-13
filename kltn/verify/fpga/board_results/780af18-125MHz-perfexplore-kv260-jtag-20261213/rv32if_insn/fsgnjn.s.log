@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : fsgnjn.s   (scenario rv32if_insn)   RV32F chen dau
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : fsgnjn.s fd, fs1, fs2
 Tuong ung  : Verify/rv32if/ctest/tests/fsgnjn.s/test.c (gen_rv32if_ctests.py)
 Noi dung   : fd = |fs1| voi dau lay tu fs2 (dao); khong doi NaN, khong dat co

@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : fclass.s   (scenario rv32if_insn)   RV32F phan loai
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : fclass.s rd, fs1
 Tuong ung  : Verify/rv32if/ctest/tests/fclass.s/test.c (gen_rv32if_ctests.py)
 Noi dung   : rd = 1 bit trong 10 lop (-inf .. qNaN)

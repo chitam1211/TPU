@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : hazard_04   (scenario random)   Ngau nhien nhom hazard, 200 lenh (seed 0x878d5cee): store ma tran -> lw / flw, store -> load ma tran, mmovw.x.m -> dung ngay rd
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_random.py (nhom hazard, seed 0x878d5cee, golden ISS gen_system.py)
 Noi dung   : nhom hazard - store ma tran -> lw / flw, store -> load ma tran, mmovw.x.m -> dung ngay rd; lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 102 lenh ma tran da chay, 324 lenh da chay
-Ket thuc   : CYCLES 3013, EXIT_CODE 1, MDONE_CNT 102, STATUS 0x2b, PC 0x00000660, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 3013, EXIT_CODE 1, MDONE_CNT 102, STATUS 0x2b, PC 0x00000664, IRQ_STATUS 0x1
 Mo phong   : CYCLES 3013 -> KHOP
 ==========================================================================================
 [CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)

@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : t09_reset   (scenario system)   Reset trong luc core ma tran dang ban, chay lai tu dau
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/system/tb_top/tb_top.sv T09
 Noi dung   : PS ha RUN (core + core ma tran vao reset) khi chuong trinh GEMM dang chay, kiem tra trang thai reset (STATUS running = 0, matrix_busy = 0, MTILEM = 0, PC = 0), xoa vung D, chay lai -> ket qua dung (PS doc CYCLES toi khi >= 97: mmacc vao EX o chu ky 94)
-Ket thuc   : CYCLES 325, EXIT_CODE 1, MDONE_CNT 8, STATUS 0x2b, PC 0x0000015c, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 325, EXIT_CODE 1, MDONE_CNT 8, STATUS 0x2b, PC 0x00000154, IRQ_STATUS 0x1
 Mo phong   : CYCLES 325 -> KHOP
 Thong tin  : stop_status = 0x0000002b
 Thong tin  : stop_mdone = 0x00000008

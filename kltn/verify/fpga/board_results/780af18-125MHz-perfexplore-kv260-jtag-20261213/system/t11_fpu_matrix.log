@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : t11_fpu_matrix   (scenario system)   FPU scalar <-> core ma tran: FPU ghi -> mlae32, fdiv / fsqrt / fmadd xen lenh ma tran, msce32 -> flw
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_system.py (golden ISS + fp32_ref)
 Noi dung   : A = X*s, B = Y+s tinh bang FPU roi nap tile ngay; 2 mfmacc.s + mfadd.s.mm xen fdiv / fsqrt / fmadd / fmin / fmax / flt / fsgnjx; C ghi ra roi FPU doc lai ngay (fmadd C*s+bias, fcvt)
 Ket thuc   : CYCLES 998, EXIT_CODE 1, MDONE_CNT 11, STATUS 0x2b, PC 0x00000354, IRQ_STATUS 0x1

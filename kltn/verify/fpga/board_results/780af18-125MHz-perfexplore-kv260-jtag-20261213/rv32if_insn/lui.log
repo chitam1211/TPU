@@ -1,10 +1,10 @@
 ==========================================================================================
 Test       : lui   (scenario rv32if_insn)   RV32I hang so lon (U-type)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : lui rd, imm20
 Tuong ung  : Verify/rv32if/ctest/tests/lui/test.c (gen_rv32if_ctests.py)
 Noi dung   : rd = imm20 << 12
-Ket thuc   : CYCLES 170, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000044, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 170, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000003c, IRQ_STATUS 0x1
 Mo phong   : CYCLES 170 -> KHOP
 ==========================================================================================
 [CASE 01] normal 8 gia tri imm20 (0, 1, bien dau 0x7FFFF/0x80000, 0xFFFFF, mau bit)

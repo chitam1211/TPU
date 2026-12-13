@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : sltu   (scenario rv32if_insn)   RV32I tinh toan thanh ghi - thanh ghi (R-type)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : sltu rd, rs1, rs2
 Tuong ung  : Verify/rv32if/ctest/tests/sltu/test.c (gen_rv32if_ctests.py)
 Noi dung   : rd = (rs1 < rs2) khong dau

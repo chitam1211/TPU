@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : hazard_00   (scenario random)   Ngau nhien nhom hazard, 200 lenh (seed 0x878d4d29): store ma tran -> lw / flw, store -> load ma tran, mmovw.x.m -> dung ngay rd
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_random.py (nhom hazard, seed 0x878d4d29, golden ISS gen_system.py)
 Noi dung   : nhom hazard - store ma tran -> lw / flw, store -> load ma tran, mmovw.x.m -> dung ngay rd; lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 130 lenh ma tran da chay, 345 lenh da chay
 Ket thuc   : CYCLES 3257, EXIT_CODE 1, MDONE_CNT 130, STATUS 0x2b, PC 0x000006a4, IRQ_STATUS 0x1

@@ -1,0 +1,11 @@
+﻿soc_infra: phan quanh SoC (thanh ghi, BRAM qua AXI, IRQ, watchdog) ...
+system: sinh chuong trinh he thong ...
+Mo phong 3 job tren SoC (BRAM write_first, 4 song song) ...
+  soc_infra    b03_dualport           PASS  case   4/4   diem    294/294    CYCLES 700363
+  soc_infra    b05_clock              PASS  case   0/1   diem      0/0      CYCLES 0
+  system       t08_host_mreg          PASS  case   5/5   diem    422/422    CYCLES 555
+######################################################################################################################
+ soc_infra: 2 / 2 test PASS
+ system: 1 / 1 chuong trinh PASS
+ KET QUA MO PHONG: PASS
+######################################################################################################################

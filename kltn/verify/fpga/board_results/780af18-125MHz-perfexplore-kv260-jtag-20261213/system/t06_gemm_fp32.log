@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : t06_gemm_fp32   (scenario system)   GEMM FP32 4x4x4 (mfmacc.s) + mfadd.s.mm + lenh F
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/system/tb_top/tb_top.sv T06
 Noi dung   : mlae32/mlbe32/mzero/mfmacc.s/mfadd.s.mm/msce32, ket qua dung tiep bang flw/fadd.s/fsw/fcvt.w.s
 Ket thuc   : CYCLES 435, EXIT_CODE 1, MDONE_CNT 10, STATUS 0x2b, PC 0x00000174, IRQ_STATUS 0x1

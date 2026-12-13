@@ -1,10 +1,10 @@
 ==========================================================================================
 Test       : fle.s   (scenario rv32if_insn)   RV32F so sanh
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : fle.s rd, fs1, fs2
 Tuong ung  : Verify/rv32if/ctest/tests/fle.s/test.c (gen_rv32if_ctests.py)
 Noi dung   : rd = 0/1; NaN -> 0 va NV (moi NaN)
-Ket thuc   : CYCLES 18146, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000044, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 18146, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000003c, IRQ_STATUS 0x1
 Mo phong   : CYCLES 18146 -> KHOP
 ==========================================================================================
 [CASE 01] edge   moi cap trong 19 gia tri dac biet (+-0, subnormal, inf, qNaN, sNaN, payload)

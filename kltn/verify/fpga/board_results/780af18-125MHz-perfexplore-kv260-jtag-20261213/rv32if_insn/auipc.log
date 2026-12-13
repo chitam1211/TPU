@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : auipc   (scenario rv32if_insn)   RV32I cong PC (U-type)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : auipc rd, imm20
 Tuong ung  : Verify/rv32if/ctest/tests/auipc/test.c (gen_rv32if_ctests.py)
 Noi dung   : rd = pc + (imm20 << 12)

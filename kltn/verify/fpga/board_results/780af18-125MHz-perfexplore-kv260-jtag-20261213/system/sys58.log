@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : sys58   (scenario system)   Chuong trinh he thong: ca 58 lenh ma tran + lenh scalar
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/system/tb_system/tb_system.sv
 Noi dung   : P0 khoi tao GPR, P1 cau hinh tile, P2 load + 4 mmacc* + store, P3 22 lenh element-wise int noi chuoi qua acc, P4 misc + trao doi GPR, P5 FP32 (mfmacc + 5 EW FP), P6 cau hinh bang thanh ghi + tile chua day + K vuot gioi han, P7 CPU doc lai ket qua, P8 2 lenh ma tran giong het lien tiep
 Ket thuc   : CYCLES 2842, EXIT_CODE 1, MDONE_CNT 68, STATUS 0x2b, PC 0x000002e8, IRQ_STATUS 0x1

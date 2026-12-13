@@ -1,10 +1,10 @@
 ==========================================================================================
 Test       : fmsub.s   (scenario rv32if_insn)   RV32F nhan-cong hop nhat (R4-type)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : fmsub.s fd, fs1, fs2, fs3, rm
 Tuong ung  : Verify/rv32if/ctest/tests/fmsub.s/test.c (gen_rv32if_ctests.py)
 Noi dung   : fd = fs1*fs2 - fs3, lam tron 1 lan; fflags (0*inf -> NV ke ca khi fs3 la qNaN)
-Ket thuc   : CYCLES 72076, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000038, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 72076, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000003c, IRQ_STATUS 0x1
 Mo phong   : CYCLES 72076 -> KHOP
 ==========================================================================================
 [CASE 01] edge   rne: moi bo 3 trong 10 gia tri dac biet (1000 bo)

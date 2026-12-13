@@ -1,10 +1,10 @@
 ==========================================================================================
 Test       : ori   (scenario rv32if_insn)   RV32I tinh toan voi hang so (I-type)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : ori rd, rs1, imm12
 Tuong ung  : Verify/rv32if/ctest/tests/ori/test.c (gen_rv32if_ctests.py)
 Noi dung   : rd = rs1 | sext(imm12)
-Ket thuc   : CYCLES 5701, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000044, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 5701, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000003c, IRQ_STATUS 0x1
 Mo phong   : CYCLES 5701 -> KHOP
 ==========================================================================================
 [CASE 01] edge   imm = 0, rs1 qua 32 gia tri (16 bien + 16 ngau nhien)

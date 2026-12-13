@@ -15,23 +15,24 @@ targets:
 Nap D:\mvct_pht\bt_780af18-125MHz-perfexplore\kltn\fpga\soc_xif\bitstreams\780af18_125MHz_perfexplore\rv32if_xif_soc.xsa (bitstream rv32if_xif_soc.bit) qua JTAG ...
 jtag_init: rst -system
 jtag_init:   APU rst -system: ok
-jtag_init: fpga -file C:/Users/user/AppData/Local/Temp/kltn_jtag_1n2lz0a0/rv32if_xif_soc.bit
+jtag_init: fpga -file C:/Users/user/AppData/Local/Temp/kltn_jtag_c7_nvtp7/rv32if_xif_soc.bit
 jtag_init: loadhw (PL range 0x80000000-0xBFFFFFFF accessible)
-INFO: [Hsi 55-2053] elapsed time for repository (C:/Xilinx/Vitis/2022.1/data/embeddedsw) loading 0 seconds
+INFO: [Hsi 55-2053] elapsed time for repository (C:/Xilinx/Vitis/2022.1/data/embeddedsw) loading 3 seconds
+hsi::open_hw_design: Time (s): cpu = 00:00:05 ; elapsed = 00:00:09 . Memory (MB): peak = 1206.086 ; gain = 0.000
 jtag_init: psu_init
 jtag_init: canh bao (bo qua): Timeout Reached. Mask poll failed at ADDRESS: 0XFD40E3E4 MASK: 0x00000010
 jtag_init: psu_init xong (bo qua 8 lenh USB, 1 lenh cho het gio)
 jtag_init: done
-Khoi dong xong sau 16 s
+Khoi dong xong sau 20 s
 afi_fs = 0x00000800: HPM0_FPD 32 bit
 IOPLL_CTRL = 0x00013c00 -> IOPLL 1000.0 MHz; PL0_REF_CTRL = 0x01010800 -> pl_clk0 125.00 MHz
 SoC ID = 0x4b4c544e OK (KLTN), CONFIG = 0x01100e02
 Scenario soc_infra: phan quanh SoC (thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cong BRAM, IRQ, watchdog, clock)
   b01_regs         PASS  case   2/3   diem     35/35     CYCLES       136 (mo phong 136)
   b02_mem          PASS  case   2/2   diem     21/21     CYCLES       136 (mo phong 0)
-  b03_dualport     FAIL  case   3/4   diem    291/294    CYCLES    140363 (mo phong 140363)
-  b04_watchdog_irq PASS  case   1/2   diem     12/12     CYCLES   1472851 (mo phong 6021)
-  b05_clock        FAIL  case   0/1   diem      0/1      CYCLES 203254622 (mo phong 0)
+  b03_dualport     PASS  case   4/4   diem    294/294    CYCLES    700363 (mo phong 700363)
+  b04_watchdog_irq PASS  case   1/2   diem     12/12     CYCLES   1027686 (mo phong 6021)
+  b05_clock        PASS  case   1/1   diem      1/1      CYCLES 200979970 (mo phong 0)
 Scenario matrix_insn: tung lenh ma tran (58 lenh, case giong testbench SV)
   msettilek        PASS  case   8/8   diem   1280/1280   CYCLES     15273 (mo phong 15273)
   msettileki       PASS  case   7/7   diem   1120/1120   CYCLES     13374 (mo phong 13374)
@@ -168,7 +169,7 @@ Scenario system: he thong RV32IF + core ma tran qua CV-X-IF (chuong trinh cua tb
   t05_gemm_int8    PASS  case   4/4   diem    419/419    CYCLES       338 (mo phong 338)
   t06_gemm_fp32    PASS  case   5/5   diem    422/422    CYCLES       435 (mo phong 435)
   t07_tiled_k64    PASS  case   4/4   diem    419/419    CYCLES       833 (mo phong 833)
-  t08_host_mreg    FAIL  case   5/5   diem    422/422    CYCLES   7468218 (mo phong 555)
+  t08_host_mreg    PASS  case   5/5   diem    422/422    CYCLES   5032484 (mo phong 555)
   t09_reset        PASS  case   5/5   diem    422/422    CYCLES       325 (mo phong 325)
   t10_illegal      PASS  case   4/4   diem    419/419    CYCLES       421 (mo phong 421)
   t11_fpu_matrix   PASS  case   5/5   diem    440/440    CYCLES       998 (mo phong 998)
@@ -294,15 +295,15 @@ Scenario random: chuong trinh ngau nhien theo nhom trong tam (lenh RV32I / RV32F
   branch_09        PASS  case   5/5   diem    375/375    CYCLES      1795 (mo phong 1795)
   branch_10        PASS  case   5/5   diem    357/357    CYCLES      2421 (mo phong 2421)
   branch_11        PASS  case   5/5   diem    394/394    CYCLES      2020 (mo phong 2020)
- soc_infra: 3 / 5 test PASS
+ soc_infra: 5 / 5 test PASS
  matrix_insn: 58 / 58 lenh PASS
  rv32if_insn: 64 / 64 lenh PASS
  xif: 6 / 6 chuong trinh PASS
- system: 7 / 8 chuong trinh PASS
+ system: 8 / 8 chuong trinh PASS
  gemm_speedup: 10 / 10 bai PASS, tong thoi gian theo Fmax co 99.27 us / khong 5923.76 us -> x59.7, giam 98.32%
  random: 100 / 100 chuong trinh ngau nhien PASS
  CYCLES board = mo phong: 255 / 255 test (khong so: soc_infra, t08 - phu thuoc thoi diem PS)
- KET QUA CHUNG: FAIL (b03_dualport, b05_clock, t08_host_mreg)
+ KET QUA CHUNG: PASS
 ######################################################################################################################
-Bao cao: C:\Users\user\Documents\KLTN_Thai_Tam\kltn_verify_board_20261212_2348\kltn_verify_board\fpga_test\results\board_report.txt
-Thoi gian chay test: 4.3 phut
+Bao cao: C:\Users\user\Documents\KLTN_Thai_Tam\kltn_verify_board_20261213_125MHz_testc\kltn_verify_board\fpga_test\results\board_report.txt
+Thoi gian chay test: 4.0 phut

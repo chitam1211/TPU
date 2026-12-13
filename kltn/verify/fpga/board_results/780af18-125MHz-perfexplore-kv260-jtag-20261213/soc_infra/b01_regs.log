@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : b01_regs   (scenario soc_infra)   Khoi thanh ghi AXI4-Lite qua SmartConnect, RUN / IRQ_STATUS / chan irq
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_board.py (mo ta thanh ghi: kltn/rtl/core_matrix_xif/rv32if_xif_soc.v)
 Noi dung   : PS doc / ghi 16 thanh ghi va offset ngoai pham vi khi core trong reset, roi chay 1 chuong trinh ngan bang hoi vong IRQ_STATUS, xoa tung bit (W1C), dung, chay lai khong nap lai
-Ket thuc   : CYCLES 136, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000011c, IRQ_STATUS 0x0
+Ket thuc   : CYCLES 136, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000114, IRQ_STATUS 0x0
 Mo phong   : CYCLES 136 (khong so: phu thuoc thoi diem PS thao tac)
 ==========================================================================================
 [CASE REG] board  ID, CONFIG, gia tri khi core trong reset, doc lai thanh ghi RW, RO bo qua ghi, offset >= 0x40 doc 0

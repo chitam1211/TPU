@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : b04_watchdog_irq   (scenario soc_infra)   Watchdog MAX_CYCLES, IRQ_STATUS timeout, IRQ_EN che / mo chan irq
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_board.py (mo ta thanh ghi: kltn/rtl/core_matrix_xif/rv32if_xif_soc.v)
 Noi dung   : chuong trinh = vong lap vo han (addi; jal -4): 3 lan chay voi IRQ_EN = 3, IRQ_EN = 0 roi 2, MAX_CYCLES = 0
-Ket thuc   : CYCLES 1472851, EXIT_CODE 0, MDONE_CNT 0, STATUS 0x01, PC 0x0000000c, IRQ_STATUS 0x0
+Ket thuc   : CYCLES 1027686, EXIT_CODE 0, MDONE_CNT 0, STATUS 0x01, PC 0x00000000, IRQ_STATUS 0x0
 Mo phong   : CYCLES 6021 (khong so: phu thuoc thoi diem PS thao tac)
 ==========================================================================================
 [CASE WDOG] board  chuong trinh khong ket thuc: MAX_CYCLES = 3000 -> timeout, core van chay; MAX_CYCLES = 0 tat watchdog

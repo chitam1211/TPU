@@ -1,10 +1,10 @@
 ==========================================================================================
 Test       : fmv.w.x   (scenario rv32if_insn)   RV32F chuyen bit X -> F
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : fmv.w.x fd, rs1
 Tuong ung  : Verify/rv32if/ctest/tests/fmv.w.x/test.c (gen_rv32if_ctests.py)
 Noi dung   : fd = bit cua rs1 (giu nguyen ca NaN payload)
-Ket thuc   : CYCLES 1896, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x00000038, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 1896, EXIT_CODE 1, MDONE_CNT 0, STATUS 0x23, PC 0x0000003c, IRQ_STATUS 0x1
 Mo phong   : CYCLES 1896 -> KHOP
 ==========================================================================================
 [CASE 01] normal fmv.w.x roi fsw, doc lai bang lw: 19 dac biet + 32 ngau nhien; fflags = 0

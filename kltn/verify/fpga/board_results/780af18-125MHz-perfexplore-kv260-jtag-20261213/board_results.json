@@ -44,7 +44,7 @@
   "done": null,
   "sim_cycles": null,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\soc_infra\\b01_regs"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\soc_infra\\b01_regs"
  },
  {
   "name": "b02_mem",
@@ -82,12 +82,12 @@
   "done": null,
   "sim_cycles": null,
   "cycles_match": false,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\soc_infra\\b02_mem"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\soc_infra\\b02_mem"
  },
  {
   "name": "b03_dualport",
   "scenario": "soc_infra",
-  "status": "FAIL",
+  "status": "PASS",
   "cases": [
    {
     "id": "GPR",
@@ -121,24 +121,24 @@
     "kind": "board",
     "desc": "PS doc DMEM[0x300] 2 lan trong luc core dang ghi no (BRAM 2 cong dong thoi)",
     "ran": true,
-    "status": "FAIL",
+    "status": "PASS",
     "checks": 3,
-    "bad": 3
+    "bad": 0
    }
   ],
   "end_ok": true,
   "end_msg": "",
-  "cycles": 140363,
+  "cycles": 700363,
   "mdone": 0,
   "checks": 294,
-  "bad": 3,
-  "case_pass": 3,
+  "bad": 0,
+  "case_pass": 4,
   "case_skip": 0,
   "case_total": 4,
   "done": null,
   "sim_cycles": null,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\soc_infra\\b03_dualport"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\soc_infra\\b03_dualport"
  },
  {
   "name": "b04_watchdog_irq",
@@ -166,7 +166,7 @@
   ],
   "end_ok": true,
   "end_msg": "",
-  "cycles": 1472851,
+  "cycles": 1027686,
   "mdone": 0,
   "checks": 12,
   "bad": 0,
@@ -176,36 +176,36 @@
   "done": null,
   "sim_cycles": null,
   "cycles_match": false,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\soc_infra\\b04_watchdog_irq"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\soc_infra\\b04_watchdog_irq"
  },
  {
   "name": "b05_clock",
   "scenario": "soc_infra",
-  "status": "FAIL",
+  "status": "PASS",
   "cases": [
    {
     "id": "CLK",
     "kind": "board",
     "desc": "tan so pl_clk0 = MAX_CYCLES / thoi gian tu RUN = 1 toi IRQ_STATUS timeout (chi do tren board)",
     "ran": true,
-    "status": "FAIL",
+    "status": "PASS",
     "checks": 1,
-    "bad": 1
+    "bad": 0
    }
   ],
   "end_ok": true,
   "end_msg": "",
-  "cycles": 203254622,
+  "cycles": 200979970,
   "mdone": 0,
   "checks": 1,
-  "bad": 1,
-  "case_pass": 0,
+  "bad": 0,
+  "case_pass": 1,
   "case_skip": 0,
   "case_total": 1,
   "done": null,
   "sim_cycles": null,
   "cycles_match": false,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\soc_infra\\b05_clock"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\soc_infra\\b05_clock"
  },
  {
   "name": "msettilek",
@@ -297,7 +297,7 @@
   "done": 8,
   "sim_cycles": 15273,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msettilek"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msettilek"
  },
  {
   "name": "msettileki",
@@ -380,7 +380,7 @@
   "done": 7,
   "sim_cycles": 13374,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msettileki"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msettileki"
  },
  {
   "name": "msettilem",
@@ -472,7 +472,7 @@
   "done": 8,
   "sim_cycles": 15253,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msettilem"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msettilem"
  },
  {
   "name": "msettilemi",
@@ -555,7 +555,7 @@
   "done": 7,
   "sim_cycles": 13347,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msettilemi"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msettilemi"
  },
  {
   "name": "msettilen",
@@ -647,7 +647,7 @@
   "done": 8,
   "sim_cycles": 15261,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msettilen"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msettilen"
  },
  {
   "name": "msettileni",
@@ -730,7 +730,7 @@
   "done": 7,
   "sim_cycles": 13354,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msettileni"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msettileni"
  },
  {
   "name": "mrelease",
@@ -786,7 +786,7 @@
   "done": 4,
   "sim_cycles": 7659,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mrelease"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mrelease"
  },
  {
   "name": "mlae8",
@@ -914,7 +914,7 @@
   "done": 12,
   "sim_cycles": 17398,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mlae8"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mlae8"
  },
  {
   "name": "mlae32",
@@ -1042,7 +1042,7 @@
   "done": 12,
   "sim_cycles": 17395,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mlae32"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mlae32"
  },
  {
   "name": "mlbe8",
@@ -1170,7 +1170,7 @@
   "done": 12,
   "sim_cycles": 17398,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mlbe8"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mlbe8"
  },
  {
   "name": "mlbe32",
@@ -1298,7 +1298,7 @@
   "done": 12,
   "sim_cycles": 17395,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mlbe32"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mlbe32"
  },
  {
   "name": "mlce32",
@@ -1426,7 +1426,7 @@
   "done": 12,
   "sim_cycles": 17395,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mlce32"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mlce32"
  },
  {
   "name": "msae8",
@@ -1554,7 +1554,7 @@
   "done": 12,
   "sim_cycles": 108995,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msae8"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msae8"
  },
  {
   "name": "msae32",
@@ -1682,7 +1682,7 @@
   "done": 12,
   "sim_cycles": 108992,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msae32"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msae32"
  },
  {
   "name": "msbe8",
@@ -1810,7 +1810,7 @@
   "done": 12,
   "sim_cycles": 108995,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msbe8"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msbe8"
  },
  {
   "name": "msbe32",
@@ -1938,7 +1938,7 @@
   "done": 12,
   "sim_cycles": 108992,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msbe32"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msbe32"
  },
  {
   "name": "msce32",
@@ -2066,7 +2066,7 @@
   "done": 12,
   "sim_cycles": 108992,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msce32"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msce32"
  },
  {
   "name": "mmaccu.w.b",
@@ -2185,7 +2185,7 @@
   "done": 11,
   "sim_cycles": 16026,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmaccu.w.b"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmaccu.w.b"
  },
  {
   "name": "mmaccus.w.b",
@@ -2304,7 +2304,7 @@
   "done": 11,
   "sim_cycles": 16026,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmaccus.w.b"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmaccus.w.b"
  },
  {
   "name": "mmaccsu.w.b",
@@ -2423,7 +2423,7 @@
   "done": 11,
   "sim_cycles": 16026,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmaccsu.w.b"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmaccsu.w.b"
  },
  {
   "name": "mmacc.w.b",
@@ -2542,7 +2542,7 @@
   "done": 11,
   "sim_cycles": 16026,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmacc.w.b"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmacc.w.b"
  },
  {
   "name": "mfmacc.s",
@@ -2661,7 +2661,7 @@
   "done": 11,
   "sim_cycles": 15897,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mfmacc.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mfmacc.s"
  },
  {
   "name": "madd.w.mm",
@@ -2771,7 +2771,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\madd.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\madd.w.mm"
  },
  {
   "name": "madd.w.mv.i",
@@ -2899,7 +2899,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\madd.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\madd.w.mv.i"
  },
  {
   "name": "msub.w.mm",
@@ -3009,7 +3009,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msub.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msub.w.mm"
  },
  {
   "name": "msub.w.mv.i",
@@ -3137,7 +3137,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msub.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msub.w.mv.i"
  },
  {
   "name": "mmul.w.mm",
@@ -3247,7 +3247,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmul.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmul.w.mm"
  },
  {
   "name": "mmul.w.mv.i",
@@ -3375,7 +3375,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmul.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmul.w.mv.i"
  },
  {
   "name": "mmulh.w.mm",
@@ -3485,7 +3485,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmulh.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmulh.w.mm"
  },
  {
   "name": "mmulh.w.mv.i",
@@ -3613,7 +3613,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmulh.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmulh.w.mv.i"
  },
  {
   "name": "mmax.w.mm",
@@ -3723,7 +3723,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmax.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmax.w.mm"
  },
  {
   "name": "mmax.w.mv.i",
@@ -3851,7 +3851,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmax.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmax.w.mv.i"
  },
  {
   "name": "mumax.w.mm",
@@ -3961,7 +3961,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mumax.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mumax.w.mm"
  },
  {
   "name": "mumax.w.mv.i",
@@ -4089,7 +4089,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mumax.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mumax.w.mv.i"
  },
  {
   "name": "mmin.w.mm",
@@ -4199,7 +4199,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmin.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmin.w.mm"
  },
  {
   "name": "mmin.w.mv.i",
@@ -4327,7 +4327,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmin.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmin.w.mv.i"
  },
  {
   "name": "mumin.w.mm",
@@ -4437,7 +4437,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mumin.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mumin.w.mm"
  },
  {
   "name": "mumin.w.mv.i",
@@ -4565,7 +4565,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mumin.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mumin.w.mv.i"
  },
  {
   "name": "msrl.w.mm",
@@ -4675,7 +4675,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msrl.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msrl.w.mm"
  },
  {
   "name": "msrl.w.mv.i",
@@ -4803,7 +4803,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msrl.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msrl.w.mv.i"
  },
  {
   "name": "msll.w.mm",
@@ -4913,7 +4913,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msll.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msll.w.mm"
  },
  {
   "name": "msll.w.mv.i",
@@ -5041,7 +5041,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msll.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msll.w.mv.i"
  },
  {
   "name": "msra.w.mm",
@@ -5151,7 +5151,7 @@
   "done": 10,
   "sim_cycles": 14169,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msra.w.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msra.w.mm"
  },
  {
   "name": "msra.w.mv.i",
@@ -5279,7 +5279,7 @@
   "done": 12,
   "sim_cycles": 17105,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\msra.w.mv.i"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\msra.w.mv.i"
  },
  {
   "name": "mfadd.s.mm",
@@ -5389,7 +5389,7 @@
   "done": 10,
   "sim_cycles": 14179,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mfadd.s.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mfadd.s.mm"
  },
  {
   "name": "mfsub.s.mm",
@@ -5499,7 +5499,7 @@
   "done": 10,
   "sim_cycles": 14179,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mfsub.s.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mfsub.s.mm"
  },
  {
   "name": "mfmul.s.mm",
@@ -5609,7 +5609,7 @@
   "done": 10,
   "sim_cycles": 14179,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mfmul.s.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mfmul.s.mm"
  },
  {
   "name": "mfmax.s.mm",
@@ -5719,7 +5719,7 @@
   "done": 10,
   "sim_cycles": 13921,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mfmax.s.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mfmax.s.mm"
  },
  {
   "name": "mfmin.s.mm",
@@ -5829,7 +5829,7 @@
   "done": 10,
   "sim_cycles": 13921,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mfmin.s.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mfmin.s.mm"
  },
  {
   "name": "mzero",
@@ -5912,7 +5912,7 @@
   "done": 7,
   "sim_cycles": 10831,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mzero"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mzero"
  },
  {
   "name": "mmov.mm",
@@ -5995,7 +5995,7 @@
   "done": 7,
   "sim_cycles": 11813,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmov.mm"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmov.mm"
  },
  {
   "name": "mmovw.x.m",
@@ -6078,7 +6078,7 @@
   "done": 7,
   "sim_cycles": 9362,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmovw.x.m"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmovw.x.m"
  },
  {
   "name": "mmovw.m.x",
@@ -6161,7 +6161,7 @@
   "done": 7,
   "sim_cycles": 9247,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mmovw.m.x"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mmovw.m.x"
  },
  {
   "name": "mdupw.m.x",
@@ -6235,7 +6235,7 @@
   "done": 6,
   "sim_cycles": 8561,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mdupw.m.x"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mdupw.m.x"
  },
  {
   "name": "mrslidedown",
@@ -6327,7 +6327,7 @@
   "done": 8,
   "sim_cycles": 14062,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mrslidedown"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mrslidedown"
  },
  {
   "name": "mrslideup",
@@ -6419,7 +6419,7 @@
   "done": 8,
   "sim_cycles": 14062,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mrslideup"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mrslideup"
  },
  {
   "name": "mcslidedown.w",
@@ -6511,7 +6511,7 @@
   "done": 8,
   "sim_cycles": 14062,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mcslidedown.w"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mcslidedown.w"
  },
  {
   "name": "mcslideup.w",
@@ -6603,7 +6603,7 @@
   "done": 8,
   "sim_cycles": 14062,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\matrix_insn\\mcslideup.w"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\matrix_insn\\mcslideup.w"
  },
  {
   "name": "add",
@@ -6677,7 +6677,7 @@
   "done": 5,
   "sim_cycles": 8390,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\add"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\add"
  },
  {
   "name": "sub",
@@ -6751,7 +6751,7 @@
   "done": 5,
   "sim_cycles": 8390,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\sub"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\sub"
  },
  {
   "name": "sll",
@@ -6825,7 +6825,7 @@
   "done": 5,
   "sim_cycles": 8390,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\sll"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\sll"
  },
  {
   "name": "slt",
@@ -6899,7 +6899,7 @@
   "done": 5,
   "sim_cycles": 8390,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\slt"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\slt"
  },
  {
   "name": "sltu",
@@ -6973,7 +6973,7 @@
   "done": 5,
   "sim_cycles": 8390,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\sltu"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\sltu"
  },
  {
   "name": "xor",
@@ -7047,7 +7047,7 @@
   "done": 5,
   "sim_cycles": 8390,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\xor"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\xor"
  },
  {
   "name": "srl",
@@ -7121,7 +7121,7 @@
   "done": 5,
   "sim_cycles": 8390,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\srl"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\srl"
  },
  {
   "name": "sra",
@@ -7195,7 +7195,7 @@
   "done": 5,
   "sim_cycles": 8390,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\sra"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\sra"
  },
  {
   "name": "or",
@@ -7269,7 +7269,7 @@
   "done": 5,
   "sim_cycles": 8390,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\or"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\or"
  },
  {
   "name": "and",
@@ -7343,7 +7343,7 @@
   "done": 5,
   "sim_cycles": 8390,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\and"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\and"
  },
  {
   "name": "addi",
@@ -7462,7 +7462,7 @@
   "done": 10,
   "sim_cycles": 5701,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\addi"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\addi"
  },
  {
   "name": "slti",
@@ -7581,7 +7581,7 @@
   "done": 10,
   "sim_cycles": 5701,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\slti"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\slti"
  },
  {
   "name": "sltiu",
@@ -7700,7 +7700,7 @@
   "done": 10,
   "sim_cycles": 5701,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\sltiu"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\sltiu"
  },
  {
   "name": "xori",
@@ -7819,7 +7819,7 @@
   "done": 10,
   "sim_cycles": 5701,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\xori"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\xori"
  },
  {
   "name": "ori",
@@ -7938,7 +7938,7 @@
   "done": 10,
   "sim_cycles": 5701,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\ori"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\ori"
  },
  {
   "name": "andi",
@@ -8057,7 +8057,7 @@
   "done": 10,
   "sim_cycles": 5701,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\andi"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\andi"
  },
  {
   "name": "slli",
@@ -8167,7 +8167,7 @@
   "done": 9,
   "sim_cycles": 5059,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\slli"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\slli"
  },
  {
   "name": "srli",
@@ -8277,7 +8277,7 @@
   "done": 9,
   "sim_cycles": 5059,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\srli"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\srli"
  },
  {
   "name": "srai",
@@ -8387,7 +8387,7 @@
   "done": 9,
   "sim_cycles": 5059,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\srai"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\srai"
  },
  {
   "name": "lui",
@@ -8443,7 +8443,7 @@
   "done": 3,
   "sim_cycles": 170,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\lui"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\lui"
  },
  {
   "name": "auipc",
@@ -8490,7 +8490,7 @@
   "done": 2,
   "sim_cycles": 162,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\auipc"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\auipc"
  },
  {
   "name": "beq",
@@ -8564,7 +8564,7 @@
   "done": 5,
   "sim_cycles": 4419,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\beq"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\beq"
  },
  {
   "name": "bne",
@@ -8638,7 +8638,7 @@
   "done": 5,
   "sim_cycles": 10467,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\bne"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\bne"
  },
  {
   "name": "blt",
@@ -8712,7 +8712,7 @@
   "done": 5,
   "sim_cycles": 10171,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\blt"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\blt"
  },
  {
   "name": "bge",
@@ -8786,7 +8786,7 @@
   "done": 5,
   "sim_cycles": 4711,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\bge"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\bge"
  },
  {
   "name": "bltu",
@@ -8860,7 +8860,7 @@
   "done": 5,
   "sim_cycles": 10175,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\bltu"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\bltu"
  },
  {
   "name": "bgeu",
@@ -8934,7 +8934,7 @@
   "done": 5,
   "sim_cycles": 4715,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\bgeu"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\bgeu"
  },
  {
   "name": "jal",
@@ -9008,7 +9008,7 @@
   "done": 5,
   "sim_cycles": 139,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\jal"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\jal"
  },
  {
   "name": "jalr",
@@ -9082,7 +9082,7 @@
   "done": 5,
   "sim_cycles": 231,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\jalr"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\jalr"
  },
  {
   "name": "lb",
@@ -9147,7 +9147,7 @@
   "done": 4,
   "sim_cycles": 547,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\lb"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\lb"
  },
  {
   "name": "lh",
@@ -9212,7 +9212,7 @@
   "done": 4,
   "sim_cycles": 329,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\lh"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\lh"
  },
  {
   "name": "lw",
@@ -9277,7 +9277,7 @@
   "done": 4,
   "sim_cycles": 217,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\lw"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\lw"
  },
  {
   "name": "lbu",
@@ -9342,7 +9342,7 @@
   "done": 4,
   "sim_cycles": 547,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\lbu"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\lbu"
  },
  {
   "name": "lhu",
@@ -9407,7 +9407,7 @@
   "done": 4,
   "sim_cycles": 329,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\lhu"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\lhu"
  },
  {
   "name": "sb",
@@ -9454,7 +9454,7 @@
   "done": 2,
   "sim_cycles": 1576,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\sb"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\sb"
  },
  {
   "name": "sh",
@@ -9501,7 +9501,7 @@
   "done": 2,
   "sim_cycles": 858,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\sh"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\sh"
  },
  {
   "name": "sw",
@@ -9548,7 +9548,7 @@
   "done": 2,
   "sim_cycles": 505,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\sw"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\sw"
  },
  {
   "name": "flw",
@@ -9595,7 +9595,7 @@
   "done": 2,
   "sim_cycles": 185,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\flw"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\flw"
  },
  {
   "name": "fsw",
@@ -9642,7 +9642,7 @@
   "done": 2,
   "sim_cycles": 460,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsw"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsw"
  },
  {
   "name": "fmadd.s",
@@ -9770,7 +9770,7 @@
   "done": 11,
   "sim_cycles": 72026,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmadd.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmadd.s"
  },
  {
   "name": "fmsub.s",
@@ -9898,7 +9898,7 @@
   "done": 11,
   "sim_cycles": 72076,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmsub.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmsub.s"
  },
  {
   "name": "fnmsub.s",
@@ -10026,7 +10026,7 @@
   "done": 11,
   "sim_cycles": 71976,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fnmsub.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fnmsub.s"
  },
  {
   "name": "fnmadd.s",
@@ -10154,7 +10154,7 @@
   "done": 11,
   "sim_cycles": 72026,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fnmadd.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fnmadd.s"
  },
  {
   "name": "fadd.s",
@@ -10318,7 +10318,7 @@
   "done": 15,
   "sim_cycles": 111834,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fadd.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fadd.s"
  },
  {
   "name": "fsub.s",
@@ -10482,7 +10482,7 @@
   "done": 15,
   "sim_cycles": 112059,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsub.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsub.s"
  },
  {
   "name": "fmul.s",
@@ -10646,7 +10646,7 @@
   "done": 15,
   "sim_cycles": 107154,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmul.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmul.s"
  },
  {
   "name": "fdiv.s",
@@ -10810,7 +10810,7 @@
   "done": 15,
   "sim_cycles": 138484,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fdiv.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fdiv.s"
  },
  {
   "name": "fsqrt.s",
@@ -10929,7 +10929,7 @@
   "done": 10,
   "sim_cycles": 35425,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsqrt.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsqrt.s"
  },
  {
   "name": "fsgnj.s",
@@ -10976,7 +10976,7 @@
   "done": 2,
   "sim_cycles": 16382,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsgnj.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsgnj.s"
  },
  {
   "name": "fsgnjn.s",
@@ -11023,7 +11023,7 @@
   "done": 2,
   "sim_cycles": 16382,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsgnjn.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsgnjn.s"
  },
  {
   "name": "fsgnjx.s",
@@ -11070,7 +11070,7 @@
   "done": 2,
   "sim_cycles": 16382,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsgnjx.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fsgnjx.s"
  },
  {
   "name": "fmin.s",
@@ -11117,7 +11117,7 @@
   "done": 2,
   "sim_cycles": 18146,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmin.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmin.s"
  },
  {
   "name": "fmax.s",
@@ -11164,7 +11164,7 @@
   "done": 2,
   "sim_cycles": 18146,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmax.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmax.s"
  },
  {
   "name": "fcvt.w.s",
@@ -11283,7 +11283,7 @@
   "done": 10,
   "sim_cycles": 21324,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fcvt.w.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fcvt.w.s"
  },
  {
   "name": "fcvt.wu.s",
@@ -11402,7 +11402,7 @@
   "done": 10,
   "sim_cycles": 21324,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fcvt.wu.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fcvt.wu.s"
  },
  {
   "name": "fmv.x.w",
@@ -11440,7 +11440,7 @@
   "done": 1,
   "sim_cycles": 1733,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmv.x.w"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmv.x.w"
  },
  {
   "name": "feq.s",
@@ -11487,7 +11487,7 @@
   "done": 2,
   "sim_cycles": 18146,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\feq.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\feq.s"
  },
  {
   "name": "flt.s",
@@ -11534,7 +11534,7 @@
   "done": 2,
   "sim_cycles": 18146,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\flt.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\flt.s"
  },
  {
   "name": "fle.s",
@@ -11581,7 +11581,7 @@
   "done": 2,
   "sim_cycles": 18146,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fle.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fle.s"
  },
  {
   "name": "fclass.s",
@@ -11619,7 +11619,7 @@
   "done": 1,
   "sim_cycles": 2955,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fclass.s"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fclass.s"
  },
  {
   "name": "fcvt.s.w",
@@ -11738,7 +11738,7 @@
   "done": 10,
   "sim_cycles": 17690,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fcvt.s.w"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fcvt.s.w"
  },
  {
   "name": "fcvt.s.wu",
@@ -11857,7 +11857,7 @@
   "done": 10,
   "sim_cycles": 17690,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fcvt.s.wu"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fcvt.s.wu"
  },
  {
   "name": "fmv.w.x",
@@ -11895,7 +11895,7 @@
   "done": 1,
   "sim_cycles": 1896,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmv.w.x"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fmv.w.x"
  },
  {
   "name": "fcsr",
@@ -11951,7 +11951,7 @@
   "done": 3,
   "sim_cycles": 1132,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\rv32if_insn\\fcsr"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\rv32if_insn\\fcsr"
  },
  {
   "name": "x01_issue_reject",
@@ -12016,7 +12016,7 @@
   "done": null,
   "sim_cycles": 793,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\xif\\x01_issue_reject"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\xif\\x01_issue_reject"
  },
  {
   "name": "x02_register_fwd",
@@ -12090,7 +12090,7 @@
   "done": null,
   "sim_cycles": 507,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\xif\\x02_register_fwd"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\xif\\x02_register_fwd"
  },
  {
   "name": "x03_result_wb",
@@ -12164,7 +12164,7 @@
   "done": null,
   "sim_cycles": 601,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\xif\\x03_result_wb"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\xif\\x03_result_wb"
  },
  {
   "name": "x04_mem_if",
@@ -12247,7 +12247,7 @@
   "done": null,
   "sim_cycles": 753,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\xif\\x04_mem_if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\xif\\x04_mem_if"
  },
  {
   "name": "x05_back_to_back",
@@ -12312,7 +12312,7 @@
   "done": null,
   "sim_cycles": 3356,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\xif\\x05_back_to_back"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\xif\\x05_back_to_back"
  },
  {
   "name": "x06_branch_flush",
@@ -12377,7 +12377,7 @@
   "done": null,
   "sim_cycles": 1180,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\xif\\x06_branch_flush"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\xif\\x06_branch_flush"
  },
  {
   "name": "sys58",
@@ -12433,7 +12433,7 @@
   "done": null,
   "sim_cycles": 2842,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\system\\sys58"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\system\\sys58"
  },
  {
   "name": "t05_gemm_int8",
@@ -12489,7 +12489,7 @@
   "done": null,
   "sim_cycles": 338,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\system\\t05_gemm_int8"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\system\\t05_gemm_int8"
  },
  {
   "name": "t06_gemm_fp32",
@@ -12554,7 +12554,7 @@
   "done": null,
   "sim_cycles": 435,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\system\\t06_gemm_fp32"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\system\\t06_gemm_fp32"
  },
  {
   "name": "t07_tiled_k64",
@@ -12610,12 +12610,12 @@
   "done": null,
   "sim_cycles": 833,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\system\\t07_tiled_k64"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\system\\t07_tiled_k64"
  },
  {
   "name": "t08_host_mreg",
   "scenario": "system",
-  "status": "FAIL",
+  "status": "PASS",
   "cases": [
    {
     "id": "GPR",
@@ -12663,9 +12663,9 @@
     "bad": 0
    }
   ],
-  "end_ok": false,
-  "end_msg": "STATUS bao timeout",
-  "cycles": 7468218,
+  "end_ok": true,
+  "end_msg": "",
+  "cycles": 5032484,
   "mdone": 6,
   "checks": 422,
   "bad": 0,
@@ -12675,7 +12675,7 @@
   "done": null,
   "sim_cycles": null,
   "cycles_match": false,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\system\\t08_host_mreg"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\system\\t08_host_mreg"
  },
  {
   "name": "t09_reset",
@@ -12740,7 +12740,7 @@
   "done": null,
   "sim_cycles": 325,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\system\\t09_reset"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\system\\t09_reset"
  },
  {
   "name": "t10_illegal",
@@ -12796,7 +12796,7 @@
   "done": null,
   "sim_cycles": 421,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\system\\t10_illegal"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\system\\t10_illegal"
  },
  {
   "name": "t11_fpu_matrix",
@@ -12861,7 +12861,7 @@
   "done": null,
   "sim_cycles": 998,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\system\\t11_fpu_matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\system\\t11_fpu_matrix"
  },
  {
   "name": "i8_user4x4_matrix",
@@ -12890,7 +12890,7 @@
   "done": null,
   "sim_cycles": 256,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_user4x4\\matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_user4x4\\matrix"
  },
  {
   "name": "i8_user4x4_rv32if",
@@ -12928,7 +12928,7 @@
   "done": null,
   "sim_cycles": 2940,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_user4x4\\rv32if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_user4x4\\rv32if"
  },
  {
   "name": "i8_8x8x8_matrix",
@@ -12957,7 +12957,7 @@
   "done": null,
   "sim_cycles": 779,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_8x8x8\\matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_8x8x8\\matrix"
  },
  {
   "name": "i8_8x8x8_rv32if",
@@ -12995,7 +12995,7 @@
   "done": null,
   "sim_cycles": 99196,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_8x8x8\\rv32if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_8x8x8\\rv32if"
  },
  {
   "name": "i8_10x10x10_matrix",
@@ -13024,7 +13024,7 @@
   "done": null,
   "sim_cycles": 1588,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_10x10x10\\matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_10x10x10\\matrix"
  },
  {
   "name": "i8_10x10x10_rv32if",
@@ -13062,7 +13062,7 @@
   "done": null,
   "sim_cycles": 205516,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_10x10x10\\rv32if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_10x10x10\\rv32if"
  },
  {
   "name": "i8_6x9x7_matrix",
@@ -13091,7 +13091,7 @@
   "done": null,
   "sim_cycles": 945,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_6x9x7\\matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_6x9x7\\matrix"
  },
  {
   "name": "i8_6x9x7_rv32if",
@@ -13129,7 +13129,7 @@
   "done": null,
   "sim_cycles": 75152,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_6x9x7\\rv32if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_6x9x7\\rv32if"
  },
  {
   "name": "i8_5x3x20_matrix",
@@ -13158,7 +13158,7 @@
   "done": null,
   "sim_cycles": 564,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_5x3x20\\matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_5x3x20\\matrix"
  },
  {
   "name": "i8_5x3x20_rv32if",
@@ -13196,7 +13196,7 @@
   "done": null,
   "sim_cycles": 57596,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_5x3x20\\rv32if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_5x3x20\\rv32if"
  },
  {
   "name": "i8_8x8x33_matrix",
@@ -13225,7 +13225,7 @@
   "done": null,
   "sim_cycles": 1803,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_8x8x33\\matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_8x8x33\\matrix"
  },
  {
   "name": "i8_8x8x33_rv32if",
@@ -13263,7 +13263,7 @@
   "done": null,
   "sim_cycles": 397476,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_8x8x33\\rv32if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\i8_8x8x33\\rv32if"
  },
  {
   "name": "f32_4x4x4_matrix",
@@ -13292,7 +13292,7 @@
   "done": null,
   "sim_cycles": 284,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_4x4x4\\matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_4x4x4\\matrix"
  },
  {
   "name": "f32_4x4x4_rv32if",
@@ -13330,7 +13330,7 @@
   "done": null,
   "sim_cycles": 1393,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_4x4x4\\rv32if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_4x4x4\\rv32if"
  },
  {
   "name": "f32_8x8x8_matrix",
@@ -13359,7 +13359,7 @@
   "done": null,
   "sim_cycles": 1234,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_8x8x8\\matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_8x8x8\\matrix"
  },
  {
   "name": "f32_8x8x8_rv32if",
@@ -13397,7 +13397,7 @@
   "done": null,
   "sim_cycles": 9929,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_8x8x8\\rv32if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_8x8x8\\rv32if"
  },
  {
   "name": "f32_10x10x10_matrix",
@@ -13426,7 +13426,7 @@
   "done": null,
   "sim_cycles": 3188,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_10x10x10\\matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_10x10x10\\matrix"
  },
  {
   "name": "f32_10x10x10_rv32if",
@@ -13464,7 +13464,7 @@
   "done": null,
   "sim_cycles": 19057,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_10x10x10\\rv32if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_10x10x10\\rv32if"
  },
  {
   "name": "f32_5x7x9_matrix",
@@ -13493,7 +13493,7 @@
   "done": null,
   "sim_cycles": 1371,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_5x7x9\\matrix"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_5x7x9\\matrix"
  },
  {
   "name": "f32_5x7x9_rv32if",
@@ -13531,7 +13531,7 @@
   "done": null,
   "sim_cycles": 6092,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_5x7x9\\rv32if"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\gemm_speedup\\f32_5x7x9\\rv32if"
  },
  {
   "name": "mix_00",
@@ -13596,7 +13596,7 @@
   "done": null,
   "sim_cycles": 2406,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_00"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_00"
  },
  {
   "name": "mix_01",
@@ -13661,7 +13661,7 @@
   "done": null,
   "sim_cycles": 2194,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_01"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_01"
  },
  {
   "name": "mix_02",
@@ -13726,7 +13726,7 @@
   "done": null,
   "sim_cycles": 3172,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_02"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_02"
  },
  {
   "name": "mix_03",
@@ -13791,7 +13791,7 @@
   "done": null,
   "sim_cycles": 2080,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_03"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_03"
  },
  {
   "name": "mix_04",
@@ -13856,7 +13856,7 @@
   "done": null,
   "sim_cycles": 2789,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_04"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_04"
  },
  {
   "name": "mix_05",
@@ -13921,7 +13921,7 @@
   "done": null,
   "sim_cycles": 3037,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_05"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_05"
  },
  {
   "name": "mix_06",
@@ -13986,7 +13986,7 @@
   "done": null,
   "sim_cycles": 2334,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_06"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_06"
  },
  {
   "name": "mix_07",
@@ -14051,7 +14051,7 @@
   "done": null,
   "sim_cycles": 2250,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_07"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_07"
  },
  {
   "name": "mix_08",
@@ -14116,7 +14116,7 @@
   "done": null,
   "sim_cycles": 1570,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_08"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_08"
  },
  {
   "name": "mix_09",
@@ -14181,7 +14181,7 @@
   "done": null,
   "sim_cycles": 2757,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_09"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_09"
  },
  {
   "name": "mix_10",
@@ -14246,7 +14246,7 @@
   "done": null,
   "sim_cycles": 3111,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_10"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_10"
  },
  {
   "name": "mix_11",
@@ -14311,7 +14311,7 @@
   "done": null,
   "sim_cycles": 3369,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_11"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_11"
  },
  {
   "name": "mix_12",
@@ -14376,7 +14376,7 @@
   "done": null,
   "sim_cycles": 2213,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_12"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_12"
  },
  {
   "name": "mix_13",
@@ -14441,7 +14441,7 @@
   "done": null,
   "sim_cycles": 2573,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_13"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_13"
  },
  {
   "name": "mix_14",
@@ -14506,7 +14506,7 @@
   "done": null,
   "sim_cycles": 2129,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_14"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_14"
  },
  {
   "name": "mix_15",
@@ -14571,7 +14571,7 @@
   "done": null,
   "sim_cycles": 2705,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_15"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_15"
  },
  {
   "name": "mix_16",
@@ -14636,7 +14636,7 @@
   "done": null,
   "sim_cycles": 2292,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_16"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_16"
  },
  {
   "name": "mix_17",
@@ -14701,7 +14701,7 @@
   "done": null,
   "sim_cycles": 2782,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_17"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_17"
  },
  {
   "name": "mix_18",
@@ -14766,7 +14766,7 @@
   "done": null,
   "sim_cycles": 2377,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_18"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_18"
  },
  {
   "name": "mix_19",
@@ -14831,7 +14831,7 @@
   "done": null,
   "sim_cycles": 2435,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\mix_19"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\mix_19"
  },
  {
   "name": "int8_mac_00",
@@ -14896,7 +14896,7 @@
   "done": null,
   "sim_cycles": 4194,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_00"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_00"
  },
  {
   "name": "int8_mac_01",
@@ -14961,7 +14961,7 @@
   "done": null,
   "sim_cycles": 2514,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_01"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_01"
  },
  {
   "name": "int8_mac_02",
@@ -15026,7 +15026,7 @@
   "done": null,
   "sim_cycles": 3909,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_02"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_02"
  },
  {
   "name": "int8_mac_03",
@@ -15091,7 +15091,7 @@
   "done": null,
   "sim_cycles": 3192,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_03"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_03"
  },
  {
   "name": "int8_mac_04",
@@ -15156,7 +15156,7 @@
   "done": null,
   "sim_cycles": 3492,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_04"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_04"
  },
  {
   "name": "int8_mac_05",
@@ -15221,7 +15221,7 @@
   "done": null,
   "sim_cycles": 3463,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_05"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_05"
  },
  {
   "name": "int8_mac_06",
@@ -15286,7 +15286,7 @@
   "done": null,
   "sim_cycles": 3022,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_06"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_06"
  },
  {
   "name": "int8_mac_07",
@@ -15351,7 +15351,7 @@
   "done": null,
   "sim_cycles": 2961,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_07"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_07"
  },
  {
   "name": "int8_mac_08",
@@ -15416,7 +15416,7 @@
   "done": null,
   "sim_cycles": 2855,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_08"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_08"
  },
  {
   "name": "int8_mac_09",
@@ -15481,7 +15481,7 @@
   "done": null,
   "sim_cycles": 2685,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_09"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_09"
  },
  {
   "name": "int8_mac_10",
@@ -15546,7 +15546,7 @@
   "done": null,
   "sim_cycles": 3155,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_10"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_10"
  },
  {
   "name": "int8_mac_11",
@@ -15611,7 +15611,7 @@
   "done": null,
   "sim_cycles": 2850,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_11"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_11"
  },
  {
   "name": "int8_mac_12",
@@ -15676,7 +15676,7 @@
   "done": null,
   "sim_cycles": 2845,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_12"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_12"
  },
  {
   "name": "int8_mac_13",
@@ -15741,7 +15741,7 @@
   "done": null,
   "sim_cycles": 3862,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\int8_mac_13"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\int8_mac_13"
  },
  {
   "name": "fp32_mac_00",
@@ -15806,7 +15806,7 @@
   "done": null,
   "sim_cycles": 2577,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_00"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_00"
  },
  {
   "name": "fp32_mac_01",
@@ -15871,7 +15871,7 @@
   "done": null,
   "sim_cycles": 2727,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_01"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_01"
  },
  {
   "name": "fp32_mac_02",
@@ -15936,7 +15936,7 @@
   "done": null,
   "sim_cycles": 2732,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_02"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_02"
  },
  {
   "name": "fp32_mac_03",
@@ -16001,7 +16001,7 @@
   "done": null,
   "sim_cycles": 3885,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_03"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_03"
  },
  {
   "name": "fp32_mac_04",
@@ -16066,7 +16066,7 @@
   "done": null,
   "sim_cycles": 1636,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_04"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_04"
  },
  {
   "name": "fp32_mac_05",
@@ -16131,7 +16131,7 @@
   "done": null,
   "sim_cycles": 3502,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_05"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_05"
  },
  {
   "name": "fp32_mac_06",
@@ -16196,7 +16196,7 @@
   "done": null,
   "sim_cycles": 3768,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_06"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_06"
  },
  {
   "name": "fp32_mac_07",
@@ -16261,7 +16261,7 @@
   "done": null,
   "sim_cycles": 4055,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_07"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_07"
  },
  {
   "name": "fp32_mac_08",
@@ -16326,7 +16326,7 @@
   "done": null,
   "sim_cycles": 3258,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_08"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_08"
  },
  {
   "name": "fp32_mac_09",
@@ -16391,7 +16391,7 @@
   "done": null,
   "sim_cycles": 2762,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_09"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_09"
  },
  {
   "name": "fp32_mac_10",
@@ -16456,7 +16456,7 @@
   "done": null,
   "sim_cycles": 3155,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_10"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_10"
  },
  {
   "name": "fp32_mac_11",
@@ -16521,7 +16521,7 @@
   "done": null,
   "sim_cycles": 3543,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_11"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_11"
  },
  {
   "name": "fp32_mac_12",
@@ -16586,7 +16586,7 @@
   "done": null,
   "sim_cycles": 3344,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_12"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_12"
  },
  {
   "name": "fp32_mac_13",
@@ -16651,7 +16651,7 @@
   "done": null,
   "sim_cycles": 2916,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\fp32_mac_13"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\fp32_mac_13"
  },
  {
   "name": "ew_00",
@@ -16716,7 +16716,7 @@
   "done": null,
   "sim_cycles": 4386,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_00"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_00"
  },
  {
   "name": "ew_01",
@@ -16781,7 +16781,7 @@
   "done": null,
   "sim_cycles": 3916,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_01"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_01"
  },
  {
   "name": "ew_02",
@@ -16846,7 +16846,7 @@
   "done": null,
   "sim_cycles": 2898,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_02"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_02"
  },
  {
   "name": "ew_03",
@@ -16911,7 +16911,7 @@
   "done": null,
   "sim_cycles": 3455,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_03"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_03"
  },
  {
   "name": "ew_04",
@@ -16976,7 +16976,7 @@
   "done": null,
   "sim_cycles": 2944,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_04"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_04"
  },
  {
   "name": "ew_05",
@@ -17041,7 +17041,7 @@
   "done": null,
   "sim_cycles": 3988,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_05"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_05"
  },
  {
   "name": "ew_06",
@@ -17106,7 +17106,7 @@
   "done": null,
   "sim_cycles": 2872,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_06"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_06"
  },
  {
   "name": "ew_07",
@@ -17171,7 +17171,7 @@
   "done": null,
   "sim_cycles": 3567,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_07"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_07"
  },
  {
   "name": "ew_08",
@@ -17236,7 +17236,7 @@
   "done": null,
   "sim_cycles": 4557,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_08"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_08"
  },
  {
   "name": "ew_09",
@@ -17301,7 +17301,7 @@
   "done": null,
   "sim_cycles": 4579,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_09"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_09"
  },
  {
   "name": "ew_10",
@@ -17366,7 +17366,7 @@
   "done": null,
   "sim_cycles": 4799,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_10"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_10"
  },
  {
   "name": "ew_11",
@@ -17431,7 +17431,7 @@
   "done": null,
   "sim_cycles": 3838,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_11"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_11"
  },
  {
   "name": "ew_12",
@@ -17496,7 +17496,7 @@
   "done": null,
   "sim_cycles": 5096,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_12"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_12"
  },
  {
   "name": "ew_13",
@@ -17561,7 +17561,7 @@
   "done": null,
   "sim_cycles": 3563,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\ew_13"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\ew_13"
  },
  {
   "name": "tile_cfg_00",
@@ -17626,7 +17626,7 @@
   "done": null,
   "sim_cycles": 1696,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_00"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_00"
  },
  {
   "name": "tile_cfg_01",
@@ -17691,7 +17691,7 @@
   "done": null,
   "sim_cycles": 2126,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_01"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_01"
  },
  {
   "name": "tile_cfg_02",
@@ -17756,7 +17756,7 @@
   "done": null,
   "sim_cycles": 1580,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_02"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_02"
  },
  {
   "name": "tile_cfg_03",
@@ -17821,7 +17821,7 @@
   "done": null,
   "sim_cycles": 1497,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_03"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_03"
  },
  {
   "name": "tile_cfg_04",
@@ -17886,7 +17886,7 @@
   "done": null,
   "sim_cycles": 1776,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_04"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_04"
  },
  {
   "name": "tile_cfg_05",
@@ -17951,7 +17951,7 @@
   "done": null,
   "sim_cycles": 1422,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_05"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_05"
  },
  {
   "name": "tile_cfg_06",
@@ -18016,7 +18016,7 @@
   "done": null,
   "sim_cycles": 1753,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_06"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_06"
  },
  {
   "name": "tile_cfg_07",
@@ -18081,7 +18081,7 @@
   "done": null,
   "sim_cycles": 1436,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_07"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_07"
  },
  {
   "name": "tile_cfg_08",
@@ -18146,7 +18146,7 @@
   "done": null,
   "sim_cycles": 1557,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_08"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_08"
  },
  {
   "name": "tile_cfg_09",
@@ -18211,7 +18211,7 @@
   "done": null,
   "sim_cycles": 1603,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_09"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_09"
  },
  {
   "name": "tile_cfg_10",
@@ -18276,7 +18276,7 @@
   "done": null,
   "sim_cycles": 1438,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_10"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_10"
  },
  {
   "name": "tile_cfg_11",
@@ -18341,7 +18341,7 @@
   "done": null,
   "sim_cycles": 1802,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\tile_cfg_11"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\tile_cfg_11"
  },
  {
   "name": "hazard_00",
@@ -18406,7 +18406,7 @@
   "done": null,
   "sim_cycles": 3257,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_00"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_00"
  },
  {
   "name": "hazard_01",
@@ -18471,7 +18471,7 @@
   "done": null,
   "sim_cycles": 1626,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_01"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_01"
  },
  {
   "name": "hazard_02",
@@ -18536,7 +18536,7 @@
   "done": null,
   "sim_cycles": 2937,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_02"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_02"
  },
  {
   "name": "hazard_03",
@@ -18601,7 +18601,7 @@
   "done": null,
   "sim_cycles": 3019,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_03"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_03"
  },
  {
   "name": "hazard_04",
@@ -18666,7 +18666,7 @@
   "done": null,
   "sim_cycles": 3013,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_04"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_04"
  },
  {
   "name": "hazard_05",
@@ -18731,7 +18731,7 @@
   "done": null,
   "sim_cycles": 3505,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_05"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_05"
  },
  {
   "name": "hazard_06",
@@ -18796,7 +18796,7 @@
   "done": null,
   "sim_cycles": 2051,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_06"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_06"
  },
  {
   "name": "hazard_07",
@@ -18861,7 +18861,7 @@
   "done": null,
   "sim_cycles": 2414,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_07"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_07"
  },
  {
   "name": "hazard_08",
@@ -18926,7 +18926,7 @@
   "done": null,
   "sim_cycles": 2585,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_08"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_08"
  },
  {
   "name": "hazard_09",
@@ -18991,7 +18991,7 @@
   "done": null,
   "sim_cycles": 3145,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_09"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_09"
  },
  {
   "name": "hazard_10",
@@ -19056,7 +19056,7 @@
   "done": null,
   "sim_cycles": 2041,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_10"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_10"
  },
  {
   "name": "hazard_11",
@@ -19121,7 +19121,7 @@
   "done": null,
   "sim_cycles": 2162,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_11"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_11"
  },
  {
   "name": "hazard_12",
@@ -19186,7 +19186,7 @@
   "done": null,
   "sim_cycles": 3019,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_12"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_12"
  },
  {
   "name": "hazard_13",
@@ -19251,7 +19251,7 @@
   "done": null,
   "sim_cycles": 3170,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\hazard_13"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\hazard_13"
  },
  {
   "name": "branch_00",
@@ -19316,7 +19316,7 @@
   "done": null,
   "sim_cycles": 1949,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_00"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_00"
  },
  {
   "name": "branch_01",
@@ -19381,7 +19381,7 @@
   "done": null,
   "sim_cycles": 1566,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_01"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_01"
  },
  {
   "name": "branch_02",
@@ -19446,7 +19446,7 @@
   "done": null,
   "sim_cycles": 2998,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_02"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_02"
  },
  {
   "name": "branch_03",
@@ -19511,7 +19511,7 @@
   "done": null,
   "sim_cycles": 2280,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_03"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_03"
  },
  {
   "name": "branch_04",
@@ -19576,7 +19576,7 @@
   "done": null,
   "sim_cycles": 3151,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_04"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_04"
  },
  {
   "name": "branch_05",
@@ -19641,7 +19641,7 @@
   "done": null,
   "sim_cycles": 1860,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_05"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_05"
  },
  {
   "name": "branch_06",
@@ -19706,7 +19706,7 @@
   "done": null,
   "sim_cycles": 2445,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_06"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_06"
  },
  {
   "name": "branch_07",
@@ -19771,7 +19771,7 @@
   "done": null,
   "sim_cycles": 2676,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_07"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_07"
  },
  {
   "name": "branch_08",
@@ -19836,7 +19836,7 @@
   "done": null,
   "sim_cycles": 2379,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_08"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_08"
  },
  {
   "name": "branch_09",
@@ -19901,7 +19901,7 @@
   "done": null,
   "sim_cycles": 1795,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_09"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_09"
  },
  {
   "name": "branch_10",
@@ -19966,7 +19966,7 @@
   "done": null,
   "sim_cycles": 2421,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_10"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_10"
  },
  {
   "name": "branch_11",
@@ -20031,6 +20031,6 @@
   "done": null,
   "sim_cycles": 2020,
   "cycles_match": true,
-  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261212_2348\\kltn_verify_board\\fpga_test\\random\\branch_11"
+  "dir": "C:\\Users\\user\\Documents\\KLTN_Thai_Tam\\kltn_verify_board_20261213_125MHz_testc\\kltn_verify_board\\fpga_test\\random\\branch_11"
  }
 ]

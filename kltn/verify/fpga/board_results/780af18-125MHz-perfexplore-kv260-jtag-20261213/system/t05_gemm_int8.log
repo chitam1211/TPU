@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : t05_gemm_int8   (scenario system)   GEMM int8 4x4x16 bang chuong trinh
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/system/tb_top/tb_top.sv T05
 Noi dung   : mlae8/mlbe8/mlce32/mmacc.w.b/msce32, lw ngay sau msce32, mmovw.x.m -> lenh scalar phu thuoc, msettilem dang thanh ghi
-Ket thuc   : CYCLES 338, EXIT_CODE 1, MDONE_CNT 9, STATUS 0x2b, PC 0x0000016c, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 338, EXIT_CODE 1, MDONE_CNT 9, STATUS 0x2b, PC 0x00000168, IRQ_STATUS 0x1
 Mo phong   : CYCLES 338 -> KHOP
 ==========================================================================================
 [CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)

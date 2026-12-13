@@ -1,6 +1,6 @@
 ######################################################################################################################
- KET QUA FPGA TEST  -  board JTAG (pl_clk0 125.00 MHz)  -  2026-12-13 05:33
- Goi test build luc 2026-12-12 20:43, RTL SoC @ 780af18 Fair Fmax comparison on the same SoC (matrix vs RV32IF-only), update GEMM speedup (co thay doi chua commit trong rtl/)
+ KET QUA FPGA TEST  -  board JTAG (pl_clk0 125.00 MHz)  -  2026-12-13 15:06
+ Goi test build luc 2026-12-13 15:05, RTL bitstream/780af18-125MHz-perfexplore @ 667126d Test package for 125 MHz board: fix b05_clock, b03_dualport CONC, t08_host_mreg (rtl sach; chi build lai b03_dualport, b05_clock, t08_host_mreg bang iverilog 12.0, cac test khac giu tu bo 2026-12-12 20:43)
 ######################################################################################################################
 
 ======================================================================================================================
@@ -10,11 +10,11 @@ Test              KQ        Case PASS       Diem dung  Noi dung
 ----------------------------------------------------------------------------------------------------------------------
 b01_regs          PASS      2 / 3  +1 SKIP     35 / 35      Khoi thanh ghi AXI4-Lite qua SmartConnect, RUN / IRQ_STATUS / 
 b02_mem           PASS      2 / 2              21 / 21      IMEM 16 KB + DMEM 64 KB qua AXI BRAM Controller: mau toan bo, 
-b03_dualport      FAIL      3 / 4             291 / 294     BRAM 2 cong: PS (cong A) <-> core (cong B), byte / halfword, c
+b03_dualport      PASS      4 / 4             294 / 294     BRAM 2 cong: PS (cong A) <-> core (cong B), byte / halfword, c
 b04_watchdog_irq  PASS      1 / 2  +1 SKIP     12 / 12      Watchdog MAX_CYCLES, IRQ_STATUS timeout, IRQ_EN che / mo chan 
-b05_clock         FAIL      0 / 1               0 / 1       Tan so pl_clk0 tren board (CYCLES / thoi gian thuc)
+b05_clock         PASS      1 / 1               1 / 1       Tan so pl_clk0 tren board (CYCLES / thoi gian thuc)
 ----------------------------------------------------------------------------------------------------------------------
- soc_infra: 3 / 5 test PASS
+ soc_infra: 5 / 5 test PASS
 
   b01_regs
     REG      PASS ID, CONFIG, gia tri khi core trong reset, doc lai thanh ghi RW, RO bo qua ghi, offset >= 0x40 d
@@ -27,12 +27,12 @@ b05_clock         FAIL      0 / 1               0 / 1       Tan so pl_clk0 tren 
     GPR      PASS GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)                                               
     DMEM     PASS DMEM 0x000-0x3FF: tong / xor 16 word PS ghi (0x100, 0x104), lb / lbu / lh / lhu tren byte PS gh
     TOP      PASS core ghi o cuoi DMEM (0xFFF0..0xFFFF), PS doc qua AXI BRAM Controller                          
-    CONC     FAIL PS doc DMEM[0x300] 2 lan trong luc core dang ghi no (BRAM 2 cong dong thoi)                    
+    CONC     PASS PS doc DMEM[0x300] 2 lan trong luc core dang ghi no (BRAM 2 cong dong thoi)                    
   b04_watchdog_irq
     WDOG     PASS chuong trinh khong ket thuc: MAX_CYCLES = 3000 -> timeout, core van chay; MAX_CYCLES = 0 tat wa
     IRQ_PIN  SKIP chan irq theo IRQ_STATUS & IRQ_EN (timeout = bit 1)                                            
   b05_clock
-    CLK      FAIL tan so pl_clk0 = MAX_CYCLES / thoi gian tu RUN = 1 toi IRQ_STATUS timeout (chi do tren board)  
+    CLK      PASS tan so pl_clk0 = MAX_CYCLES / thoi gian tu RUN = 1 toi IRQ_STATUS timeout (chi do tren board)  
 
 ======================================================================================================================
  SCENARIO matrix_insn - TUNG LENH MA TRAN (58 lenh, case giong testbench SV Verify/matrix/sv/<lenh>/)  -  board JTAG (pl_clk0 125.00 MHz)
@@ -1421,12 +1421,12 @@ sys58           PASS     399 / 399         2842      2842 khop       68  Chuong 
 t05_gemm_int8   PASS     419 / 419          338       338 khop        9  GEMM int8 4x4x16 bang chuong trinh
 t06_gemm_fp32   PASS     422 / 422          435       435 khop       10  GEMM FP32 4x4x4 (mfmacc.s) + mfadd.s.mm + lenh F
 t07_tiled_k64   PASS     419 / 419          833       833 khop       21  GEMM int8 K = 64 (4 khoi K = 16 trong vong lap) + madd/mdupw
-t08_host_mreg   FAIL     422 / 422      7468218       555 KHAC        6  Cong host: PS ghi tr0/tr1 qua MREG, chuong trinh nhan, PS do
+t08_host_mreg   PASS     422 / 422      5032484       555 KHAC        6  Cong host: PS ghi tr0/tr1 qua MREG, chuong trinh nhan, PS do
 t09_reset       PASS     422 / 422          325       325 khop        8  Reset trong luc core ma tran dang ban, chay lai tu dau
 t10_illegal     PASS     419 / 419          421       421 khop       13  Tile vuot gioi han (M = 5) + 2 mmacc giong het lien tiep
 t11_fpu_matrix  PASS     440 / 440          998       998 khop       11  FPU scalar <-> core ma tran: FPU ghi -> mlae32, fdiv / fsqrt
 ----------------------------------------------------------------------------------------------------------------------
- system: 7 / 8 chuong trinh PASS
+ system: 8 / 8 chuong trinh PASS
 
  Chu ky tung lenh ma tran trong chuong trinh (mo phong RTL; t = chu ky luc lenh vao EX, tinh tu luc chay):
   sys58  (68 lenh ma tran da chay, tong EX 2654 chu ky / CYCLES 2842)
@@ -1743,13 +1743,13 @@ branch_11    0x878dafaf  PASS     394 / 394         2020      2020 khop      74
 
 
 ######################################################################################################################
- soc_infra: 3 / 5 test PASS
+ soc_infra: 5 / 5 test PASS
  matrix_insn: 58 / 58 lenh PASS
  rv32if_insn: 64 / 64 lenh PASS
  xif: 6 / 6 chuong trinh PASS
- system: 7 / 8 chuong trinh PASS
+ system: 8 / 8 chuong trinh PASS
  gemm_speedup: 10 / 10 bai PASS, tong thoi gian theo Fmax co 99.27 us / khong 5923.76 us -> x59.7, giam 98.32%
  random: 100 / 100 chuong trinh ngau nhien PASS
  CYCLES board = mo phong: 255 / 255 test (khong so: soc_infra, t08 - phu thuoc thoi diem PS)
- KET QUA CHUNG: FAIL (b03_dualport, b05_clock, t08_host_mreg)
+ KET QUA CHUNG: PASS
 ######################################################################################################################

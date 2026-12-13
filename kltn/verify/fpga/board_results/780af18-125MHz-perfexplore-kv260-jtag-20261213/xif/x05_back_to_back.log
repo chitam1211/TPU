@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : x05_back_to_back   (scenario xif)   Lenh offload lien tiep (id quay vong) va vong lap quanh lenh ma tran
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_xif.py (golden ISS + matrix_dispatch accept/reject)
 Noi dung   : 61 lenh 0x2B lien tiep khong xen lenh scalar (int8 + FP32, misc, slide, 3 lenh tu choi, 4 mmovw.x.m lien tiep); 3 vong lap: lenh ma tran ngay truoc bne, dich cua nhanh la lenh ma tran, ket qua mmovw.x.m quyet dinh nhanh
-Ket thuc   : CYCLES 3356, EXIT_CODE 1, MDONE_CNT 97, STATUS 0x2b, PC 0x0000029c, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 3356, EXIT_CODE 1, MDONE_CNT 97, STATUS 0x2b, PC 0x00000290, IRQ_STATUS 0x1
 Mo phong   : CYCLES 3356 -> KHOP
 ==========================================================================================
 [CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)

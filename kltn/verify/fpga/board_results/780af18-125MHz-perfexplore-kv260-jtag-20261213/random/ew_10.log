@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : ew_10   (scenario random)   Ngau nhien nhom ew, 200 lenh (seed 0x878d0e16): element-wise int / FP (.mm, .mv.i), mmov, slide, mdupw, mzero, mmovw.m.x
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_random.py (nhom ew, seed 0x878d0e16, golden ISS gen_system.py)
 Noi dung   : nhom ew - element-wise int / FP (.mm, .mv.i), mmov, slide, mdupw, mzero, mmovw.m.x; lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 125 lenh ma tran da chay, 302 lenh da chay
 Ket thuc   : CYCLES 4799, EXIT_CODE 1, MDONE_CNT 125, STATUS 0x2b, PC 0x000005e8, IRQ_STATUS 0x1

@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : t10_illegal   (scenario system)   Tile vuot gioi han (M = 5) + 2 mmacc giong het lien tiep
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/system/tb_top/tb_top.sv T10
 Noi dung   : 2 mmacc.w.b giong het -> acc0 = 2 A.B^T; M = 5: mmacc va msce32 illegal, khong ghi; CPU chay tiep
-Ket thuc   : CYCLES 421, EXIT_CODE 1, MDONE_CNT 13, STATUS 0x2b, PC 0x00000174, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 421, EXIT_CODE 1, MDONE_CNT 13, STATUS 0x2b, PC 0x0000016c, IRQ_STATUS 0x1
 Mo phong   : CYCLES 421 -> KHOP
 ==========================================================================================
 [CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)

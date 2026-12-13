@@ -1,9 +1,9 @@
 ==========================================================================================
 Test       : branch_08   (scenario random)   Ngau nhien nhom branch, 200 lenh (seed 0x878da3dd): nhanh / jal nhay qua lenh ma tran va lenh FPU
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Tuong ung  : Verify/fpga/tools/gen_random.py (nhom branch, seed 0x878da3dd, golden ISS gen_system.py)
 Noi dung   : nhom branch - nhanh / jal nhay qua lenh ma tran va lenh FPU; lenh RV32I / RV32F / ma tran + du lieu ngau nhien; 72 lenh ma tran da chay, 284 lenh da chay
-Ket thuc   : CYCLES 2379, EXIT_CODE 1, MDONE_CNT 72, STATUS 0x2b, PC 0x00000614, IRQ_STATUS 0x1
+Ket thuc   : CYCLES 2379, EXIT_CODE 1, MDONE_CNT 72, STATUS 0x2b, PC 0x00000610, IRQ_STATUS 0x1
 Mo phong   : CYCLES 2379 -> KHOP
 ==========================================================================================
 [CASE GPR] state  GPR x1..x31 (luu ra 0x604.. o cuoi chuong trinh)

@@ -1,6 +1,6 @@
 ==========================================================================================
 Test       : fnmadd.s   (scenario rv32if_insn)   RV32F nhan-cong hop nhat (R4-type)
-Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 05:33
+Chay tren  : board JTAG (pl_clk0 125.00 MHz)   2026-12-13 15:06
 Cu phap    : fnmadd.s fd, fs1, fs2, fs3, rm
 Tuong ung  : Verify/rv32if/ctest/tests/fnmadd.s/test.c (gen_rv32if_ctests.py)
 Noi dung   : fd = -(fs1*fs2) - fs3, lam tron 1 lan; fflags (0*inf -> NV ke ca khi fs3 la qNaN)
