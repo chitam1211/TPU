@@ -55,7 +55,7 @@ import fpga_check as C      # noqa: E402
 import gen_system as S2     # noqa: E402
 
 REPO = R.REPO
-F_BOARD = 100.0             # pl_clk0 cua block design (fpga/soc_xif/README.md)
+F_BOARD = 125.0             # pl_clk0 cua bitstream dang test (125 MHz: bitstream/780af18-125MHz-perfexplore; ban 100 MHz thi dat 100.0)
 # Fmax tu bao cao Vivado cua repo (reports/vivado/runs/):
 F_SOC = 121.0               # 20261210_163200_soc_xif_impl_120MHz_eff: SoC co core ma tran, WNS +0.037 ns @ 8.3 ns hieu dung (100 MHz + uncertainty 1.7 ns)
 F_CPU = 147.6               # 20261210_161639_soc_xif_impl_145MHz_eff_cpu_only: SoC chi RV32IF (cung wrapper/AXI/BRAM), WNS +0.123 ns @ 6.9 ns hieu dung
@@ -325,7 +325,7 @@ def build_rv32if_insn(tools, names):
 def build_soc_infra(names):
     import gen_board as B0
     jobs = []
-    for exp, words in B0.tests():
+    for exp, words in B0.tests(F_BOARD):
         if names is not None and exp["name"] not in names:
             continue
         out = os.path.join(BUILD, "soc_infra", exp["name"])
