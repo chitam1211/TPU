@@ -24,6 +24,7 @@
  * ============================================================================= */
 #include "ctest.h"
 
+__asm__(".include \"matrix_insn.inc\"");          /* macro lenh ma tran (sw/matrix/asm/matrix_insn.inc) */
 uint32_t ct_out[1537] __attribute__((aligned(16)));
 static const uint32_t ct_src[512] __attribute__((aligned(16))) = {
     0x23EBD890u, 0xA918F11Bu, 0xF984C6BAu, 0xE25DD5DEu, 0x44E002F4u, 0x9CEE7DEBu, 0x47B315F7u, 0xC233EF11u,
@@ -131,182 +132,194 @@ static const uint32_t d35[16] __attribute__((aligned(16))) = {0x00D5F875u, 0xFE1
 int main(void)
 {
     /* ---- CASE 01 [normal] tile day du: M=4, N=4, base=+0x100, stride=16 ---- */
+    __asm__ volatile("# ---- CASE 01 [normal]");
     ct_set(4, d0);  /* acc0 ngau nhien */
     ct_set(7, d1);  /* acc3 ngau nhien */
     ct_set(5, d2);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 4 */
+      __asm__ volatile("msettilemi 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 4 */
+      __asm__ volatile("msettileni 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 256u; register uint32_t b_ asm("t1") = 0x00000010u;
-      __asm__ volatile(".word 0x24628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 - base +0x100, stride 16 */
+      __asm__ volatile("mlce32 acc0, (t0), t1  # mlce32 acc0, (t0), t1 - base +0x100, stride 16" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[1]);
     ct_out[0] = 1;
 
     /* ---- CASE 02 [normal] stride = 32 (giua cac hang co khoang trong), base=+0x200 ---- */
+    __asm__ volatile("# ---- CASE 02 [normal]");
     ct_set(4, d3);  /* acc0 ngau nhien */
     ct_set(7, d4);  /* acc3 ngau nhien */
     ct_set(5, d5);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 4 */
+      __asm__ volatile("msettilemi 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 4 */
+      __asm__ volatile("msettileni 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 512u; register uint32_t b_ asm("t1") = 0x00000020u;
-      __asm__ volatile(".word 0x24628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 - base +0x200, stride 32 */
+      __asm__ volatile("mlce32 acc0, (t0), t1  # mlce32 acc0, (t0), t1 - base +0x200, stride 32" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[129]);
     ct_out[0] = 2;
 
     /* ---- CASE 03 [normal] tile chua day: M=3, N=3, base=+0x340, stride=24 ---- */
+    __asm__ volatile("# ---- CASE 03 [normal]");
     ct_set(4, d6);  /* acc0 ngau nhien */
     ct_set(7, d7);  /* acc3 ngau nhien */
     ct_set(5, d8);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2001802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 3 */
+      __asm__ volatile("msettilemi 3" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3001802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 3 */
+      __asm__ volatile("msettileni 3" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 832u; register uint32_t b_ asm("t1") = 0x00000018u;
-      __asm__ volatile(".word 0x24628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 - base +0x340, stride 24 */
+      __asm__ volatile("mlce32 acc0, (t0), t1  # mlce32 acc0, (t0), t1 - base +0x340, stride 24" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[257]);
     ct_out[0] = 3;
 
     /* ---- CASE 04 [edge] N=1: moi hang chi 1 phan tu 32-bit ---- */
+    __asm__ volatile("# ---- CASE 04 [edge]");
     ct_set(4, d9);  /* acc0 ngau nhien */
     ct_set(7, d10);  /* acc3 ngau nhien */
     ct_set(5, d11);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 4 */
+      __asm__ volatile("msettilemi 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 1 */
+      __asm__ volatile("msettileni 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 1024u; register uint32_t b_ asm("t1") = 0x00000010u;
-      __asm__ volatile(".word 0x24628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 - base +0x400, stride 16 */
+      __asm__ volatile("mlce32 acc0, (t0), t1  # mlce32 acc0, (t0), t1 - base +0x400, stride 16" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[385]);
     ct_out[0] = 4;
 
     /* ---- CASE 05 [edge] M=1, N=2: tile 1 hang x 2 phan tu ---- */
+    __asm__ volatile("# ---- CASE 05 [edge]");
     ct_set(4, d12);  /* acc0 ngau nhien */
     ct_set(7, d13);  /* acc3 ngau nhien */
     ct_set(5, d14);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 1 */
+      __asm__ volatile("msettilemi 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3001002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 2 */
+      __asm__ volatile("msettileni 2" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 1152u; register uint32_t b_ asm("t1") = 0x00000010u;
-      __asm__ volatile(".word 0x24628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 - base +0x480, stride 16 */
+      __asm__ volatile("mlce32 acc0, (t0), t1  # mlce32 acc0, (t0), t1 - base +0x480, stride 16" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[513]);
     ct_out[0] = 5;
 
     /* ---- CASE 06 [edge] stride = 0: moi hang dung chung 1 dia chi ---- */
+    __asm__ volatile("# ---- CASE 06 [edge]");
     ct_set(4, d15);  /* acc0 ngau nhien */
     ct_set(7, d16);  /* acc3 ngau nhien */
     ct_set(5, d17);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 4 */
+      __asm__ volatile("msettilemi 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 4 */
+      __asm__ volatile("msettileni 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 1280u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x24628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 - base +0x500, stride 0 */
+      __asm__ volatile("mlce32 acc0, (t0), t1  # mlce32 acc0, (t0), t1 - base +0x500, stride 0" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[641]);
     ct_out[0] = 6;
 
     /* ---- CASE 07 [edge] base o cuoi vung 2 KB: +0x7C0..+0x7FF ---- */
+    __asm__ volatile("# ---- CASE 07 [edge]");
     ct_set(4, d18);  /* acc0 ngau nhien */
     ct_set(7, d19);  /* acc3 ngau nhien */
     ct_set(5, d20);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 4 */
+      __asm__ volatile("msettilemi 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 4 */
+      __asm__ volatile("msettileni 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 1984u; register uint32_t b_ asm("t1") = 0x00000010u;
-      __asm__ volatile(".word 0x24628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 - base +0x7C0, stride 16 */
+      __asm__ volatile("mlce32 acc0, (t0), t1  # mlce32 acc0, (t0), t1 - base +0x7C0, stride 16" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[769]);
     ct_out[0] = 7;
 
     /* ---- CASE 08 [edge] M = 0: tile rong -> khong truyen du lieu ---- */
+    __asm__ volatile("# ---- CASE 08 [edge]");
     ct_set(4, d21);  /* acc0 ngau nhien */
     ct_set(7, d22);  /* acc3 ngau nhien */
     ct_set(5, d23);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2000002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 0 */
+      __asm__ volatile("msettilemi 0" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 4 */
+      __asm__ volatile("msettileni 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 256u; register uint32_t b_ asm("t1") = 0x00000010u;
-      __asm__ volatile(".word 0x24628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 - base +0x100, stride 16 */
+      __asm__ volatile("mlce32 acc0, (t0), t1  # mlce32 acc0, (t0), t1 - base +0x100, stride 16" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[897]);
     ct_out[0] = 8;
 
     /* ---- CASE 09 [edge] N = 0: hang rong -> khong truyen du lieu ---- */
+    __asm__ volatile("# ---- CASE 09 [edge]");
     ct_set(4, d24);  /* acc0 ngau nhien */
     ct_set(7, d25);  /* acc3 ngau nhien */
     ct_set(5, d26);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 4 */
+      __asm__ volatile("msettilemi 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3000002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 0 */
+      __asm__ volatile("msettileni 0" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 256u; register uint32_t b_ asm("t1") = 0x00000010u;
-      __asm__ volatile(".word 0x24628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 - base +0x100, stride 16 */
+      __asm__ volatile("mlce32 acc0, (t0), t1  # mlce32 acc0, (t0), t1 - base +0x100, stride 16" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[1025]);
     ct_out[0] = 9;
 
     /* ---- CASE 10 [edge] vuot gioi han M=9 -> illegal, khong truyen du lieu ---- */
+    __asm__ volatile("# ---- CASE 10 [edge]");
     ct_set(4, d27);  /* acc0 ngau nhien */
     ct_set(7, d28);  /* acc3 ngau nhien */
     ct_set(5, d29);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2004802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 9 */
+      __asm__ volatile("msettilemi 9" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 4 */
+      __asm__ volatile("msettileni 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 1536u; register uint32_t b_ asm("t1") = 0x00000010u;
-      __asm__ volatile(".word 0x24628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 - base +0x600, stride 16 */
+      __asm__ volatile("mlce32 acc0, (t0), t1  # mlce32 acc0, (t0), t1 - base +0x600, stride 16" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[1153]);
     ct_out[0] = 10;
 
     /* ---- CASE 11 [edge] thanh ghi chi so lon nhat acc3, thanh ghi khac giu nguyen ---- */
+    __asm__ volatile("# ---- CASE 11 [edge]");
     ct_set(4, d30);  /* acc0 ngau nhien */
     ct_set(7, d31);  /* acc3 ngau nhien */
     ct_set(5, d32);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 4 */
+      __asm__ volatile("msettilemi 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 4 */
+      __asm__ volatile("msettileni 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 1792u; register uint32_t b_ asm("t1") = 0x00000014u;
-      __asm__ volatile(".word 0x24628bab" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc3, (t0), t1 - base +0x700, stride 20 */
+      __asm__ volatile("mlce32 acc3, (t0), t1  # mlce32 acc3, (t0), t1 - base +0x700, stride 20" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[1281]);
     ct_out[0] = 11;
 
     /* ---- CASE 12 [edge] do rong e16 (d_size = 01) chua ho tro -> phai bi bo qua ---- */
+    __asm__ volatile("# ---- CASE 12 [edge]");
     ct_set(4, d33);  /* acc0 ngau nhien */
     ct_set(7, d34);  /* acc3 ngau nhien */
     ct_set(5, d35);  /* acc1 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 4 */
+      __asm__ volatile("msettilemi 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3002002b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 4 */
+      __asm__ volatile("msettileni 4" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = (uint32_t)ct_src + 256u; register uint32_t b_ asm("t1") = 0x00000010u;
-      __asm__ volatile(".word 0x2462862b" :: "r"(a_), "r"(b_) : "memory"); }  /* mlce32 acc0, (t0), t1 [d_size=1] - base +0x100, stride 16 */
+      __asm__ volatile(".word 0x2462862b  # mlce32 acc0, (t0), t1 [d_size=1] - base +0x100, stride 16" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[1409]);
     ct_out[0] = 12;
 

@@ -1,0 +1,1412 @@
+# Sinh boi gen_asm.py: riscv64-unknown-elf-gcc -march=rv32if -mabi=ilp32 -O2 -ffreestanding -nostdlib -nostartfiles -fno-builtin -Wall -I runtime -S test.c -o test.s   [riscv64-unknown-elf-gcc (14.2.0+19) 14.2.0]
+# FILE SINH TU DONG tu test.c (sua file C roi chay lai gen_asm.py). Build chi assemble + link file nay.
+	.file	"test.c"
+	.option nopic
+	.attribute arch, "rv32i2p1_f2p2_zicsr2p0"
+	.attribute unaligned_access, 0
+	.attribute stack_align, 16
+	.text
+	.section	.text.startup,"ax",@progbits
+	.align	2
+	.globl	main
+	.type	main, @function
+main:
+	lui	a4,%hi(in0)
+	lui	a2,%hi(ct_out+4)
+	lui	a3,%hi(in0+2888)
+	addi	a5,a4,%lo(in0)
+	addi	a2,a2,%lo(ct_out+4)
+	addi	a4,a4,%lo(in0)
+	addi	a3,a3,%lo(in0+2888)
+.L2:
+	lw	a1,0(a4)
+	lw	a0,4(a4)
+ #APP
+# 205 "test.c" 1
+	fmv.w.x ft0,a1
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1,rne
+	fmv.x.w a7,ft3
+	frflags a6
+# 0 "" 2
+ #NO_APP
+	sw	a7,0(a2)
+	sw	a6,4(a2)
+	addi	a4,a4,8
+	addi	a2,a2,8
+	bne	a4,a3,.L2
+	lui	a1,%hi(ct_out)
+	li	a4,1
+	addi	a1,a1,%lo(ct_out)
+	lui	a2,%hi(ct_out+2892)
+	sw	a4,0(a1)
+	addi	a2,a2,%lo(ct_out+2892)
+	mv	a4,a5
+.L3:
+	lw	a0,0(a4)
+	lw	a6,4(a4)
+ #APP
+# 216 "test.c" 1
+	fmv.w.x ft0,a0
+	fmv.w.x ft1,a6
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1,rtz
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a2)
+	sw	a7,4(a2)
+	addi	a4,a4,8
+	addi	a2,a2,8
+	bne	a4,a3,.L3
+	li	a4,2
+	lui	a2,%hi(ct_out+5780)
+	sw	a4,0(a1)
+	addi	a2,a2,%lo(ct_out+5780)
+	mv	a4,a5
+.L4:
+	lw	a0,0(a4)
+	lw	a6,4(a4)
+ #APP
+# 227 "test.c" 1
+	fmv.w.x ft0,a0
+	fmv.w.x ft1,a6
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1,rdn
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a2)
+	sw	a7,4(a2)
+	addi	a4,a4,8
+	addi	a2,a2,8
+	bne	a4,a3,.L4
+	li	a4,3
+	lui	a2,%hi(ct_out+8668)
+	sw	a4,0(a1)
+	addi	a2,a2,%lo(ct_out+8668)
+	mv	a4,a5
+.L5:
+	lw	a0,0(a4)
+	lw	a6,4(a4)
+ #APP
+# 238 "test.c" 1
+	fmv.w.x ft0,a0
+	fmv.w.x ft1,a6
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1,rup
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a2)
+	sw	a7,4(a2)
+	addi	a4,a4,8
+	addi	a2,a2,8
+	bne	a4,a3,.L5
+	li	a2,4
+	lui	a4,%hi(ct_out+11556)
+	sw	a2,0(a1)
+	addi	a4,a4,%lo(ct_out+11556)
+.L6:
+	lw	a2,0(a5)
+	lw	a0,4(a5)
+ #APP
+# 249 "test.c" 1
+	fmv.w.x ft0,a2
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1,rmm
+	fmv.x.w a7,ft3
+	frflags a6
+# 0 "" 2
+ #NO_APP
+	sw	a7,0(a4)
+	sw	a6,4(a4)
+	addi	a5,a5,8
+	addi	a4,a4,8
+	bne	a5,a3,.L6
+	lui	a4,%hi(.LANCHOR0)
+	li	a2,5
+	lui	a3,%hi(ct_out+14444)
+	lui	a5,%hi(.LANCHOR0+768)
+	addi	a6,a4,%lo(.LANCHOR0)
+	sw	a2,0(a1)
+	addi	a3,a3,%lo(ct_out+14444)
+	addi	a4,a4,%lo(.LANCHOR0)
+	addi	a5,a5,%lo(.LANCHOR0+768)
+.L7:
+	lw	a2,0(a4)
+	lw	a0,4(a4)
+ #APP
+# 260 "test.c" 1
+	fmv.w.x ft0,a2
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1,rne
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a3)
+	sw	a7,4(a3)
+	addi	a4,a4,8
+	addi	a3,a3,8
+	bne	a4,a5,.L7
+	li	a4,6
+	lui	a3,%hi(ct_out+15212)
+	sw	a4,0(a1)
+	addi	a3,a3,%lo(ct_out+15212)
+	mv	a4,a6
+.L8:
+	lw	a2,0(a4)
+	lw	a0,4(a4)
+ #APP
+# 271 "test.c" 1
+	fmv.w.x ft0,a2
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1,rtz
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a3)
+	sw	a7,4(a3)
+	addi	a4,a4,8
+	addi	a3,a3,8
+	bne	a4,a5,.L8
+	li	a4,7
+	lui	a3,%hi(ct_out+15980)
+	sw	a4,0(a1)
+	addi	a3,a3,%lo(ct_out+15980)
+	mv	a4,a6
+.L9:
+	lw	a2,0(a4)
+	lw	a0,4(a4)
+ #APP
+# 282 "test.c" 1
+	fmv.w.x ft0,a2
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1,rdn
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a3)
+	sw	a7,4(a3)
+	addi	a4,a4,8
+	addi	a3,a3,8
+	bne	a4,a5,.L9
+	li	a4,8
+	lui	a3,%hi(ct_out+16748)
+	sw	a4,0(a1)
+	addi	a3,a3,%lo(ct_out+16748)
+	mv	a4,a6
+.L10:
+	lw	a2,0(a4)
+	lw	a0,4(a4)
+ #APP
+# 293 "test.c" 1
+	fmv.w.x ft0,a2
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1,rup
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a3)
+	sw	a7,4(a3)
+	addi	a4,a4,8
+	addi	a3,a3,8
+	bne	a4,a5,.L10
+	li	a4,9
+	lui	a3,%hi(ct_out+17516)
+	sw	a4,0(a1)
+	addi	a3,a3,%lo(ct_out+17516)
+	mv	a4,a6
+.L11:
+	lw	a2,0(a4)
+	lw	a0,4(a4)
+ #APP
+# 304 "test.c" 1
+	fmv.w.x ft0,a2
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1,rmm
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a3)
+	sw	a7,4(a3)
+	addi	a4,a4,8
+	addi	a3,a3,8
+	bne	a4,a5,.L11
+	li	a4,10
+	sw	a4,0(a1)
+	li	a4,0
+ #APP
+# 313 "test.c" 1
+	fsrm a4
+# 0 "" 2
+ #NO_APP
+	lui	a3,%hi(ct_out+18284)
+	mv	a4,a5
+	addi	t3,a6,960
+	addi	a3,a3,%lo(ct_out+18284)
+.L12:
+	lw	a2,0(a4)
+	lw	a0,4(a4)
+ #APP
+# 316 "test.c" 1
+	fmv.w.x ft0,a2
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a3)
+	sw	a7,4(a3)
+	addi	a4,a4,8
+	addi	a3,a3,8
+	bne	a4,t3,.L12
+ #APP
+# 319 "test.c" 1
+	fsrm zero
+# 0 "" 2
+ #NO_APP
+	li	a4,11
+	sw	a4,0(a1)
+	li	a4,1
+ #APP
+# 326 "test.c" 1
+	fsrm a4
+# 0 "" 2
+ #NO_APP
+	lui	a3,%hi(ct_out+18476)
+	mv	a4,a5
+	addi	t3,a6,960
+	addi	a3,a3,%lo(ct_out+18476)
+.L13:
+	lw	a2,0(a4)
+	lw	a0,4(a4)
+ #APP
+# 329 "test.c" 1
+	fmv.w.x ft0,a2
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a3)
+	sw	a7,4(a3)
+	addi	a4,a4,8
+	addi	a3,a3,8
+	bne	a4,t3,.L13
+ #APP
+# 332 "test.c" 1
+	fsrm zero
+# 0 "" 2
+ #NO_APP
+	li	a4,12
+	sw	a4,0(a1)
+	li	a4,2
+ #APP
+# 339 "test.c" 1
+	fsrm a4
+# 0 "" 2
+ #NO_APP
+	lui	a3,%hi(ct_out+18668)
+	mv	a4,a5
+	addi	t3,a6,960
+	addi	a3,a3,%lo(ct_out+18668)
+.L14:
+	lw	a2,0(a4)
+	lw	a0,4(a4)
+ #APP
+# 342 "test.c" 1
+	fmv.w.x ft0,a2
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a3)
+	sw	a7,4(a3)
+	addi	a4,a4,8
+	addi	a3,a3,8
+	bne	a4,t3,.L14
+ #APP
+# 345 "test.c" 1
+	fsrm zero
+# 0 "" 2
+ #NO_APP
+	li	a4,13
+	sw	a4,0(a1)
+	li	a4,3
+ #APP
+# 352 "test.c" 1
+	fsrm a4
+# 0 "" 2
+ #NO_APP
+	lui	a3,%hi(ct_out+18860)
+	mv	a4,a5
+	addi	t3,a6,960
+	addi	a3,a3,%lo(ct_out+18860)
+.L15:
+	lw	a2,0(a4)
+	lw	a0,4(a4)
+ #APP
+# 355 "test.c" 1
+	fmv.w.x ft0,a2
+	fmv.w.x ft1,a0
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1
+	fmv.x.w t1,ft3
+	frflags a7
+# 0 "" 2
+ #NO_APP
+	sw	t1,0(a3)
+	sw	a7,4(a3)
+	addi	a4,a4,8
+	addi	a3,a3,8
+	bne	a4,t3,.L15
+ #APP
+# 358 "test.c" 1
+	fsrm zero
+# 0 "" 2
+ #NO_APP
+	li	a4,14
+	sw	a4,0(a1)
+	li	a4,4
+ #APP
+# 365 "test.c" 1
+	fsrm a4
+# 0 "" 2
+ #NO_APP
+	lui	a4,%hi(ct_out+19052)
+	addi	a6,a6,960
+	addi	a4,a4,%lo(ct_out+19052)
+.L16:
+	lw	a3,0(a5)
+	lw	a2,4(a5)
+ #APP
+# 368 "test.c" 1
+	fmv.w.x ft0,a3
+	fmv.w.x ft1,a2
+	csrw fflags,zero
+	fadd.s ft3,ft0,ft1
+	fmv.x.w a7,ft3
+	frflags a0
+# 0 "" 2
+ #NO_APP
+	sw	a7,0(a4)
+	sw	a0,4(a4)
+	addi	a5,a5,8
+	addi	a4,a4,8
+	bne	a5,a6,.L16
+ #APP
+# 371 "test.c" 1
+	fsrm zero
+# 0 "" 2
+ #NO_APP
+	li	a5,15
+	sw	a5,0(a1)
+	li	a0,0
+	ret
+	.size	main, .-main
+	.globl	ct_out
+	.section	.rodata
+	.align	2
+	.set	.LANCHOR0,. + 0
+	.type	in1, @object
+	.size	in1, 768
+in1:
+	.word	-1175547949
+	.word	971935699
+	.word	-8910630
+	.word	-1080168054
+	.word	172170035
+	.word	-1636097365
+	.word	-143630336
+	.word	-2064618689
+	.word	1071472636
+	.word	-1076011016
+	.word	2128529050
+	.word	2119881633
+	.word	11534336
+	.word	223473934
+	.word	-453260097
+	.word	-1992876998
+	.word	1350225753
+	.word	-797257889
+	.word	-28161981
+	.word	-1072304032
+	.word	-2127085465
+	.word	-2138910257
+	.word	-654408915
+	.word	1078984704
+	.word	1049351815
+	.word	-1098131834
+	.word	-21897216
+	.word	-26357175
+	.word	-2125271276
+	.word	-2144065996
+	.word	-293955758
+	.word	1080879774
+	.word	1054316519
+	.word	-1093167133
+	.word	-15996546
+	.word	-461831513
+	.word	-1978662912
+	.word	224973148
+	.word	1710734878
+	.word	1052234522
+	.word	2138404460
+	.word	-9079186
+	.word	2134087467
+	.word	1077535275
+	.word	842681856
+	.word	504582447
+	.word	-2136522464
+	.word	-413138944
+	.word	-1068584241
+	.word	1078899402
+	.word	-24428544
+	.word	-28927031
+	.word	167772160
+	.word	222298112
+	.word	617253735
+	.word	127979949
+	.word	-513539097
+	.word	1633944549
+	.word	2136936013
+	.word	2120796698
+	.word	14144857
+	.word	-2135711744
+	.word	790199005
+	.word	2036419782
+	.word	338031126
+	.word	-1809452523
+	.word	2115123667
+	.word	2138778864
+	.word	-2147366915
+	.word	218862829
+	.word	797775061
+	.word	-1795162112
+	.word	-2142172566
+	.word	5311080
+	.word	-24572171
+	.word	1679453535
+	.word	842082565
+	.word	-1928364032
+	.word	1887147997
+	.word	-2139752365
+	.word	1920561276
+	.word	-226922372
+	.word	2122600851
+	.word	1681843728
+	.word	844489945
+	.word	-1642004480
+	.word	-1203150848
+	.word	1636615380
+	.word	1448553
+	.word	-2146035094
+	.word	-20971520
+	.word	1080043258
+	.word	18465062
+	.word	221072009
+	.word	1913307874
+	.word	987216346
+	.word	1862803417
+	.word	-284680229
+	.word	-13202554
+	.word	2121967441
+	.word	17283060
+	.word	503788919
+	.word	-1327815056
+	.word	1348358898
+	.word	-1055058196
+	.word	1092425450
+	.word	2117071872
+	.word	1078947233
+	.word	846079204
+	.word	-1638158557
+	.word	-1540598528
+	.word	1077555079
+	.word	1165770752
+	.word	-981712895
+	.word	-33323008
+	.word	-11870030
+	.word	21208774
+	.word	-1924935442
+	.word	-9127107
+	.word	1473241867
+	.word	1871290482
+	.word	-276193162
+	.word	2137128960
+	.word	-469573632
+	.word	8752028
+	.word	508387606
+	.word	-1856086016
+	.word	-1012228700
+	.word	1932713667
+	.word	-214769982
+	.word	2132619894
+	.word	-1068436742
+	.word	-1975599875
+	.word	506913513
+	.word	-2030114311
+	.word	-1069831168
+	.word	-1491075072
+	.word	656408576
+	.word	2114322432
+	.word	1069121734
+	.word	843234985
+	.word	7777044
+	.word	-2045062774
+	.word	5542295
+	.word	1058046994
+	.word	-1089436653
+	.word	2132081913
+	.word	1683222224
+	.word	9818646
+	.word	-2134959585
+	.word	1028495745
+	.word	1926165504
+	.word	484902560
+	.word	-1662581082
+	.word	-13534756
+	.word	2136480323
+	.word	11500419
+	.word	506388839
+	.word	1813399351
+	.word	-98081606
+	.word	1812220730
+	.word	-335262920
+	.word	-27504555
+	.word	1076529798
+	.word	-1306697919
+	.word	508876057
+	.word	-1100769408
+	.word	1497571343
+	.word	8095117
+	.word	-2139388534
+	.word	2137104384
+	.word	2116255800
+	.word	172723005
+	.word	509083648
+	.word	1592807551
+	.word	1085652992
+	.word	602931200
+	.word	-1544552442
+	.word	2127373207
+	.word	1072308133
+	.word	5569196
+	.word	-1640869576
+	.word	1
+	.word	1492373902
+	.word	-1568053398
+	.word	579430248
+	.word	-18390528
+	.word	-462842765
+	.word	-2126710492
+	.word	-2146150914
+	.word	-1059053816
+	.word	1842485645
+	.type	in2, @object
+	.size	in2, 192
+in2:
+	.word	-1175547949
+	.word	971935699
+	.word	-8910630
+	.word	-1080168054
+	.word	172170035
+	.word	-1636097365
+	.word	-143630336
+	.word	-2064618689
+	.word	1071472636
+	.word	-1076011016
+	.word	2128529050
+	.word	2119881633
+	.word	11534336
+	.word	223473934
+	.word	-453260097
+	.word	-1992876998
+	.word	1350225753
+	.word	-797257889
+	.word	-28161981
+	.word	-1072304032
+	.word	-2127085465
+	.word	-2138910257
+	.word	-654408915
+	.word	1078984704
+	.word	1049351815
+	.word	-1098131834
+	.word	-21897216
+	.word	-26357175
+	.word	-2125271276
+	.word	-2144065996
+	.word	-293955758
+	.word	1080879774
+	.word	1054316519
+	.word	-1093167133
+	.word	-15996546
+	.word	-461831513
+	.word	-1978662912
+	.word	224973148
+	.word	1710734878
+	.word	1052234522
+	.word	2138404460
+	.word	-9079186
+	.word	2134087467
+	.word	1077535275
+	.word	842681856
+	.word	504582447
+	.word	-2136522464
+	.word	-413138944
+	.type	in0, @object
+	.size	in0, 2888
+in0:
+	.word	0
+	.word	0
+	.word	0
+	.word	-2147483648
+	.word	0
+	.word	1
+	.word	0
+	.word	-2147483647
+	.word	0
+	.word	8388607
+	.word	0
+	.word	8388608
+	.word	0
+	.word	-2139095040
+	.word	0
+	.word	1065353216
+	.word	0
+	.word	-1082130432
+	.word	0
+	.word	1069547520
+	.word	0
+	.word	-1068953637
+	.word	0
+	.word	2139095039
+	.word	0
+	.word	-8388609
+	.word	0
+	.word	2139095040
+	.word	0
+	.word	-8388608
+	.word	0
+	.word	2143289344
+	.word	0
+	.word	-4119739
+	.word	0
+	.word	2139095041
+	.word	0
+	.word	-6291455
+	.word	-2147483648
+	.word	0
+	.word	-2147483648
+	.word	-2147483648
+	.word	-2147483648
+	.word	1
+	.word	-2147483648
+	.word	-2147483647
+	.word	-2147483648
+	.word	8388607
+	.word	-2147483648
+	.word	8388608
+	.word	-2147483648
+	.word	-2139095040
+	.word	-2147483648
+	.word	1065353216
+	.word	-2147483648
+	.word	-1082130432
+	.word	-2147483648
+	.word	1069547520
+	.word	-2147483648
+	.word	-1068953637
+	.word	-2147483648
+	.word	2139095039
+	.word	-2147483648
+	.word	-8388609
+	.word	-2147483648
+	.word	2139095040
+	.word	-2147483648
+	.word	-8388608
+	.word	-2147483648
+	.word	2143289344
+	.word	-2147483648
+	.word	-4119739
+	.word	-2147483648
+	.word	2139095041
+	.word	-2147483648
+	.word	-6291455
+	.word	1
+	.word	0
+	.word	1
+	.word	-2147483648
+	.word	1
+	.word	1
+	.word	1
+	.word	-2147483647
+	.word	1
+	.word	8388607
+	.word	1
+	.word	8388608
+	.word	1
+	.word	-2139095040
+	.word	1
+	.word	1065353216
+	.word	1
+	.word	-1082130432
+	.word	1
+	.word	1069547520
+	.word	1
+	.word	-1068953637
+	.word	1
+	.word	2139095039
+	.word	1
+	.word	-8388609
+	.word	1
+	.word	2139095040
+	.word	1
+	.word	-8388608
+	.word	1
+	.word	2143289344
+	.word	1
+	.word	-4119739
+	.word	1
+	.word	2139095041
+	.word	1
+	.word	-6291455
+	.word	-2147483647
+	.word	0
+	.word	-2147483647
+	.word	-2147483648
+	.word	-2147483647
+	.word	1
+	.word	-2147483647
+	.word	-2147483647
+	.word	-2147483647
+	.word	8388607
+	.word	-2147483647
+	.word	8388608
+	.word	-2147483647
+	.word	-2139095040
+	.word	-2147483647
+	.word	1065353216
+	.word	-2147483647
+	.word	-1082130432
+	.word	-2147483647
+	.word	1069547520
+	.word	-2147483647
+	.word	-1068953637
+	.word	-2147483647
+	.word	2139095039
+	.word	-2147483647
+	.word	-8388609
+	.word	-2147483647
+	.word	2139095040
+	.word	-2147483647
+	.word	-8388608
+	.word	-2147483647
+	.word	2143289344
+	.word	-2147483647
+	.word	-4119739
+	.word	-2147483647
+	.word	2139095041
+	.word	-2147483647
+	.word	-6291455
+	.word	8388607
+	.word	0
+	.word	8388607
+	.word	-2147483648
+	.word	8388607
+	.word	1
+	.word	8388607
+	.word	-2147483647
+	.word	8388607
+	.word	8388607
+	.word	8388607
+	.word	8388608
+	.word	8388607
+	.word	-2139095040
+	.word	8388607
+	.word	1065353216
+	.word	8388607
+	.word	-1082130432
+	.word	8388607
+	.word	1069547520
+	.word	8388607
+	.word	-1068953637
+	.word	8388607
+	.word	2139095039
+	.word	8388607
+	.word	-8388609
+	.word	8388607
+	.word	2139095040
+	.word	8388607
+	.word	-8388608
+	.word	8388607
+	.word	2143289344
+	.word	8388607
+	.word	-4119739
+	.word	8388607
+	.word	2139095041
+	.word	8388607
+	.word	-6291455
+	.word	8388608
+	.word	0
+	.word	8388608
+	.word	-2147483648
+	.word	8388608
+	.word	1
+	.word	8388608
+	.word	-2147483647
+	.word	8388608
+	.word	8388607
+	.word	8388608
+	.word	8388608
+	.word	8388608
+	.word	-2139095040
+	.word	8388608
+	.word	1065353216
+	.word	8388608
+	.word	-1082130432
+	.word	8388608
+	.word	1069547520
+	.word	8388608
+	.word	-1068953637
+	.word	8388608
+	.word	2139095039
+	.word	8388608
+	.word	-8388609
+	.word	8388608
+	.word	2139095040
+	.word	8388608
+	.word	-8388608
+	.word	8388608
+	.word	2143289344
+	.word	8388608
+	.word	-4119739
+	.word	8388608
+	.word	2139095041
+	.word	8388608
+	.word	-6291455
+	.word	-2139095040
+	.word	0
+	.word	-2139095040
+	.word	-2147483648
+	.word	-2139095040
+	.word	1
+	.word	-2139095040
+	.word	-2147483647
+	.word	-2139095040
+	.word	8388607
+	.word	-2139095040
+	.word	8388608
+	.word	-2139095040
+	.word	-2139095040
+	.word	-2139095040
+	.word	1065353216
+	.word	-2139095040
+	.word	-1082130432
+	.word	-2139095040
+	.word	1069547520
+	.word	-2139095040
+	.word	-1068953637
+	.word	-2139095040
+	.word	2139095039
+	.word	-2139095040
+	.word	-8388609
+	.word	-2139095040
+	.word	2139095040
+	.word	-2139095040
+	.word	-8388608
+	.word	-2139095040
+	.word	2143289344
+	.word	-2139095040
+	.word	-4119739
+	.word	-2139095040
+	.word	2139095041
+	.word	-2139095040
+	.word	-6291455
+	.word	1065353216
+	.word	0
+	.word	1065353216
+	.word	-2147483648
+	.word	1065353216
+	.word	1
+	.word	1065353216
+	.word	-2147483647
+	.word	1065353216
+	.word	8388607
+	.word	1065353216
+	.word	8388608
+	.word	1065353216
+	.word	-2139095040
+	.word	1065353216
+	.word	1065353216
+	.word	1065353216
+	.word	-1082130432
+	.word	1065353216
+	.word	1069547520
+	.word	1065353216
+	.word	-1068953637
+	.word	1065353216
+	.word	2139095039
+	.word	1065353216
+	.word	-8388609
+	.word	1065353216
+	.word	2139095040
+	.word	1065353216
+	.word	-8388608
+	.word	1065353216
+	.word	2143289344
+	.word	1065353216
+	.word	-4119739
+	.word	1065353216
+	.word	2139095041
+	.word	1065353216
+	.word	-6291455
+	.word	-1082130432
+	.word	0
+	.word	-1082130432
+	.word	-2147483648
+	.word	-1082130432
+	.word	1
+	.word	-1082130432
+	.word	-2147483647
+	.word	-1082130432
+	.word	8388607
+	.word	-1082130432
+	.word	8388608
+	.word	-1082130432
+	.word	-2139095040
+	.word	-1082130432
+	.word	1065353216
+	.word	-1082130432
+	.word	-1082130432
+	.word	-1082130432
+	.word	1069547520
+	.word	-1082130432
+	.word	-1068953637
+	.word	-1082130432
+	.word	2139095039
+	.word	-1082130432
+	.word	-8388609
+	.word	-1082130432
+	.word	2139095040
+	.word	-1082130432
+	.word	-8388608
+	.word	-1082130432
+	.word	2143289344
+	.word	-1082130432
+	.word	-4119739
+	.word	-1082130432
+	.word	2139095041
+	.word	-1082130432
+	.word	-6291455
+	.word	1069547520
+	.word	0
+	.word	1069547520
+	.word	-2147483648
+	.word	1069547520
+	.word	1
+	.word	1069547520
+	.word	-2147483647
+	.word	1069547520
+	.word	8388607
+	.word	1069547520
+	.word	8388608
+	.word	1069547520
+	.word	-2139095040
+	.word	1069547520
+	.word	1065353216
+	.word	1069547520
+	.word	-1082130432
+	.word	1069547520
+	.word	1069547520
+	.word	1069547520
+	.word	-1068953637
+	.word	1069547520
+	.word	2139095039
+	.word	1069547520
+	.word	-8388609
+	.word	1069547520
+	.word	2139095040
+	.word	1069547520
+	.word	-8388608
+	.word	1069547520
+	.word	2143289344
+	.word	1069547520
+	.word	-4119739
+	.word	1069547520
+	.word	2139095041
+	.word	1069547520
+	.word	-6291455
+	.word	-1068953637
+	.word	0
+	.word	-1068953637
+	.word	-2147483648
+	.word	-1068953637
+	.word	1
+	.word	-1068953637
+	.word	-2147483647
+	.word	-1068953637
+	.word	8388607
+	.word	-1068953637
+	.word	8388608
+	.word	-1068953637
+	.word	-2139095040
+	.word	-1068953637
+	.word	1065353216
+	.word	-1068953637
+	.word	-1082130432
+	.word	-1068953637
+	.word	1069547520
+	.word	-1068953637
+	.word	-1068953637
+	.word	-1068953637
+	.word	2139095039
+	.word	-1068953637
+	.word	-8388609
+	.word	-1068953637
+	.word	2139095040
+	.word	-1068953637
+	.word	-8388608
+	.word	-1068953637
+	.word	2143289344
+	.word	-1068953637
+	.word	-4119739
+	.word	-1068953637
+	.word	2139095041
+	.word	-1068953637
+	.word	-6291455
+	.word	2139095039
+	.word	0
+	.word	2139095039
+	.word	-2147483648
+	.word	2139095039
+	.word	1
+	.word	2139095039
+	.word	-2147483647
+	.word	2139095039
+	.word	8388607
+	.word	2139095039
+	.word	8388608
+	.word	2139095039
+	.word	-2139095040
+	.word	2139095039
+	.word	1065353216
+	.word	2139095039
+	.word	-1082130432
+	.word	2139095039
+	.word	1069547520
+	.word	2139095039
+	.word	-1068953637
+	.word	2139095039
+	.word	2139095039
+	.word	2139095039
+	.word	-8388609
+	.word	2139095039
+	.word	2139095040
+	.word	2139095039
+	.word	-8388608
+	.word	2139095039
+	.word	2143289344
+	.word	2139095039
+	.word	-4119739
+	.word	2139095039
+	.word	2139095041
+	.word	2139095039
+	.word	-6291455
+	.word	-8388609
+	.word	0
+	.word	-8388609
+	.word	-2147483648
+	.word	-8388609
+	.word	1
+	.word	-8388609
+	.word	-2147483647
+	.word	-8388609
+	.word	8388607
+	.word	-8388609
+	.word	8388608
+	.word	-8388609
+	.word	-2139095040
+	.word	-8388609
+	.word	1065353216
+	.word	-8388609
+	.word	-1082130432
+	.word	-8388609
+	.word	1069547520
+	.word	-8388609
+	.word	-1068953637
+	.word	-8388609
+	.word	2139095039
+	.word	-8388609
+	.word	-8388609
+	.word	-8388609
+	.word	2139095040
+	.word	-8388609
+	.word	-8388608
+	.word	-8388609
+	.word	2143289344
+	.word	-8388609
+	.word	-4119739
+	.word	-8388609
+	.word	2139095041
+	.word	-8388609
+	.word	-6291455
+	.word	2139095040
+	.word	0
+	.word	2139095040
+	.word	-2147483648
+	.word	2139095040
+	.word	1
+	.word	2139095040
+	.word	-2147483647
+	.word	2139095040
+	.word	8388607
+	.word	2139095040
+	.word	8388608
+	.word	2139095040
+	.word	-2139095040
+	.word	2139095040
+	.word	1065353216
+	.word	2139095040
+	.word	-1082130432
+	.word	2139095040
+	.word	1069547520
+	.word	2139095040
+	.word	-1068953637
+	.word	2139095040
+	.word	2139095039
+	.word	2139095040
+	.word	-8388609
+	.word	2139095040
+	.word	2139095040
+	.word	2139095040
+	.word	-8388608
+	.word	2139095040
+	.word	2143289344
+	.word	2139095040
+	.word	-4119739
+	.word	2139095040
+	.word	2139095041
+	.word	2139095040
+	.word	-6291455
+	.word	-8388608
+	.word	0
+	.word	-8388608
+	.word	-2147483648
+	.word	-8388608
+	.word	1
+	.word	-8388608
+	.word	-2147483647
+	.word	-8388608
+	.word	8388607
+	.word	-8388608
+	.word	8388608
+	.word	-8388608
+	.word	-2139095040
+	.word	-8388608
+	.word	1065353216
+	.word	-8388608
+	.word	-1082130432
+	.word	-8388608
+	.word	1069547520
+	.word	-8388608
+	.word	-1068953637
+	.word	-8388608
+	.word	2139095039
+	.word	-8388608
+	.word	-8388609
+	.word	-8388608
+	.word	2139095040
+	.word	-8388608
+	.word	-8388608
+	.word	-8388608
+	.word	2143289344
+	.word	-8388608
+	.word	-4119739
+	.word	-8388608
+	.word	2139095041
+	.word	-8388608
+	.word	-6291455
+	.word	2143289344
+	.word	0
+	.word	2143289344
+	.word	-2147483648
+	.word	2143289344
+	.word	1
+	.word	2143289344
+	.word	-2147483647
+	.word	2143289344
+	.word	8388607
+	.word	2143289344
+	.word	8388608
+	.word	2143289344
+	.word	-2139095040
+	.word	2143289344
+	.word	1065353216
+	.word	2143289344
+	.word	-1082130432
+	.word	2143289344
+	.word	1069547520
+	.word	2143289344
+	.word	-1068953637
+	.word	2143289344
+	.word	2139095039
+	.word	2143289344
+	.word	-8388609
+	.word	2143289344
+	.word	2139095040
+	.word	2143289344
+	.word	-8388608
+	.word	2143289344
+	.word	2143289344
+	.word	2143289344
+	.word	-4119739
+	.word	2143289344
+	.word	2139095041
+	.word	2143289344
+	.word	-6291455
+	.word	-4119739
+	.word	0
+	.word	-4119739
+	.word	-2147483648
+	.word	-4119739
+	.word	1
+	.word	-4119739
+	.word	-2147483647
+	.word	-4119739
+	.word	8388607
+	.word	-4119739
+	.word	8388608
+	.word	-4119739
+	.word	-2139095040
+	.word	-4119739
+	.word	1065353216
+	.word	-4119739
+	.word	-1082130432
+	.word	-4119739
+	.word	1069547520
+	.word	-4119739
+	.word	-1068953637
+	.word	-4119739
+	.word	2139095039
+	.word	-4119739
+	.word	-8388609
+	.word	-4119739
+	.word	2139095040
+	.word	-4119739
+	.word	-8388608
+	.word	-4119739
+	.word	2143289344
+	.word	-4119739
+	.word	-4119739
+	.word	-4119739
+	.word	2139095041
+	.word	-4119739
+	.word	-6291455
+	.word	2139095041
+	.word	0
+	.word	2139095041
+	.word	-2147483648
+	.word	2139095041
+	.word	1
+	.word	2139095041
+	.word	-2147483647
+	.word	2139095041
+	.word	8388607
+	.word	2139095041
+	.word	8388608
+	.word	2139095041
+	.word	-2139095040
+	.word	2139095041
+	.word	1065353216
+	.word	2139095041
+	.word	-1082130432
+	.word	2139095041
+	.word	1069547520
+	.word	2139095041
+	.word	-1068953637
+	.word	2139095041
+	.word	2139095039
+	.word	2139095041
+	.word	-8388609
+	.word	2139095041
+	.word	2139095040
+	.word	2139095041
+	.word	-8388608
+	.word	2139095041
+	.word	2143289344
+	.word	2139095041
+	.word	-4119739
+	.word	2139095041
+	.word	2139095041
+	.word	2139095041
+	.word	-6291455
+	.word	-6291455
+	.word	0
+	.word	-6291455
+	.word	-2147483648
+	.word	-6291455
+	.word	1
+	.word	-6291455
+	.word	-2147483647
+	.word	-6291455
+	.word	8388607
+	.word	-6291455
+	.word	8388608
+	.word	-6291455
+	.word	-2139095040
+	.word	-6291455
+	.word	1065353216
+	.word	-6291455
+	.word	-1082130432
+	.word	-6291455
+	.word	1069547520
+	.word	-6291455
+	.word	-1068953637
+	.word	-6291455
+	.word	2139095039
+	.word	-6291455
+	.word	-8388609
+	.word	-6291455
+	.word	2139095040
+	.word	-6291455
+	.word	-8388608
+	.word	-6291455
+	.word	2143289344
+	.word	-6291455
+	.word	-4119739
+	.word	-6291455
+	.word	2139095041
+	.word	-6291455
+	.word	-6291455
+	.bss
+	.align	4
+	.type	ct_out, @object
+	.size	ct_out, 19244
+ct_out:
+	.zero	19244
+	.ident	"GCC: (14.2.0+19) 14.2.0"
+	.section	.note.GNU-stack,"",@progbits

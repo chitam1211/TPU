@@ -19,6 +19,7 @@
  * ============================================================================= */
 #include "ctest.h"
 
+__asm__(".include \"matrix_insn.inc\"");          /* macro lenh ma tran (sw/matrix/asm/matrix_insn.inc) */
 uint32_t ct_out[897] __attribute__((aligned(16)));
 static const uint32_t d0[16] __attribute__((aligned(16))) = {0x5860A5F9u, 0x63A96726u, 0xCFC377BFu, 0x89640F70u, 0x9BC7F95Au, 0xFFC22CFEu, 0x31EDE68Cu, 0x4A394FBCu, 0xBFDBF0F3u, 0xD065BB97u, 0x48E91E62u, 0xE66A38BBu, 0xB2AA9B29u, 0xDC9A8280u, 0x966D7018u, 0x68D4AB9Du};
 static const uint32_t d1[16] __attribute__((aligned(16))) = {0x31FBEBB4u, 0xB49F6019u, 0x07AD4487u, 0x90B6B354u, 0x962B549Fu, 0xE7D1DEFAu, 0x44532509u, 0xA62F9669u, 0xD206EFB7u, 0x0E8C4D4Bu, 0x00F59F30u, 0xF555A796u, 0xC8885D1Bu, 0xAEE70FC4u, 0x2D016F49u, 0x9390D6E7u};
@@ -32,6 +33,7 @@ static const uint32_t d7[16] __attribute__((aligned(16))) = {0x49CD79C7u, 0xEF6B
 int main(void)
 {
     /* ---- CASE 01 [normal] ghi 0x12345678 vao phan tu 0 cua tr0 ---- */
+    __asm__ volatile("# ---- CASE 01 [normal]");
     ct_set(0, d0);  /* tr0 ngau nhien */
     ct_set(1, d1);  /* tr1 ngau nhien */
     ct_set(2, d2);  /* tr2 ngau nhien */
@@ -41,49 +43,55 @@ int main(void)
     ct_set(6, d6);  /* acc2 ngau nhien */
     ct_set(7, d7);  /* acc3 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x12345678u;
-      __asm__ volatile(".word 0x3e62882b" :: "r"(a_), "r"(b_) : "memory"); }  /* mmovw.m.x tr0, t1, t0 - t0 = 0, t1 = 0x12345678 */
+      __asm__ volatile("mmovw.m.x tr0, t1, t0  # mmovw.m.x tr0, t1, t0 - t0 = 0, t1 = 0x12345678" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[1]);
     ct_out[0] = 1;
 
     /* ---- CASE 02 [normal] ghi vao phan tu 9 ([2][1]) cua acc2 ---- */
+    __asm__ volatile("# ---- CASE 02 [normal]");
     { register uint32_t a_ asm("t0") = 0x00000009u; register uint32_t b_ asm("t1") = 0xCAFEBABEu;
-      __asm__ volatile(".word 0x3e628b2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mmovw.m.x acc2, t1, t0 - t0 = 9, t1 = 0xCAFEBABE */
+      __asm__ volatile("mmovw.m.x acc2, t1, t0  # mmovw.m.x acc2, t1, t0 - t0 = 9, t1 = 0xCAFEBABE" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[129]);
     ct_out[0] = 2;
 
     /* ---- CASE 03 [normal] ghi vao phan tu 6 ([1][2]) cua tr1 ---- */
+    __asm__ volatile("# ---- CASE 03 [normal]");
     { register uint32_t a_ asm("t0") = 0x00000006u; register uint32_t b_ asm("t1") = 0x00000042u;
-      __asm__ volatile(".word 0x3e6288ab" :: "r"(a_), "r"(b_) : "memory"); }  /* mmovw.m.x tr1, t1, t0 - t0 = 6, t1 = 0x00000042 */
+      __asm__ volatile("mmovw.m.x tr1, t1, t0  # mmovw.m.x tr1, t1, t0 - t0 = 6, t1 = 0x00000042" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[257]);
     ct_out[0] = 3;
 
     /* ---- CASE 04 [edge] phan tu cuoi idx = 15 cua acc3, 0xFFFFFFFF ---- */
+    __asm__ volatile("# ---- CASE 04 [edge]");
     { register uint32_t a_ asm("t0") = 0x0000000Fu; register uint32_t b_ asm("t1") = 0xFFFFFFFFu;
-      __asm__ volatile(".word 0x3e628bab" :: "r"(a_), "r"(b_) : "memory"); }  /* mmovw.m.x acc3, t1, t0 - t0 = 15, t1 = 0xFFFFFFFF */
+      __asm__ volatile("mmovw.m.x acc3, t1, t0  # mmovw.m.x acc3, t1, t0 - t0 = 15, t1 = 0xFFFFFFFF" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[385]);
     ct_out[0] = 4;
 
     /* ---- CASE 05 [edge] ghi 0 vao phan tu 5 cua tr3 ---- */
+    __asm__ volatile("# ---- CASE 05 [edge]");
     { register uint32_t a_ asm("t0") = 0x00000005u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3e6289ab" :: "r"(a_), "r"(b_) : "memory"); }  /* mmovw.m.x tr3, t1, t0 - t0 = 5, t1 = 0x00000000 */
+      __asm__ volatile("mmovw.m.x tr3, t1, t0  # mmovw.m.x tr3, t1, t0 - t0 = 5, t1 = 0x00000000" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[513]);
     ct_out[0] = 5;
 
     /* ---- CASE 06 [edge] tile M=N=K=1 khong anh huong: phan tu 14 cua acc0 ---- */
+    __asm__ volatile("# ---- CASE 06 [edge]");
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 1 */
+      __asm__ volatile("msettilemi 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 1 */
+      __asm__ volatile("msettileni 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x0000000Eu; register uint32_t b_ asm("t1") = 0x80000000u;
-      __asm__ volatile(".word 0x3e628a2b" :: "r"(a_), "r"(b_) : "memory"); }  /* mmovw.m.x acc0, t1, t0 - t0 = 14, t1 = 0x80000000 */
+      __asm__ volatile("mmovw.m.x acc0, t1, t0  # mmovw.m.x acc0, t1, t0 - t0 = 14, t1 = 0x80000000" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[641]);
     ct_out[0] = 6;
 
     /* ---- CASE 07 [edge] idx = 18 -> 4 bit thap = 2 ([0][2]) cua acc1 ---- */
+    __asm__ volatile("# ---- CASE 07 [edge]");
     { register uint32_t a_ asm("t0") = 0x00000012u; register uint32_t b_ asm("t1") = 0x5A5A5A5Au;
-      __asm__ volatile(".word 0x3e628aab" :: "r"(a_), "r"(b_) : "memory"); }  /* mmovw.m.x acc1, t1, t0 - t0 = 18, t1 = 0x5A5A5A5A */
+      __asm__ volatile("mmovw.m.x acc1, t1, t0  # mmovw.m.x acc1, t1, t0 - t0 = 18, t1 = 0x5A5A5A5A" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[769]);
     ct_out[0] = 7;
 

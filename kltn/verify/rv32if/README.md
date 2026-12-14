@@ -41,7 +41,8 @@ verify/rv32if/
 ├── run_rv32if.sh                    # chạy các lớp 1–5, in bảng PASS/FAIL
 └── ctest/                           # lớp 5
     ├── tests/test_list.txt          # 64 tên test
-    ├── tests/<lệnh>/test.c          # FILE SINH: chương trình C, danh sách case ở đầu file
+    ├── tests/<lệnh>/test.c          # FILE SINH: chương trình C (inline asm), danh sách case ở đầu file
+    ├── tests/<lệnh>/test.s          # FILE SINH: `gcc -S` của test.c (verify/matrix/ctest/tools/gen_asm.py), nguồn build
     ├── tests/<lệnh>/expect.json     # FILE SINH: giá trị mong đợi (định dạng giống verify/matrix/ctest)
     └── tools/
         ├── gen_rv32if_ctests.py     # sinh tests/ (seed cố định, chạy lại ra cùng file)
@@ -97,7 +98,8 @@ Kết quả lớp 5: `verify/rv32if/ctest/build/summary.log` (mỗi test: kết 
 Thư mục `build/` không được commit (`verify/.gitignore`).
 
 Sinh lại test sau khi sửa bộ sinh: `python3 verify/rv32if/ctest/tools/gen_rv32if_ctests.py [tên test ...]`.
-`test.c` và `expect.json` là file sinh: muốn sửa thì sửa bộ sinh, không sửa trực tiếp.
+`test.c`, `test.s` và `expect.json` là file sinh: muốn sửa thì sửa bộ sinh, không sửa trực tiếp. Sau khi sinh test.c phải chạy
+`python3 verify/matrix/ctest/tools/gen_asm.py --rv32if` (gcc -S ra test.s); build chỉ assemble + link test.s, không dịch C.
 
 ## 5. Lớp 5 (`ctest/`): cách hoạt động
 
@@ -193,9 +195,9 @@ Vì vậy không cần chuyển T01–T04 sang SoC.
    `build_s1` (nay là `build_matrix_insn`) chỉ đọc
    `verify/matrix/ctest/tests/test_list.txt` và lọc `kind == "matrix"`. Thay đổi cần làm:
    - đọc thêm `verify/rv32if/ctest/tests/test_list.txt`, với `kind` = `rv32i` / `rv32f`;
-   - biên dịch `runtime/start.S` + `verify/rv32if/ctest/tests/<t>/test.c` với `runtime/link.ld`.
-     `runtime/ctest.c` không cần nhưng thêm vào cũng không lỗi;
-   - `label_s1` tách lệnh ma trận theo `.word` trong `test.c`. Test RV32IF không có `.word` nên sẽ có cảnh báo
+   - biên dịch `runtime/start.S` + `verify/rv32if/ctest/tests/<t>/test.s` (gcc -S của test.c) với `runtime/link.ld`.
+     `runtime/ctest.s` không cần nhưng thêm vào cũng không lỗi;
+   - `label_s1` tách lệnh ma trận theo `.word` trong `test.s`. Test RV32IF không có `.word` nên sẽ có cảnh báo
      "khong khop duoc .word". Phần tính chu kỳ từng lệnh của `tb_fpga_soc.sv` cũng chỉ áp dụng cho lệnh qua CV-X-IF.
      Với test RV32IF chỉ cần kết quả đúng và `CYCLES` toàn chương trình khớp mô phỏng;
    - mọi chương trình lớp 5 đều vừa IMEM 16 KB / DMEM 64 KB (đã kiểm tra lúc build: link.ld có ASSERT).

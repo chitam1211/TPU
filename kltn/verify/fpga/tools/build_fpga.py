@@ -9,15 +9,16 @@ r"""build_fpga: build + mo phong + dong goi test FPGA (7 scenario) vao Verify/fp
 
 soc_infra (phan quanh SoC): tools/gen_board.py (thanh ghi, BRAM qua AXI BRAM Controller, 2 cong BRAM,
   IRQ, watchdog, clock); gia tri mong doi theo mo ta thanh ghi cua rv32if_xif_soc.v.
-matrix_insn (58 lenh ma tran): chuong trinh C cua Verify/matrix/ctest/tests/<lenh>/test.c (case giong
+matrix_insn (58 lenh ma tran): chuong trinh C cua Verify/matrix/ctest/tests/<lenh>/test.c, dich san bang gcc -S ra test.s (case giong
   testbench SV Verify/matrix/sv/<lenh>/), bien dich lai vao build/matrix_insn/<lenh>/.
-rv32if_insn (64 test RV32I / RV32F / fcsr): chuong trinh C cua Verify/rv32if/ctest/tests/<lenh>/test.c
+rv32if_insn (64 test RV32I / RV32F / fcsr): chuong trinh C cua Verify/rv32if/ctest/tests/<lenh>/test.c, dich san ra test.s
   (sinh boi gen_rv32if_ctests.py, golden fp32_ref.py), cung runtime start.S / link.ld voi matrix_insn.
 xif (giao dien CV-X-IF): tools/gen_xif.py (6 chuong trinh nham vao issue / register / result / memory /
   flush cua bus), golden ISS + quy tac accept / reject cua matrix_dispatch.sv.
 system (he thong): tools/gen_system.py (tb_system + tb_top T05-T10 + t11), golden ISS Python.
 gemm_speedup (GEMM co / khong co core ma tran): 10 bai cua Verify/system/bench/run_bench.py
-  (kltn/sw/matrix: matmul.c qua CV-X-IF / matmul_scalar.c chi RV32IF).
+  (kltn/sw/matrix/asm: matmul_matrix.S asm viet tay, lenh ma tran qua CV-X-IF / matmul_scalar.s = gcc -S
+  cua matmul_scalar.c, chi RV32IF; khong dich lai C luc build).
 random (ngau nhien theo nhom): tools/gen_random.py, --random-count chuong trinh (chia 7 nhom) x --random-len
   lenh ngau nhien, golden ISS.
 
@@ -51,6 +52,7 @@ sys.path.insert(0, os.path.join(CTEST, "tools"))
 sys.path.insert(0, BOARD)
 sys.path.insert(0, HERE)
 import run_ctests as R      # noqa: E402
+import ctgen as MX          # noqa: E402  (bang mnemonic lenh ma tran: MX.MNEMONICS / MX.assemble)
 import fpga_check as C      # noqa: E402
 import gen_system as S2     # noqa: E402
 
@@ -195,29 +197,34 @@ def compile_c(tools, out, srcs, cflags, ld, incs, libs=()):
 # =============================================================================
 # matrix_insn: tung lenh ma tran
 # =============================================================================
-CASE_RE = re.compile(r"/\* ---- CASE (\S+) ")
+CASE_RE = re.compile(r"# ---- CASE (\S+) ")
 WORD_RE = re.compile(r"\.word 0x([0-9a-fA-F]{8})")
-CMT_RE = re.compile(r"/\*\s*(.*?)\s*\*/\s*$")
+CMT_RE = re.compile(r"\.word 0x[0-9a-fA-F]{8}\s*#\s*(.*?)\s*$")
 
 
 def parse_test_c(path):
-    """-> [(case, word, asm)] cac lenh .word trong main theo thu tu (moi c.exec cua generator)."""
-    out, case, pend = [], None, None
+    """-> [(case, word, asm)] cac lenh ma tran trong main cua test.s (gcc -S cua test.c) theo thu tu (moi c.exec cua
+    generator): dong mnemonic (`madd.w.mm acc0, acc1, acc2`, word tinh bang MX.assemble) hoac `.word 0x...` cho
+    encoding khong co ten lenh. Nhan lenh = chu thich sau dau '#' neu co, khong thi chinh mnemonic; dau moc case
+    la dong '# ---- CASE <id> [kind]'."""
+    out, case = [], None
     with open(path, encoding="utf-8") as f:
-        lines = f.read().split("int main(void)", 1)[1].splitlines()
+        lines = f.read().split("\nmain:", 1)[1].splitlines()
     for line in lines:
         m = CASE_RE.search(line)
         if m:
             case = m.group(1)
             continue
         w = WORD_RE.search(line)
-        c = CMT_RE.search(line)
         if w:
-            pend = [case, int(w.group(1), 16), None]
-            out.append(pend)
-        if c and pend is not None and pend[2] is None and "register" not in c.group(1):
-            pend[2] = c.group(1)
-    return [tuple(x) for x in out]
+            c = CMT_RE.search(line)
+            out.append((case, int(w.group(1), 16), c.group(1) if c else None))
+            continue
+        ins, _, cmt = line.strip().partition("#")
+        ins = ins.strip()
+        if ins.split(" ")[0] in MX.MNEMONICS:
+            out.append((case, MX.assemble(ins), cmt.strip() or ins))
+    return out
 
 
 def main_words(dis):
@@ -240,7 +247,7 @@ def label_matrix_insn(name, test_c, dis, trace):
     mw = main_words(dis)
     warn = None
     if len(ops) != len(mw) or any(o[1] != w for o, (_, w) in zip(ops, mw)):
-        warn = "khong khop duoc .word trong test.c (%d) voi main trong prog.dis (%d)" % (len(ops), len(mw))
+        warn = "khong khop duoc .word trong test.s (%d) voi main trong prog.dis (%d)" % (len(ops), len(mw))
         pcmap = {}
     else:
         roles = ["test" if (o[2] or "").split(" ")[0] == name else "setup" for o in ops]
@@ -270,12 +277,12 @@ def build_matrix_insn(tools, names):
         exp0 = C.load_json(os.path.join(CTEST, "tests", name, "expect.json"))
         out = os.path.join(BUILD, "matrix_insn", name)
         rt = os.path.join(CTEST, "runtime")
-        hexf, dis, syms = compile_c(tools, out, [os.path.join(rt, "start.S"), os.path.join(rt, "ctest.c"),
-                                                 os.path.join(CTEST, "tests", name, "test.c")],
-                                    R.CFLAGS, os.path.join(rt, "link.ld"), [rt])
+        hexf, dis, syms = compile_c(tools, out, [os.path.join(rt, "start.S"), os.path.join(rt, "ctest.s"),
+                                                 os.path.join(CTEST, "tests", name, "test.s")],
+                                    R.CFLAGS, os.path.join(rt, "link.ld"), [rt, R.MX_INC])
         ct = syms["ct_out"]
         exp = {"name": name, "scenario": "matrix_insn", "title": exp0["group"], "syntax": exp0["syntax"],
-               "source": "Verify/matrix/sv/%s/ (testbench SV) - Verify/matrix/ctest/tests/%s/test.c" % (name, name),
+               "source": "Verify/matrix/sv/%s/ (testbench SV) - Verify/matrix/ctest/tests/%s/test.c (test.s = gcc -S)" % (name, name),
                "files": {"image": "image.hex"}, "max_cycles": 3_000_000, "steps": None,
                "read": {"dmem": [[ct, exp0["out_words"]]], "mreg": False},
                "end": {"exit_code": 1}, "progress": {"addr": ct, "cases": len(exp0["cases"])},
@@ -285,7 +292,7 @@ def build_matrix_insn(tools, names):
         jobs.append({"scenario": "matrix_insn", "name": name, "exp": exp, "files": [("image", hexf)],
                      "copy": {"image.hex": hexf}, "dest": os.path.join(BOARD, "matrix_insn", name),
                      "label": lambda tr, n=name, o=out: label_matrix_insn(
-                         n, os.path.join(CTEST, "tests", n, "test.c"),
+                         n, os.path.join(CTEST, "tests", n, "test.s"),
                          open(os.path.join(o, "prog.dis"), encoding="utf-8").read(), tr)})
     return jobs
 
@@ -299,7 +306,7 @@ def build_rv32if_insn(tools, names):
     for name in names:
         exp0 = C.load_json(os.path.join(RVTEST, "tests", name, "expect.json"))
         out = os.path.join(BUILD, "rv32if_insn", name)
-        hexf, dis, syms = compile_c(tools, out, [os.path.join(rt, "start.S"), os.path.join(RVTEST, "tests", name, "test.c")],
+        hexf, dis, syms = compile_c(tools, out, [os.path.join(rt, "start.S"), os.path.join(RVTEST, "tests", name, "test.s")],
                                     R.CFLAGS, os.path.join(rt, "link.ld"), [rt])
         ct = syms["ct_out"]
         cases = [{"id": c["id"], "kind": c["kind"], "desc": c["desc"],
@@ -309,7 +316,7 @@ def build_rv32if_insn(tools, names):
                       "checks": [["reg", "MDONE", 0, C.M32, "MDONE_CNT"]]})
         exp = {"name": name, "scenario": "rv32if_insn", "kind": exp0["kind"], "title": exp0["group"],
                "syntax": exp0["syntax"], "desc": exp0.get("semantics", ""),
-               "source": "Verify/rv32if/ctest/tests/%s/test.c (gen_rv32if_ctests.py)" % name,
+               "source": "Verify/rv32if/ctest/tests/%s/test.c (gen_rv32if_ctests.py; test.s = gcc -S)" % name,
                "files": {"image": "image.hex"}, "max_cycles": 3_000_000, "steps": None,
                "read": {"dmem": [[ct, exp0["out_words"]]], "mreg": False},
                "end": {"exit_code": 1}, "progress": {"addr": ct, "cases": len(exp0["cases"])}, "cases": cases}
@@ -470,8 +477,8 @@ def build_gemm_speedup(tools, names):
                 cases.append({"id": "MDONE", "kind": "normal", "desc": "khong dung lenh ma tran",
                               "checks": [["reg", "MDONE", 0, C.M32, "MDONE_CNT"]]})
             title = ("GEMM %s %dx%dx%d, %s" % (kind, M, N, K,
-                                               "co core ma tran (matmul.c, lenh ma tran qua CV-X-IF)" if tag == "matrix"
-                                               else "khong co core ma tran (matmul_scalar.c, chi lenh RV32IF)"))
+                                               "co core ma tran (asm viet tay matmul_matrix.S, lenh ma tran qua CV-X-IF)" if tag == "matrix"
+                                               else "khong co core ma tran (asm matmul_scalar.s = gcc -S cua matmul_scalar.c, chi lenh RV32IF)"))
             exp = {"name": "%s_%s" % (case, tag), "scenario": "gemm_speedup", "title": title,
                    "source": "kltn/sw/matrix/%s + Verify/system/bench/run_bench.py" % lib,
                    "files": {"image": "image.hex"}, "max_cycles": 20_000_000, "steps": None,
@@ -551,12 +558,12 @@ def main():
             allnames = [l.strip() for l in f if l.strip()]
         insn_names = [n for n in allnames if C.load_json(os.path.join(CTEST, "tests", n, "expect.json"))["kind"] == "matrix"
                       and (want is None or n in want)]
-        print("matrix_insn: bien dich %d chuong trinh C ..." % len(insn_names))
+        print("matrix_insn: bien dich %d chuong trinh tu test.s (assemble + link, khong bien dich C) ..." % len(insn_names))
         jobs += build_matrix_insn(tools, insn_names)
     if "rv32if_insn" in a.scenario:
         with open(os.path.join(RVTEST, "tests", "test_list.txt"), encoding="utf-8") as f:
             rv_names = [l.strip() for l in f if l.strip() and (want is None or l.strip() in want)]
-        print("rv32if_insn: bien dich %d chuong trinh C ..." % len(rv_names))
+        print("rv32if_insn: bien dich %d chuong trinh tu test.s (assemble + link, khong bien dich C) ..." % len(rv_names))
         jobs += build_rv32if_insn(tools, rv_names)
     if "xif" in a.scenario:
         print("xif: sinh chuong trinh kiem giao dien CV-X-IF ...")

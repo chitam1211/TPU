@@ -18,6 +18,7 @@
  * ============================================================================= */
 #include "ctest.h"
 
+__asm__(".include \"matrix_insn.inc\"");          /* macro lenh ma tran (sw/matrix/asm/matrix_insn.inc) */
 uint32_t ct_out[897] __attribute__((aligned(16)));
 static const uint32_t d0[16] __attribute__((aligned(16))) = {0x2FC4DB32u, 0xB51F17AFu, 0xCD221CF9u, 0x3B5C5AE0u, 0xA60785EAu, 0xB645929Au, 0x981DAC92u, 0xD14B00A2u, 0xA3C1E161u, 0x23519491u, 0xD7AF3C28u, 0xDACD3A49u, 0xFAAE73AEu, 0x1E94835Cu, 0xDDF09D06u, 0xA43C91D1u};
 static const uint32_t d1[16] __attribute__((aligned(16))) = {0x4F67CA74u, 0x17C9022Cu, 0x563FD986u, 0x285277DCu, 0x3A3B6828u, 0xB0F43301u, 0x496BF1E0u, 0xC9C9CA06u, 0x17224C5Fu, 0x78C0B28Cu, 0x7346346Cu, 0xC8D76CB5u, 0x44FAFC99u, 0x1068D726u, 0x6BEA1248u, 0xC25DC966u};
@@ -72,6 +73,7 @@ static const uint32_t d48[16] __attribute__((aligned(16))) = {0x240CC041u, 0x372
 int main(void)
 {
     /* ---- CASE 01 [normal] tile -> tile: tr2 = tr1 ---- */
+    __asm__ volatile("# ---- CASE 01 [normal]");
     ct_set(0, d0);  /* tr0 ngau nhien */
     ct_set(1, d1);  /* tr1 ngau nhien */
     ct_set(2, d2);  /* tr2 ngau nhien */
@@ -81,11 +83,12 @@ int main(void)
     ct_set(6, d6);  /* acc2 ngau nhien */
     ct_set(7, d7);  /* acc3 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1c00812b" :: "r"(a_), "r"(b_) : "memory"); }  /* mmov.mm tr2, tr1 */
+      __asm__ volatile("mmov.mm tr2, tr1" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[1]);
     ct_out[0] = 1;
 
     /* ---- CASE 02 [normal] acc -> acc: acc3 = acc0 ---- */
+    __asm__ volatile("# ---- CASE 02 [normal]");
     ct_set(0, d8);  /* tr0 ngau nhien */
     ct_set(1, d9);  /* tr1 ngau nhien */
     ct_set(2, d10);  /* tr2 ngau nhien */
@@ -95,11 +98,12 @@ int main(void)
     ct_set(6, d14);  /* acc2 ngau nhien */
     ct_set(7, d15);  /* acc3 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1c0203ab" :: "r"(a_), "r"(b_) : "memory"); }  /* mmov.mm acc3, acc0 */
+      __asm__ volatile("mmov.mm acc3, acc0" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[129]);
     ct_out[0] = 2;
 
     /* ---- CASE 03 [normal] tile -> acc: acc1 = tr3 ---- */
+    __asm__ volatile("# ---- CASE 03 [normal]");
     ct_set(0, d16);  /* tr0 ngau nhien */
     ct_set(1, d17);  /* tr1 ngau nhien */
     ct_set(2, d18);  /* tr2 ngau nhien */
@@ -109,11 +113,12 @@ int main(void)
     ct_set(6, d22);  /* acc2 ngau nhien */
     ct_set(7, d23);  /* acc3 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1c0182ab" :: "r"(a_), "r"(b_) : "memory"); }  /* mmov.mm acc1, tr3 */
+      __asm__ volatile("mmov.mm acc1, tr3" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[257]);
     ct_out[0] = 3;
 
     /* ---- CASE 04 [normal] acc -> tile: tr0 = acc2 ---- */
+    __asm__ volatile("# ---- CASE 04 [normal]");
     ct_set(0, d24);  /* tr0 ngau nhien */
     ct_set(1, d25);  /* tr1 ngau nhien */
     ct_set(2, d26);  /* tr2 ngau nhien */
@@ -123,11 +128,12 @@ int main(void)
     ct_set(6, d30);  /* acc2 ngau nhien */
     ct_set(7, d31);  /* acc3 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1c03002b" :: "r"(a_), "r"(b_) : "memory"); }  /* mmov.mm tr0, acc2 */
+      __asm__ volatile("mmov.mm tr0, acc2" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[385]);
     ct_out[0] = 4;
 
     /* ---- CASE 05 [edge] md = ms1 (tr1 = tr1) ---- */
+    __asm__ volatile("# ---- CASE 05 [edge]");
     ct_set(0, d32);  /* tr0 ngau nhien */
     ct_set(1, d33);  /* tr1 ngau nhien */
     ct_set(2, d34);  /* tr2 ngau nhien */
@@ -137,18 +143,20 @@ int main(void)
     ct_set(6, d38);  /* acc2 ngau nhien */
     ct_set(7, d39);  /* acc3 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1c0080ab" :: "r"(a_), "r"(b_) : "memory"); }  /* mmov.mm tr1, tr1 */
+      __asm__ volatile("mmov.mm tr1, tr1" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[513]);
     ct_out[0] = 5;
 
     /* ---- CASE 06 [edge] gia tri bien 0 / 0xFFFFFFFF / 0x80000000 / 0x7FFFFFFF xen ke: tr3 = acc0 ---- */
+    __asm__ volatile("# ---- CASE 06 [edge]");
     ct_set(4, d40);
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1c0201ab" :: "r"(a_), "r"(b_) : "memory"); }  /* mmov.mm tr3, acc0 */
+      __asm__ volatile("mmov.mm tr3, acc0" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[641]);
     ct_out[0] = 6;
 
     /* ---- CASE 07 [edge] tile M=N=K=1 khong anh huong: acc2 = tr0 (ca 16 word) ---- */
+    __asm__ volatile("# ---- CASE 07 [edge]");
     ct_set(0, d41);  /* tr0 ngau nhien */
     ct_set(1, d42);  /* tr1 ngau nhien */
     ct_set(2, d43);  /* tr2 ngau nhien */
@@ -158,13 +166,13 @@ int main(void)
     ct_set(6, d47);  /* acc2 ngau nhien */
     ct_set(7, d48);  /* acc3 ngau nhien */
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x2000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettilemi 1 */
+      __asm__ volatile("msettilemi 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x3000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileni 1 */
+      __asm__ volatile("msettileni 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1000802b" :: "r"(a_), "r"(b_) : "memory"); }  /* msettileki 1 */
+      __asm__ volatile("msettileki 1" :: "r"(a_), "r"(b_) : "memory"); }
     { register uint32_t a_ asm("t0") = 0x00000000u; register uint32_t b_ asm("t1") = 0x00000000u;
-      __asm__ volatile(".word 0x1c00032b" :: "r"(a_), "r"(b_) : "memory"); }  /* mmov.mm acc2, tr0 */
+      __asm__ volatile("mmov.mm acc2, tr0" :: "r"(a_), "r"(b_) : "memory"); }
     ct_dump(&ct_out[769]);
     ct_out[0] = 7;
 

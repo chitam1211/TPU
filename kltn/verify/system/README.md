@@ -54,9 +54,9 @@ powershell -ExecutionPolicy Bypass -File Verify\run_verify.ps1 -SystemOnly
 ## Benchmark GEMM: có core ma trận so với chỉ RV32IF (`bench/`)
 
 `bench/run_bench.py`: 10 bài `sw/matrix` của repo (cùng kích thước, cùng dữ liệu `random.Random(1)`
-như `kltn/scripts/run_matrix_sw.py`). Mỗi bài build 2 chương trình: `matmul.c` (lệnh ma trận qua
-CV-X-IF) và `matmul_scalar.c` (chỉ RV32IF: int8 nhân bằng `__mulsi3` của libgcc vì core không có M,
-fp32 một `fmadd.s` / tích). Cả hai chạy trên SoC (`Verify/matrix/ctest/tb/tb_ctest_soc.sv`, dùng chung bộ chạy của `matrix/ctest`), so C từng bit, đo `CYCLES`.
+như `kltn/scripts/run_matrix_sw.py`). Mỗi bài build 2 chương trình từ asm: `sw/matrix/asm/matmul_matrix.S` (asm viết tay, lệnh ma trận
+qua CV-X-IF) và `asm/matmul_scalar.s` (`gcc -S` của `matmul_scalar.c`, chỉ RV32IF: int8 nhân bằng
+`__mulsi3` trong `asm/mulsi3.S` vì core không có M, fp32 một `fmadd.s` / tích). Cả hai chạy trên SoC (`Verify/matrix/ctest/tb/tb_ctest_soc.sv`, dùng chung bộ chạy của `matrix/ctest`), so C từng bit, đo `CYCLES`.
 Thời gian = chu kỳ / tần số, với `--f-soc` (Fmax SoC có core ma trận) và `--f-cpu` (Fmax RV32IF một mình).
 
 ```powershell

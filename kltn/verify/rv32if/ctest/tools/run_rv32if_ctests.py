@@ -39,8 +39,10 @@ def build_test(tools, name):
     out = os.path.join(BUILD, name)
     os.makedirs(out, exist_ok=True)
     elf, binf, hexf = (os.path.join(out, f) for f in ("prog.elf", "prog.bin", "image.hex"))
+    if not os.path.exists(os.path.join(src, "test.s")):
+        return None, "thieu %s: chay verify/matrix/ctest/tools/gen_asm.py --rv32if (gcc -S) sau khi sinh test.c" % os.path.join(src, "test.s")
     args = R.CFLAGS + ["-T", os.path.join(RT, "link.ld"), os.path.join(RT, "start.S"),
-                       os.path.join(src, "test.c"), "-o", elf]
+                       os.path.join(src, "test.s"), "-o", elf]    # chi assemble + link: test.s = gcc -S cua test.c
     open(elf, "a").close()
     rc, log = tools.riscv("gcc", args)
     if rc:

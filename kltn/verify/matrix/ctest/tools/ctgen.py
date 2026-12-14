@@ -1,7 +1,7 @@
 """ctgen: khung sinh test C cho Verify/matrix/ctest.
 
 Moi test (1 lenh) gom nhieu case giong testbench SV trong Verify/matrix/sv/<lenh>/. Moi case la
-mot chuoi thao tac; ctgen vua sinh code C (inline asm .word) cho chuoi do, vua chay
+mot chuoi thao tac; ctgen vua sinh code C (inline asm: mnemonic lenh ma tran) cho chuoi do, vua chay
 golden model Python tren DUNG chuoi lenh do de tinh gia tri mong doi.
 
 Chuong trinh C ghi ket qua vao mang ct_out[] (word 0 = so case da chay xong):
@@ -88,6 +88,84 @@ def ld_word(reg):          # mlae32 trX / mlce32 accX, (t0), t1
 
 def st_word(reg):          # msae32 trX / msce32 accX, (t0), t1
     return enc_ls(2 if reg >= 4 else 0, 1, X_RS2, X_RS1, 2, reg)
+
+
+# =============================================================================
+# 1b. Bang mnemonic: NGUON DUY NHAT cua tang mnemonic.
+#     matrix_insn.inc (macro GNU as) do tools/gen_matrix_inc.py sinh tu bang nay, test C / asm viet lenh ma tran
+#     bang ten lenh (`madd.w.mm acc0, acc1, acc2`) thay cho `.word 0x...`; ma hoa van la enc_* o tren.
+# =============================================================================
+# Kieu toan hanh (thu tu nhu khi viet lenh): "M" thanh ghi ma tran tr0..tr3 = 0..3, acc0..acc3 = 4..7 (chap nhan
+# ca so); "G" GPR (ten ABI hoac xN, co the viet (t0)); "I3" / "I10" so nguyen khong dau 3 / 10 bit.
+OPERAND_BITS = {"M": 3, "G": 5, "I3": 3, "I10": 10}
+GPR_ABI = ["zero", "ra", "sp", "gp", "tp", "t0", "t1", "t2", "s0", "s1"] + ["a%d" % i for i in range(8)] + \
+          ["s%d" % i for i in range(2, 12)] + ["t3", "t4", "t5", "t6"]
+EW_INT_F4 = [("madd", 0), ("msub", 1), ("mmul", 2), ("mmulh", 3), ("mmax", 4), ("mumax", 5), ("mmin", 6),
+             ("mumin", 7), ("msrl", 8), ("msll", 9), ("msra", 10)]
+FP_EW_F4 = [("mfadd", 0), ("mfsub", 1), ("mfmul", 2), ("mfmax", 3), ("mfmin", 4)]
+LS_F4 = [("mlae8", 0, 0, 0), ("mlae32", 0, 0, 2), ("mlbe8", 1, 0, 0), ("mlbe32", 1, 0, 2), ("mlce32", 2, 0, 2),
+         ("msae8", 0, 1, 0), ("msae32", 0, 1, 2), ("msbe8", 1, 1, 0), ("msbe32", 1, 1, 2), ("msce32", 2, 1, 2)]
+INT_MAC_VARIANT = [("mmaccu.w.b", 0), ("mmaccus.w.b", 1), ("mmaccsu.w.b", 2), ("mmacc.w.b", 3)]
+SLIDE_F4 = [("mrslidedown", 5), ("mrslideup", 6), ("mcslidedown.w", 7), ("mcslideup.w", 8)]
+
+MNEMONICS = {}               # ten -> (kieu toan hanh, ham ma hoa(*toan hanh) -> word 32 bit)
+
+
+def _mn(name, kinds, fn):
+    assert name not in MNEMONICS, name
+    MNEMONICS[name] = (kinds, fn)
+
+
+for _n, _f4 in (("msettilek", 1), ("msettilem", 2), ("msettilen", 3)):
+    _mn(_n, ["G"], lambda r, f4=_f4: enc_cfg_rs1(f4, r))
+    _mn(_n + "i", ["I10"], lambda v, f4=_f4: enc_cfg_imm(f4, v))
+_mn("mrelease", [], lambda: enc_cfg_imm(0, 0))
+for _n, _f4, _st, _ds in LS_F4:                                         # op md, (rs1), rs2
+    _mn(_n, ["M", "G", "G"], lambda md, rs1, rs2, f4=_f4, st=_st, ds=_ds: enc_ls(f4, st, rs2, rs1, ds, md))
+for _n, _v in INT_MAC_VARIANT:                                          # op md, ms2, ms1
+    _mn(_n, ["M", "M", "M"], lambda md, ms2, ms1, v=_v: enc_mma(1, v, ms2, 0, ms1, 2, md))
+_mn("mfmacc.s", ["M", "M", "M"], lambda md, ms2, ms1: enc_mma(0, 0, ms2, 2, ms1, 2, md))
+for _n, _f4 in EW_INT_F4:                                               # .mm: md, ms2, ms1; .mv.i: md, ms2, ms1, imm3
+    _mn(_n + ".w.mm", ["M", "M", "M"], lambda md, ms2, ms1, f4=_f4: enc_ew(f4, 1, 7, ms2, ms1, md))
+    _mn(_n + ".w.mv.i", ["M", "M", "M", "I3"], lambda md, ms2, ms1, i, f4=_f4: enc_ew(f4, 1, i, ms2, ms1, md))
+for _n, _f4 in FP_EW_F4:
+    _mn(_n + ".s.mm", ["M", "M", "M"], lambda md, ms2, ms1, f4=_f4: enc_ew(f4, 2, 7, ms2, ms1, md))
+_mn("mzero", ["M"], lambda md: enc_raw(0, 3, 0, 0, 0, 0, 0, 0, md))
+_mn("mmov.mm", ["M", "M"], lambda md, ms1: enc_raw(1, 3, 0, 0, 0, ms1, 0, 0, md))
+_mn("mmovw.x.m", ["G", "M", "G"], lambda rd, ms2, rs1: enc_mmovw_x_m(rd, ms2, rs1))
+_mn("mmovw.m.x", ["M", "G", "G"], lambda md, rs2, rs1: enc_mmovw_m_x(md, rs2, rs1))
+_mn("mdupw.m.x", ["M", "G"], lambda md, rs2: enc_mdupw(md, rs2))
+for _n, _f4 in SLIDE_F4:                                                # op md, ms1, imm3
+    _mn(_n, ["M", "M", "I3"],
+        lambda md, ms1, i, f4=_f4: enc_raw(f4, 3, i & 7, 0, 0 if f4 in (5, 6) else 2, ms1, 0, 0 if f4 in (5, 6) else 2, md))
+
+
+def _operand(kind, text):
+    t = text.strip()
+    if kind == "M":
+        return RNAME.index(t) if t in RNAME else int(t, 0)
+    if kind == "G":
+        if t.startswith("(") and t.endswith(")"):
+            t = t[1:-1].strip()
+        if t == "fp":
+            return 8
+        if t in GPR_ABI:
+            return GPR_ABI.index(t)
+        if t[0] == "x" and t[1:].isdigit() and int(t[1:]) < 32:
+            return int(t[1:])
+        raise ValueError("GPR khong hop le: %r" % text)
+    return int(t, 0)
+
+
+def assemble(line):
+    """'madd.w.mm acc0, acc1, acc2' -> word 32 bit (cung ma hoa voi macro trong matrix_insn.inc)."""
+    line = line.split("#", 1)[0].strip()
+    name, _, rest = line.partition(" ")
+    kinds, fn = MNEMONICS[name]
+    ops = [o for o in rest.split(",")] if rest.strip() else []
+    if len(ops) != len(kinds):
+        raise ValueError("%s can %d toan hanh: %r" % (name, len(kinds), line))
+    return fn(*[_operand(k, o) for k, o in zip(kinds, ops)])
 
 
 # =============================================================================
@@ -284,8 +362,11 @@ class Op:
     """word: ma lenh 32 bit; asm: chu thich; fx(state, x) -> None hoac (gia tri, care) cho GPR rd;
     rd: GPR nhan ket qua (None = khong doc ket qua GPR)."""
 
-    def __init__(self, word, asm, fx=None, rd=None):
+    def __init__(self, word, asm, fx=None, rd=None, mn=None):
         self.word, self.asm, self.fx, self.rd = word, asm, fx, rd
+        self.mn = mn                         # dang mnemonic day du (None: encoding khong co ten lenh -> .word)
+        if mn is not None:
+            assert assemble(mn) == word, "mnemonic %r khong khop ma hoa 0x%08x" % (mn, word)
 
 
 CFG_F4 = {"msettilek": (1, "k"), "msettilem": (2, "m"), "msettilen": (3, "n"),
@@ -301,19 +382,19 @@ def op_cfg(name, v=0):
         if attr:
             setattr(s, attr, x[X_RS1] if use_rs1 else v)
     if use_rs1:
-        return Op(enc_cfg_rs1(f4, X_RS1), "%s t0" % name, fx)
+        return Op(enc_cfg_rs1(f4, X_RS1), "%s t0" % name, fx, mn="%s t0" % name)
     if attr is None:
-        return Op(enc_cfg_imm(0, 0), "mrelease", fx)
-    return Op(enc_cfg_imm(f4, v), "%s %d" % (name, v), fx)
+        return Op(enc_cfg_imm(0, 0), "mrelease", fx, mn="mrelease")
+    return Op(enc_cfg_imm(f4, v), "%s %d" % (name, v), fx, mn="%s %d" % (name, v))
 
 
 def op_tile(m, n, k):
     """3 lenh msettile{m,n,k}i (dung de cau hinh trong case)."""
     def fx(s, x):
         s.m, s.n, s.k = m, n, k
-    return [Op(tile_words(m, n, k)[0], "msettilemi %d" % m),
-            Op(tile_words(m, n, k)[1], "msettileni %d" % n),
-            Op(tile_words(m, n, k)[2], "msettileki %d" % k, fx)]
+    return [Op(tile_words(m, n, k)[0], "msettilemi %d" % m, mn="msettilemi %d" % m),
+            Op(tile_words(m, n, k)[1], "msettileni %d" % n, mn="msettileni %d" % n),
+            Op(tile_words(m, n, k)[2], "msettileki %d" % k, fx, mn="msettileki %d" % k)]
 
 
 def op_ls(name, reg, ds=None):
@@ -324,29 +405,30 @@ def op_ls(name, reg, ds=None):
     word = enc_ls(f4, st, X_RS2, X_RS1, dsv, reg)
     asm = "%s %s, (t0), t1%s" % (name, RNAME[reg], "" if ds is None else " [d_size=%d]" % ds)
     if ds is not None and ds != (0 if esz == 1 else 2):
-        return Op(word, asm)                              # encoding khong ho tro: khong doi trang thai
+        return Op(word, asm)                              # encoding khong ho tro: khong doi trang thai (khong co ten lenh)
 
     def fx(s, x):
         if st:
             s.store(f4, esz, reg, x[X_RS1], x[X_RS2])
         else:
             s.load(f4, esz, reg, x[X_RS1], x[X_RS2])
-    return Op(word, asm, fx)
+    return Op(word, asm, fx, mn="%s %s, (t0), t1" % (name, RNAME[reg]))
 
 
 def op_ew(name, f4, uop, ctrl, md, ms2, ms1):
     asm = "%s %s, %s, %s" % (name, RNAME[md], RNAME[ms2], RNAME[ms1]) + ("" if ctrl == 7 else "[%d]" % ctrl)
-    return Op(enc_ew(f4, uop, ctrl, ms2, ms1, md), asm, lambda s, x: s.ew(f4, uop, ctrl, md, ms1, ms2))
+    mn = "%s %s, %s, %s" % (name, RNAME[md], RNAME[ms2], RNAME[ms1]) + ("" if ctrl == 7 else ", %d" % ctrl)
+    return Op(enc_ew(f4, uop, ctrl, ms2, ms1, md), asm, lambda s, x: s.ew(f4, uop, ctrl, md, ms1, ms2), mn=mn)
 
 
 def op_mmac(name, variant, md, ms2, ms1):
-    return Op(enc_mma(1, variant, ms2, 0, ms1, 2, md), "%s %s, %s, %s" % (name, RNAME[md], RNAME[ms2], RNAME[ms1]),
-              lambda s, x: s.mac_int(variant, md, ms1, ms2))
+    asm = "%s %s, %s, %s" % (name, RNAME[md], RNAME[ms2], RNAME[ms1])
+    return Op(enc_mma(1, variant, ms2, 0, ms1, 2, md), asm, lambda s, x: s.mac_int(variant, md, ms1, ms2), mn=asm)
 
 
 def op_mfmacc(md, ms2, ms1):
-    return Op(enc_mma(0, 0, ms2, 2, ms1, 2, md), "mfmacc.s %s, %s, %s" % (RNAME[md], RNAME[ms2], RNAME[ms1]),
-              lambda s, x: s.mac_fp(md, ms1, ms2))
+    asm = "mfmacc.s %s, %s, %s" % (RNAME[md], RNAME[ms2], RNAME[ms1])
+    return Op(enc_mma(0, 0, ms2, 2, ms1, 2, md), asm, lambda s, x: s.mac_fp(md, ms1, ms2), mn=asm)
 
 
 def op_raw(word, asm):
@@ -357,34 +439,38 @@ def op_raw(word, asm):
 def op_mzero(md):
     def fx(s, x):
         s.set_reg(md, [0] * 16)
-    return Op(enc_raw(0, 3, 0, 0, 0, 0, 0, 0, md), "mzero %s" % RNAME[md], fx)
+    return Op(enc_raw(0, 3, 0, 0, 0, 0, 0, 0, md), "mzero %s" % RNAME[md], fx, mn="mzero %s" % RNAME[md])
 
 
 def op_mmov(md, ms1):
     def fx(s, x):
         v, c = s.snap(ms1)
         s.rf[md], s.care[md] = v, c
-    return Op(enc_raw(1, 3, 0, 0, 0, ms1, 0, 0, md), "mmov.mm %s, %s" % (RNAME[md], RNAME[ms1]), fx)
+    asm = "mmov.mm %s, %s" % (RNAME[md], RNAME[ms1])
+    return Op(enc_raw(1, 3, 0, 0, 0, ms1, 0, 0, md), asm, fx, mn=asm)
 
 
 def op_mmovw_x_m(rd, ms2):
     def fx(s, x):
         e = x[X_RS1] & 15
         return s.rf[ms2][e // 4][e % 4], s.care[ms2][e // 4][e % 4]
-    return Op(enc_mmovw_x_m(rd, ms2, X_RS1), "mmovw.x.m x%d, %s, t0" % (rd, RNAME[ms2]), fx, rd=rd if rd else None)
+    asm = "mmovw.x.m x%d, %s, t0" % (rd, RNAME[ms2])
+    return Op(enc_mmovw_x_m(rd, ms2, X_RS1), asm, fx, rd=rd if rd else None, mn=asm)
 
 
 def op_mmovw_m_x(md):
     def fx(s, x):
         e = x[X_RS1] & 15
         s.rf[md][e // 4][e % 4], s.care[md][e // 4][e % 4] = x[X_RS2], M32
-    return Op(enc_mmovw_m_x(md, X_RS2, X_RS1), "mmovw.m.x %s, t1, t0" % RNAME[md], fx)
+    asm = "mmovw.m.x %s, t1, t0" % RNAME[md]
+    return Op(enc_mmovw_m_x(md, X_RS2, X_RS1), asm, fx, mn=asm)
 
 
 def op_mdupw(md):
     def fx(s, x):
         s.set_reg(md, [x[X_RS2]] * 16)
-    return Op(enc_mdupw(md, X_RS2), "mdupw.m.x %s, t1" % RNAME[md], fx)
+    asm = "mdupw.m.x %s, t1" % RNAME[md]
+    return Op(enc_mdupw(md, X_RS2), asm, fx, mn=asm)
 
 
 def op_slide(name, f4, md, ms1, imm, legal=True):
@@ -393,7 +479,7 @@ def op_slide(name, f4, md, ms1, imm, legal=True):
     asm = "%s %s, %s, %d" % (name, RNAME[md], RNAME[ms1], imm)
     if not legal:
         return op_raw(word, asm)
-    return Op(word, asm, lambda s, x: s.slide(f4, md, ms1, imm))
+    return Op(word, asm, lambda s, x: s.slide(f4, md, ms1, imm), mn=asm)
 
 
 # =============================================================================
@@ -412,6 +498,11 @@ class Addr:
 
     def v(self):
         return (SRC_V if self.region == "src" else OUT_V) + self.off
+
+
+def acomment(text):
+    """Chu thich dat TRONG chuoi asm (de song sot qua gcc -S, khac chu thich C): bo ky tu dac biet cua C / asm."""
+    return "".join(ch if ch not in '"\\%\n' else " " for ch in text)
 
 
 def cval(x):
@@ -474,17 +565,21 @@ class Case:
         st = self.t.st
         x = {X_RS1: gval(rs1), X_RS2: gval(rs2)}
         res = op.fx(st, x) if op.fx else None
-        cm = "  /* %s%s */" % (op.asm, (" - " + note) if note else "")
+        cm = acomment("%s%s" % (op.asm, (" - " + note) if note else ""))
+        if op.mn is not None:               # lenh co ten: viet mnemonic (macro trong matrix_insn.inc); chu thich chi khi them gi do
+            insn = op.mn + ("" if cm == acomment(op.mn) else "  # " + cm)
+        else:                               # encoding khong co ten lenh (bi tu choi): giu .word
+            insn = ".word 0x%08x  # %s" % (op.word, cm)
         if op.rd is None:
             self.C('{ register uint32_t a_ asm("t0") = %s; register uint32_t b_ asm("t1") = %s;' % (cval(rs1), cval(rs2)))
-            self.C('  __asm__ volatile(".word 0x%08x" :: "r"(a_), "r"(b_) : "memory"); }%s' % (op.word, cm))
+            self.C('  __asm__ volatile("%s" :: "r"(a_), "r"(b_) : "memory"); }' % insn)
         else:
             idx = self.t.alloc(1)
             self.C('{ register uint32_t a_ asm("t0") = %s; register uint32_t b_ asm("t1") = %s; uint32_t r_;'
                    % (cval(rs1), cval(rs2)))
-            self.C('  __asm__ volatile(".word 0x%08x\\n\\tmv %%0, x%d" : "=r"(r_) : "r"(a_), "r"(b_) : "x%d", "memory");'
-                   % (op.word, op.rd, op.rd))
-            self.C('  ct_out[%d] = r_; }%s' % (idx, cm))
+            self.C('  __asm__ volatile("%s\\n\\tmv %%0, x%d" : "=r"(r_) : "r"(a_), "r"(b_) : "x%d", "memory");'
+                   % (insn, op.rd, op.rd))
+            self.C('  ct_out[%d] = r_; }' % idx)
             v, c = res
             self.checks.append((idx, v, c, "x%d (GPR ket qua)" % op.rd))
 
@@ -553,6 +648,7 @@ class CTest:
               " * FILE SINH TU DONG boi tools/gen_ctests.py - sua o generator.",
               " * ============================================================================= */",
               '#include "ctest.h"', "",
+              '__asm__(".include \\"matrix_insn.inc\\"");          /* macro lenh ma tran (sw/matrix/asm/matrix_insn.inc) */',
               "uint32_t ct_out[%d] __attribute__((aligned(16)));" % self.nout]
         if self.src is not None:
             L.append("static const uint32_t ct_src[%d] __attribute__((aligned(16))) = {" % len(self.src))
@@ -565,6 +661,7 @@ class CTest:
         L += ["", "int main(void)", "{"]
         for n, c in enumerate(self.cases, 1):
             L.append("    /* ---- CASE %s [%s] %s ---- */" % (c.id, c.kind, c.desc))
+            L.append('    __asm__ volatile("# ---- CASE %s [%s]");' % (c.id, c.kind))    # dau moc case, song sot qua gcc -S
             L += ["    " + s for s in c.code]
             L.append("    ct_out[0] = %d;" % n)
             L.append("")
@@ -607,27 +704,31 @@ void ct_fill(uint32_t *dst, uint32_t v, int n);    /* dst[0..n-1] = v */
 #endif
 """
     t = tile_words(4, 4, 4)
+    tl = ["msettilemi 4", "msettileni 4", "msettileki 4"]
+    assert [assemble(x) for x in tl] == t
     c = ['/* ctest.c - runtime dung chung cho test C. FILE SINH TU DONG boi tools/gen_ctests.py. */',
          '#include "ctest.h"', '',
+         '__asm__(".include \\"matrix_insn.inc\\"");          /* macro lenh ma tran (sw/matrix/asm/matrix_insn.inc) */', '',
          'void ct_tile444(void)', '{',
-         '    __asm__ volatile(".word 0x%08x\\n\\t.word 0x%08x\\n\\t.word 0x%08x" ::: "memory");'
-         '  /* msettilemi 4, msettileni 4, msettileki 4 */' % tuple(t), '}', '',
+         '    __asm__ volatile("%s" ::: "memory");' % "\\n\\t".join(tl), '}', '',
          'void ct_set(int reg, const uint32_t *src)', '{',
          '    ct_tile444();                       /* goi ham truoc khi gan t0/t1 (ham co the ghi de) */',
          '    register uint32_t a_ asm("t0") = (uint32_t)src;',
          '    register uint32_t b_ asm("t1") = 16;',
          '    switch (reg) {']
     for r in range(8):
-        c.append('    case %d: __asm__ volatile(".word 0x%08x" :: "r"(a_), "r"(b_) : "memory"); break;  /* %s %s, (t0), t1 */'
-                 % (r, ld_word(r), "mlce32" if r >= 4 else "mlae32", RNAME[r]))
+        mn = "%s %s, (t0), t1" % ("mlce32" if r >= 4 else "mlae32", RNAME[r])
+        assert assemble(mn) == ld_word(r)
+        c.append('    case %d: __asm__ volatile("%s" :: "r"(a_), "r"(b_) : "memory"); break;' % (r, mn))
     c += ['    default: break;', '    }', '}', '',
           'void ct_dump(uint32_t *dst)', '{',
           '    ct_tile444();',
           '    register uint32_t b_ asm("t1") = 16;']
     for r in range(8):
         c.append('    { register uint32_t a_ asm("t0") = (uint32_t)(dst + %d);' % (16 * r))
-        c.append('      __asm__ volatile(".word 0x%08x" :: "r"(a_), "r"(b_) : "memory"); }  /* %s %s, (t0), t1 */'
-                 % (st_word(r), "msce32" if r >= 4 else "msae32", RNAME[r]))
+        mn = "%s %s, (t0), t1" % ("msce32" if r >= 4 else "msae32", RNAME[r])
+        assert assemble(mn) == st_word(r)
+        c.append('      __asm__ volatile("%s" :: "r"(a_), "r"(b_) : "memory"); }' % mn)
     c += ['}', '',
           'void ct_fill(uint32_t *dst, uint32_t v, int n)', '{',
           '    for (int i = 0; i < n; i++)',

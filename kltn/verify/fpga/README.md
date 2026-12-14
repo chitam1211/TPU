@@ -7,8 +7,8 @@ Bảy scenario chạy trên board Kria với bitstream `rv32if_xif_soc` (repo `C
 | Scenario | Nội dung | Tương ứng testbench SV | Số test |
 |---|---|---|---|
 | `soc_infra` | Phần quanh SoC: thanh ghi AXI4-Lite, BRAM qua AXI BRAM Controller, 2 cổng BRAM, IRQ, watchdog, clock | `tools/gen_board.py` (kỳ vọng theo mô tả thanh ghi của `rv32if_xif_soc.v`) | 5 test |
-| `matrix_insn` | Từng lệnh ma trận (normal + edge) | `Verify/matrix/sv/<lệnh>/tb_*.sv` (qua test C `Verify/matrix/ctest/tests/<lệnh>/test.c`) | 58 lệnh, 582 case |
-| `rv32if_insn` | Từng lệnh RV32I / RV32F của CPU (kết quả + `fflags`, 5 chế độ làm tròn tĩnh + `dyn`) | `Verify/rv32if/ctest/tests/<lệnh>/test.c` (sinh bởi `gen_rv32if_ctests.py`, golden `fp32_ref.py`) | 64 test (37 RV32I, 26 RV32F, `fcsr`), 388 case, 51 147 điểm |
+| `matrix_insn` | Từng lệnh ma trận (normal + edge) | `Verify/matrix/sv/<lệnh>/tb_*.sv` (qua test C `Verify/matrix/ctest/tests/<lệnh>/test.c`, build từ `test.s` = `gcc -S`) | 58 lệnh, 582 case |
+| `rv32if_insn` | Từng lệnh RV32I / RV32F của CPU (kết quả + `fflags`, 5 chế độ làm tròn tĩnh + `dyn`) | `Verify/rv32if/ctest/tests/<lệnh>/test.c`, build từ `test.s` = `gcc -S` (sinh bởi `gen_rv32if_ctests.py`, golden `fp32_ref.py`) | 64 test (37 RV32I, 26 RV32F, `fcsr`), 388 case, 51 147 điểm |
 | `xif` | Giao diện CV-X-IF giữa CPU và core ma trận: issue / nhận – từ chối, register (rs1 / rs2), result (ghi GPR), memory, flush sau nhánh | `tools/gen_xif.py` (golden ISS + quy tắc nhận / từ chối chép từ `matrix_dispatch.sv`; trong mô phỏng thêm `kltn/tb/xif/xif_checker.sv`) | 6 chương trình, 2618 điểm |
 | `system` | Hệ thống RV32IF + core ma trận nối qua CV-X-IF | `Verify/system/tb_system/tb_system.sv`, `Verify/system/tb_top/tb_top.sv` T05–T10, `t11_fpu_matrix` (FPU ↔ core ma trận) | 8 chương trình |
 | `gemm_speedup` | Nhân ma trận: RV32IF có core ma trận vs không có | `Verify/system/bench` (10 bài `kltn/sw/matrix`) | 10 bài × 2 bản |
@@ -183,17 +183,17 @@ Trên board, `wmem` là lệnh ghi 8 / 16 bit thật của A53; trên block desi
 
 ### `matrix_insn` — từng lệnh ma trận
 
-Dùng lại 58 chương trình C của `Verify/matrix/ctest` (dữ liệu, thứ tự case, lệnh, golden `ctgen.MxState`
+Dùng lại 58 chương trình C của `Verify/matrix/ctest` (dịch sẵn ra `test.s`; gói board chỉ assemble + link) (dữ liệu, thứ tự case, lệnh, golden `ctgen.MxState`
 giống testbench SV). Mỗi case: nạp thanh ghi bằng `mlae32` / `mlce32`, đặt tile, chạy đúng lệnh cần
-kiểm tra (`.word`), rồi ghi 8 thanh ghi / GPR / vùng nhớ ra `ct_out[]`. PS đọc `ct_out` trong DMEM.
+kiểm tra (mnemonic, vd. `madd.w.mm acc0, acc1, acc2`, macro trong `kltn/sw/matrix/asm/matrix_insn.inc`), rồi ghi 8 thanh ghi / GPR / vùng nhớ ra `ct_out[]`. PS đọc `ct_out` trong DMEM.
 
 Chu kỳ trong báo cáo là của **lệnh được kiểm tra** trong từng case. Script ánh xạ PC của trace về
-dòng `.word` trong `test.c`. Các lệnh phụ (`msettile*i` của `c.tile()`, `ct_set` / `ct_dump`) bị loại.
+dòng lệnh ma trận (mnemonic, hoặc `.word` cho encoding không có tên lệnh; nhãn lệnh là chú thích sau dấu `#` nếu có) trong `test.s`. Các lệnh phụ (`msettile*i` của `c.tile()`, `ct_set` / `ct_dump`) bị loại.
 Các ghi chú khác với testbench SV (rd của `mmovw.x.m`, vùng nhớ 2 KB / case, ...) ghi trong `Verify/matrix/ctest/README.md`.
 
 ### `rv32if_insn` — từng lệnh RV32I / RV32F
 
-Dùng 64 chương trình C của `Verify/rv32if/ctest/tests` (bạn cùng nhóm viết, xem `Verify/rv32if/README.md`), biên dịch
+Dùng 64 chương trình C của `Verify/rv32if/ctest/tests` (dịch sẵn ra `test.s`) (bạn cùng nhóm viết, xem `Verify/rv32if/README.md`), biên dịch
 với cùng `start.S` / `link.ld` của `Verify/matrix/ctest/runtime`. Mỗi case chạy lệnh cần kiểm tra trên nhiều bộ giá trị
 (giá trị biên, ngẫu nhiên, rd = rs1, rd = x0, phụ thuộc liên tiếp; lệnh FP: 5 rm tĩnh + `dyn`, ghi cả `fflags`), ghi kết
 quả ra `ct_out[]`; PS đọc `ct_out` trong DMEM và so từng word. Thêm case `MDONE`: `MDONE_CNT` phải bằng 0 (chương trình
@@ -310,8 +310,10 @@ theo tỉ lệ các nhóm ở bảng trên).
 ### `gemm_speedup` — có / không có core ma trận
 
 10 bài GEMM của `bench/run_bench.py` (int8 và fp32, 4×4×4 → 10×10×10, 8×8×33), mỗi bài 2 chương trình:
-- **có core ma trận**: `kltn/sw/matrix/matmul.c`, chạy lệnh ma trận qua CV-X-IF.
-- **không có**: `matmul_scalar.c`, chỉ lệnh RV32IF. Int8 nhân bằng `__mulsi3` vì core không có extension M; fp32 dùng một `fmadd.s` cho mỗi tích. Bản này kiểm thêm `MDONE_CNT = 0`.
+- **có core ma trận**: `kltn/sw/matrix/asm/matmul_matrix.S`, asm viết tay (khung vòng lặp theo asm của bản scalar), chạy lệnh ma trận qua CV-X-IF.
+- **không có**: `kltn/sw/matrix/asm/matmul_scalar.s`, chỉ lệnh RV32IF; file này sinh bằng `riscv64-unknown-elf-gcc -S` từ `matmul_scalar.c` và giữ lại làm nguồn (lệnh sinh nằm ở đầu file). Int8 nhân bằng `__mulsi3` (bản sao libgcc trong `asm/mulsi3.S`) vì core không có extension M; fp32 dùng một `fmadd.s` cho mỗi tích. Bản này kiểm thêm `MDONE_CNT = 0`.
+
+Cả hai bản build từ asm (không dịch lại C), nên số chu kỳ không đổi theo phiên bản gcc. Chỉ `main` và mảng dữ liệu (`case.c`) vẫn là C, dùng chung cho hai bản.
 
 Kết quả C của cả hai bản được so từng bit. RV32IF một mình (không có core ma trận) đạt Fmax cao hơn, nên so
 **thời gian thực thi, mỗi hệ ở Fmax của mình**, không so số chu kỳ ở cùng clock:

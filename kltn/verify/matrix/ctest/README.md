@@ -1,6 +1,7 @@
-# Verify/matrix/ctest — test C cho từng lệnh ma trận trên SoC RV32IF – CV-X-IF – Matrix
+# Verify/matrix/ctest — test C (dịch sẵn ra asm) cho từng lệnh ma trận trên SoC RV32IF – CV-X-IF – Matrix
 
-Mỗi lệnh có 1 chương trình C chạy trên SoC `rv32if_xif_soc` của nhánh `SoC` trong repo
+Mỗi lệnh có 1 chương trình C (`test.c`, lệnh ma trận viết bằng tên lệnh, vd. `madd.w.mm acc0, acc1, acc2`, trong inline asm) được dịch sẵn ra asm `test.s` bằng
+`riscv64-unknown-elf-gcc -S`; test.s được commit và là nguồn build (chỉ assemble + link, không dịch C lúc build). Chạy trên SoC `rv32if_xif_soc` của nhánh `SoC` trong repo
 (`C:\D\EA+\github\kltn\rtl\core_matrix_xif\`): CPU RV32IF (`core_if_xif`, XIF = 1) → CV-X-IF →
 core ma trận (`matrix_xif_coproc` = `matrix_xif_adapter` + `matrix_core_v2` của `matrix_if_xif`),
 thanh ghi AXI4-Lite, IMEM 16 KB + DMEM 64 KB. Các case normal / edge giống testbench SV của lệnh đó
@@ -20,13 +21,14 @@ Test RV32I / RV32F (CPU) không nằm ở đây: thuộc `Verify/rv32if/`.
 | Đường dẫn | Nội dung |
 |---|---|
 | `tools/gen_ctests.py` | định nghĩa case của 58 lệnh, sinh `tests/<lệnh>/test.c` + `expect.json` và `runtime/ctest.{h,c}` |
+| `tools/gen_asm.py` | dịch `test.c` / `ctest.c` ra `test.s` / `ctest.s` bằng `gcc -S` (dòng đầu file ghi lệnh đã dùng); chạy lại sau mỗi lần sinh test.c |
 | `tools/ctgen.py` | encoder lệnh, **golden model ma trận** (cùng ngữ nghĩa `Verify/matrix/sv/common/tb_matrix_pkg.sv`, `Verify/system/tb_system/matrix_iss.svh`), sinh code C |
 | `tools/fp32_ref.py` | golden FP32 chính xác cho lệnh ma trận FP (bản sao `kltn/scripts/fp32_ref.py` của repo); `Verify/fpga` cũng dùng |
 | `tools/run_ctests.py` | biên dịch (RISC-V GCC) + mô phỏng SoC (Icarus) + so sánh + log + `results.json` + ghi Excel |
 | `tools/update_excel.py` | ghi `results.json` vào `Documents/instruction_lists.xlsx` |
-| `runtime/` | `start.S`, `link.ld` (bản đồ bộ nhớ SoC), `ctest.h`, `ctest.c` (sinh tự động) |
+| `runtime/` | `start.S`, `link.ld` (bản đồ bộ nhớ SoC), `ctest.h`, `ctest.c` (sinh tự động), `ctest.s` (`gcc -S` của ctest.c, nguồn build) |
 | `tb/tb_ctest_soc.sv` | testbench: `rv32if_xif_soc` + 2 `bram_tdp_model` (thay BRAM IP), đóng vai PS qua AXI4-Lite |
-| `tests/<lệnh>/` | `test.c`, `expect.json` (sinh tự động); sau khi chạy: `<lệnh>.log` |
+| `tests/<lệnh>/` | `test.c` (nguồn), `test.s` (`gcc -S`, nguồn build), `expect.json` (sinh tự động); sau khi chạy: `<lệnh>.log` |
 | `build/<lệnh>/` | `prog.elf`, `image.hex`, `prog.dis` (+ `sim.log` sau khi chạy) |
 
 RTL không copy về đây: `run_ctests.py` lấy trực tiếp từ repo (phải checkout nhánh `SoC`), cùng danh
@@ -50,7 +52,7 @@ Cùng 1 file `image.hex` (1 word / dòng từ địa chỉ 0) nạp vào IMEM (c
 1. `start.S`: đặt stack, xóa `.bss`, gọi `main`, ghi 1 vào TOHOST, rồi `jal x0,0` → `halt_detect` của
    SoC báo halted → IRQ done.
 2. Mỗi case: nạp thanh ghi ma trận bằng `mlae32` / `mlce32` (tile 4x4x4) từ mảng hằng, cấu hình tile
-   (`msettile*i`), chạy **đúng lệnh cần kiểm tra** (`.word`, rs1 = t0, rs2 = t1), rồi ghi ra `ct_out[]`:
+   (`msettile*i`), chạy **đúng lệnh cần kiểm tra** (mnemonic, rs1 = t0, rs2 = t1), rồi ghi ra `ct_out[]`:
    8 thanh ghi ma trận (`msae32` / `msce32`), GPR kết quả (`mmovw.x.m`), vùng nhớ đích (store, probe).
    `ct_out[0]` = số case đã chạy xong.
 3. Testbench làm như PS: `CTRL = 0`, `IRQ_EN = 3`, `MAX_CYCLES`, `CTRL = 1`, chờ `irq`, đọc `STATUS`,
@@ -76,7 +78,7 @@ Khác testbench SV (do chạy trên CPU):
 ## Chạy
 
 Yêu cầu: repo `C:\D\EA+\github` ở nhánh `SoC`; RISC-V GCC trong WSL (`gcc-riscv64-unknown-elf`, đã
-cài); Icarus Verilog 12 (`C:\msys64\ucrt64\bin`); Python có `openpyxl` (Python Windows đã có) để ghi Excel.
+cài; dùng để `gcc -S` ở bước gen_asm.py, còn lúc build chỉ làm assembler + linker); Icarus Verilog 12 (`C:\msys64\ucrt64\bin`); Python có `openpyxl` (Python Windows đã có) để ghi Excel.
 
 ```powershell
 cd C:\D\EA+\KLTN
@@ -111,6 +113,30 @@ script báo lỗi và dừng (không tạo file khác); đóng file rồi chạy
 
 ```powershell
 python Verify\matrix\ctest\tools\gen_ctests.py              # GHI ĐÈ tests/*/test.c, expect.json, runtime/ctest.{h,c}
+python Verify\matrix\ctest\tools\gen_asm.py                # gcc -S: test.c -> test.s (+ ctest.s, và 64 test của rv32if); chạy sau gen_ctests.py
 python Verify\matrix\ctest\tools\gen_ctests.py mmacc.w.b    # 1 lệnh
 ```
 Dữ liệu ngẫu nhiên có seed cố định theo tên lệnh nên sinh lại cho cùng kết quả.
+
+## Lệnh ma trận viết bằng tên lệnh (`matrix_insn.inc`)
+
+gcc không biết lệnh ma trận, nên trong `test.c` / `ctest.c` (và `kltn/sw/matrix/asm/matmul_matrix.S` của GEMM) lệnh viết bằng
+**macro GNU as** trong `kltn/sw/matrix/asm/matrix_insn.inc`, mỗi macro sinh đúng 1 `.word`:
+
+```
+__asm__(".include \"matrix_insn.inc\"");     /* đầu test.c, ctest.c; trong file .S / .s: .include "matrix_insn.inc" */
+madd.w.mm acc0, acc1, acc2    mlae32 tr0, (t0), t1    msettilemi 4    mmovw.x.m a0, acc1, t0    mmacc.w.b acc0, tr1, tr0
+```
+
+Mã hóa chỉ có **một nguồn**: các hàm `enc_*` và bảng `MNEMONICS` (58 lệnh) trong `tools/ctgen.py`. `matrix_insn.inc` do
+`tools/gen_matrix_inc.py` sinh ra từ bảng đó (không chứa bit nào viết tay). Encoding bị DUT từ chối (không có tên lệnh: d_size sai,
+mzero2r, mdupb, int4, ...) vẫn là `.word 0x... # nhãn`. Khi build gcc cần `-I kltn/sw/matrix/asm` (run_ctests.py, build_fpga.py, run_bench.py đã có).
+
+| Lệnh | Việc |
+|---|---|
+| `python tools/gen_matrix_inc.py` | sinh lại `matrix_insn.inc` (sau khi sửa `ctgen.py`); `--check` chỉ kiểm tra file khớp bảng |
+| `python tools/test_matrix_inc.py` | hợp dịch **từng macro** với mọi tổ hợp thanh ghi ma trận / GPR (4 cách viết) / imm (~74 000 tổ hợp), so với hàm mã hóa Python: phải khớp 100%; kiểm toán hạng sai bị assembler từ chối |
+| `python tools/test_matrix_h.py` | các macro C trong `sw/matrix/matrix.h`, `matrix_ops.h` (`.insn`, chưa đổi sang mnemonic) phải ra cùng word với mnemonic tương ứng |
+
+Sau khi đổi `ctgen.py`: `gen_matrix_inc.py` → `gen_ctests.py` → `gen_asm.py` (test.s) → build. Image của 58 test + 10 bài GEMM
+(matrix) khi đổi từ `.word` / `.insn` sang mnemonic **giống hệt từng byte** (đã so `image.hex`).

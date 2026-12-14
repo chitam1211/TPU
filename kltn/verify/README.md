@@ -11,11 +11,11 @@ Verify/
 │
 ├── matrix/                 # CORE MA TRẬN: test từng lệnh (scenario matrix_insn)
 │   ├── sv/                 #   58 testbench SV, DUT = IP matrix_core_v2 (+ common/, tools/, rvme/)
-│   └── ctest/              #   58 test C, chạy từng lệnh qua CPU trên SoC RV32IF + CV-X-IF
+│   └── ctest/              #   58 test C (dịch sẵn ra asm bằng gcc -S), chạy từng lệnh qua CPU trên SoC RV32IF + CV-X-IF
 │
 ├── rv32if/                 # CPU RV32IF: test từng lệnh RV32I / RV32F (scenario rv32if_insn) - bạn cùng nhóm viết
 │   ├── sv/
-│   └── ctest/              #   64 test C (37 RV32I, 26 RV32F, fcsr), từ nhánh fpga-architecture b0795eb
+│   └── ctest/              #   64 test C (dịch sẵn ra asm bằng gcc -S) (37 RV32I, 26 RV32F, fcsr), từ nhánh fpga-architecture b0795eb
 │
 ├── system/                 # HỆ THỐNG RV32IF + core ma trận (scenario system, gemm_speedup)
 │   ├── tb_system/          #   chương trình 99 lệnh (cả 58 lệnh ma trận), lockstep với mini ISS
@@ -52,7 +52,7 @@ SmartConnect / AXI BRAM Controller / BMG / proc_sys_reset là IP thật): `pytho
 ```powershell
 cd C:\D\EA+\KLTN
 powershell -ExecutionPolicy Bypass -File Verify\run_verify.ps1          # testbench SV: matrix/sv + system/tb_* (~30 s)
-python Verify\matrix\ctest\tools\run_ctests.py --no-excel                # 58 test C lệnh ma trận trên SoC
+python Verify\matrix\ctest\tools\run_ctests.py --no-excel                # 58 test lệnh ma trận trên SoC (build từ test.s)
 python Verify\system\bench\run_bench.py --f-soc 121.0 --f-cpu 147.6      # GEMM có / không core ma trận
 python Verify\fpga\tools\build_fpga.py -j 6                              # gói board/ + sim_report.txt (~10 phút)
 ```
@@ -61,7 +61,7 @@ Thư mục `build/` trong mỗi phần là file sinh ra khi chạy; xóa đượ
 
 ## Quy ước khi thêm test
 
-- Test **một khối** đặt trong khối đó: `<khối>/sv/` cho testbench SystemVerilog, `<khối>/ctest/` cho chương trình C chạy trên SoC.
+- Test **một khối** đặt trong khối đó: `<khối>/sv/` cho testbench SystemVerilog, `<khối>/ctest/` cho chương trình C chạy trên SoC (dịch sẵn ra asm `test.s` bằng `gcc -S`, build chỉ assemble + link).
 - Test có **cả CPU lẫn core ma trận** đặt trong `system/`.
 - Thứ cần nạp xuống board đặt trong `fpga/` (sinh từ các phần trên bằng `fpga/tools/build_fpga.py`).
 - Script tìm nhau bằng đường dẫn tương đối theo cấu trúc trên (vd. `fpga` đọc `matrix/ctest` và `system/bench`). Đổi tên hoặc di chuyển thư mục thì phải sửa các script đó.

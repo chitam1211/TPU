@@ -2,10 +2,14 @@
 r"""Benchmark GEMM: core ma tran (CV-X-IF) so voi chi RV32IF, tren SoC rv32if_xif_soc.
 
 Cung kich ban voi 10 bai sw/matrix cua repo (kltn/scripts/run_matrix_sw.py: cung kich thuoc,
-cung du lieu - random.Random(1) theo thu tu CASES). Moi bai build 2 chuong trinh:
-  matrix : matmul_i8 / matmul_f32       (kltn/sw/matrix/matmul.c, dung lenh ma tran qua CV-X-IF)
-  scalar : matmul_i8_scalar / _f32_scalar (kltn/sw/matrix/matmul_scalar.c, chi lenh RV32IF:
-           int8 nhan bang __mulsi3 cua libgcc vi core khong co extension M; fp32 1 fmadd.s / tich)
+cung du lieu - random.Random(1) theo thu tu CASES). Moi bai build 2 chuong trinh, ca hai tu ASM
+(khong de gcc sinh ma cho ham tinh GEMM, nen so chu ky khong doi theo phien ban gcc):
+  matrix : matmul_i8 / matmul_f32       (kltn/sw/matrix/asm/matmul_matrix.S: asm VIET TAY, lenh ma tran
+           qua CV-X-IF, khung vong lap theo asm cua baseline scalar)
+  scalar : matmul_i8_scalar / _f32_scalar (kltn/sw/matrix/asm/matmul_scalar.s = `gcc -S` cua
+           matmul_scalar.c, giu lai lam nguon; chi lenh RV32IF: int8 nhan bang __mulsi3 - ban sao
+           libgcc trong asm/mulsi3.S - vi core khong co extension M; fp32 1 fmadd.s / tich)
+Chi ham main + mang du lieu (case.c, sinh boi make_case) van la C, dung chung cho ca 2 ban.
 Ca 2 chay tren cung SoC (tb/tb_ctest_soc.sv, BRAM WRITE_FIRST); chuong trinh scalar khong dung
 core ma tran nen so chu ky bang mot SoC chi co RV32IF (cung core, cung bo nho).
 CYCLES = thanh ghi CYCLES cua SoC (tu luc tha reset toi jal x0,0). Ket qua C duoc so tung bit:
@@ -44,7 +48,7 @@ CASES = {n: v for n, v in _ALL_CASES.items() if v[0] in ("i8", "f32")}
 
 SW = os.path.join(REPO, "sw", "matrix")
 BUILD = os.path.join(HERE, "build")
-# = kltn/scripts/run_matrix_bench.py (rv32if, ilp32f; libgcc cho __mulsi3)
+# = kltn/scripts/run_matrix_bench.py (rv32if, ilp32f); khong con -lgcc: __mulsi3 nam trong asm/mulsi3.S
 CFLAGS = ["-march=rv32if", "-mabi=ilp32f", "-O2", "-ffreestanding", "-nostdlib", "-nostartfiles",
           "-mno-relax", "-Wall", "-Wextra", "-Werror"]
 
@@ -81,19 +85,23 @@ def make(name, rng):
     assert rng2.getstate() == after or kind == "i8"
     func = "matmul_i8" if kind == "i8" else "matmul_f32"
     src_sc = src.replace(func + "(", func + "_scalar(")
-    return {"matrix": (src, expect_mx, "matmul.c"), "scalar": (src_sc, expect_sc, "matmul_scalar.c")}, (M, N, K)
+    return {"matrix": (src, expect_mx, "asm/matmul_matrix.S"), "scalar": (src_sc, expect_sc, "asm/matmul_scalar.s")}, (M, N, K)
 
 
 def build(tools, d, src, lib):
+    """lib: file asm cua ham GEMM, tinh tu sw/matrix (asm/matmul_matrix.S hoac asm/matmul_scalar.s)."""
     os.makedirs(d, exist_ok=True)
+    libs = [os.path.join(SW, lib)]
+    if lib.endswith("matmul_scalar.s"):
+        libs.append(os.path.join(SW, "asm", "mulsi3.S"))
     c = os.path.join(d, "case.c")
     with open(c, "w", newline="\n") as f:
         f.write(src)
     elf, binf, hexf = (os.path.join(d, n) for n in ("prog.elf", "prog.bin", "image.hex"))
     for p in (elf, binf):
         open(p, "a").close()
-    rc, log = tools.riscv("gcc", CFLAGS + ["-I", SW, "-T", os.path.join(SW, "link_bench.ld"),
-                                           os.path.join(SW, "start.S"), os.path.join(SW, lib), c, "-lgcc", "-o", elf])
+    rc, log = tools.riscv("gcc", CFLAGS + ["-I", SW, "-I", os.path.join(SW, "asm"), "-T", os.path.join(SW, "link_bench.ld"),
+                                           os.path.join(SW, "start.S")] + libs + [c, "-o", elf])
     if rc:
         sys.exit("bien dich loi %s:\n%s" % (d, log))
     rc, log = tools.riscv("objcopy", ["-O", "binary", elf, binf])

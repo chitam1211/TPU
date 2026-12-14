@@ -4,7 +4,7 @@ r"""Chay test C trong Verify/matrix/ctest/tests tren SoC rv32if_xif_soc (RV32IF 
   python Verify/matrix/ctest/tools/run_ctests.py                    # tat ca, cap nhat Excel
   python Verify/matrix/ctest/tools/run_ctests.py madd.w.mm fadd.s   # mot so test
   python Verify/matrix/ctest/tools/run_ctests.py --bram no_change   # cong BRAM NO_CHANGE (mac dinh WRITE_FIRST)
-  python Verify/matrix/ctest/tools/run_ctests.py --build-only       # chi bien dich C (khong mo phong, khong ghi Excel)
+  python Verify/matrix/ctest/tools/run_ctests.py --build-only       # chi assemble + link (khong mo phong, khong ghi Excel)
   python Verify/matrix/ctest/tools/run_ctests.py --no-excel
 
 RTL lay tu repo (mac dinh C:\D\EA+\github\kltn, phai o nhanh SoC; doi bang --repo), cung danh sach
@@ -13,7 +13,8 @@ rtl/matrix_if_xif, matrix_xif_adapter, matrix_xif_coproc, core_matrix_xif, halt_
 tb/soc_xif/bram_tdp_model.v.
 
 Cac buoc cho moi test:
-  1. riscv64-unknown-elf-gcc (-march=rv32if -mabi=ilp32) runtime/start.S + runtime/ctest.c + tests/<t>/test.c
+  1. riscv64-unknown-elf-gcc (-march=rv32if -mabi=ilp32) CHI ASSEMBLE + LINK runtime/start.S + runtime/ctest.s
+     + tests/<t>/test.s (test.s = `gcc -S` cua test.c, sinh bang tools/gen_asm.py va duoc commit; khong dich C o buoc nay)
      (runtime/link.ld: code 0x0, TOHOST 0x3FF0, du lieu 0x4000-0xDFFF, stack 0x10000)
      -> build/<t>/prog.elf, image.hex (1 word / dong, dung duoc cho soc_host.py --image), prog.dis;
      nm -> dia chi ct_out. Neu gcc khong co trong PATH (Windows), goi qua WSL.
@@ -46,6 +47,7 @@ _IN_REPO = os.path.dirname(os.path.dirname(os.path.dirname(ROOT)))              
 REPO = (_IN_REPO if os.path.isdir(os.path.join(_IN_REPO, "rtl", "core_matrix_xif"))
         else r"C:\D\EA+\github\kltn")
 DMEM_BYTES = 64 * 1024
+MX_INC = os.path.join(REPO, "sw", "matrix", "asm")      # matrix_insn.inc (macro lenh ma tran; gcc -I cho .include cua test.s)
 
 
 # ---------------------------------------------------------------- cong cu
@@ -87,8 +89,11 @@ def build_test(tools, name):
     binf = os.path.join(out, "prog.bin")
     hexf = os.path.join(out, "image.hex")
     # tham so -I / -T tach rieng de chuyen duong dan WSL dung
-    args = CFLAGS + ["-I", RT, "-T", os.path.join(RT, "link.ld"), os.path.join(RT, "start.S"),
-                     os.path.join(RT, "ctest.c"), os.path.join(src, "test.c"), "-o", elf]
+    for need in (os.path.join(RT, "ctest.s"), os.path.join(src, "test.s")):
+        if not os.path.exists(need):
+            return None, "thieu %s: chay tools/gen_asm.py (gcc -S) sau khi sinh test.c" % need
+    args = CFLAGS + ["-I", RT, "-I", MX_INC, "-T", os.path.join(RT, "link.ld"), os.path.join(RT, "start.S"),
+                     os.path.join(RT, "ctest.s"), os.path.join(src, "test.s"), "-o", elf]
     open(elf, "a").close()                       # de wsl_path nhan ra la duong dan
     rc, log = tools.riscv("gcc", args)
     if rc:
@@ -205,7 +210,7 @@ def main():
     ap.add_argument("--repo", default=REPO, help="thu muc kltn cua repo (nhanh SoC)")
     ap.add_argument("--bram", choices=["write_first", "no_change"], default="write_first",
                     help="che do cong BRAM (Block Memory Generator mac dinh WRITE_FIRST)")
-    ap.add_argument("--build-only", action="store_true", help="chi bien dich C, khong mo phong")
+    ap.add_argument("--build-only", action="store_true", help="chi assemble + link, khong mo phong")
     ap.add_argument("--no-excel", action="store_true")
     ap.add_argument("--excel", default=os.path.join(KLTN, "Documents", "instruction_lists.xlsx"))
     ap.add_argument("--max-cycles", type=int, default=3000000)
