@@ -1,8 +1,8 @@
-# matmul_scalar.s: baseline chi RV32IF, SINH bang gcc tu ../matmul_scalar.c va giu nguyen lam nguon:
-#   riscv64-unknown-elf-gcc -march=rv32if -mabi=ilp32f -O2 -ffreestanding -nostdlib -mno-relax -S matmul_scalar.c
-# (GCC 14.2.0+19). Khi build chi hop dich file nay (khong bien dich lai C), nen so chu ky khong doi theo
-# phien ban gcc. Muon doi baseline: sua matmul_scalar.c, sinh lai bang lenh tren, roi build lai bo test.
-	.file	"matmul_scalar.c"
+# matmul_gemm_scalar.s: SINH TU DONG tu ../matmul_gemm.c (mot file C cho ca hai ban), KHONG sua tay:
+#   cd kltn/sw/matrix && riscv64-unknown-elf-gcc -march=rv32if -mabi=ilp32f -O2 -ffreestanding -nostdlib -mno-relax -I . -S matmul_gemm.c -o asm/matmul_gemm_scalar.s
+# riscv64-unknown-elf-gcc (14.2.0+19) 14.2.0
+# Ban chi RV32IF (lenh RV32IF: int8 nhan bang __mulsi3 - asm/mulsi3.S; fp32 1 fmadd.s / tich).. Khi build chi hop dich file nay (khong bien dich lai C). Sinh lai: python asm/gen_gemm_asm.py
+	.file	"matmul_gemm.c"
 	.option nopic
 	.option norelax
 	.attribute arch, "rv32i2p1_f2p2_zicsr2p0"

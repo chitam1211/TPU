@@ -279,7 +279,7 @@ def b03_dualport():
                 "read": {"dmem": [[S.CHECK_LO, S.CHECK_WORDS], [S.GPR_DUMP, 64], [0xFFF0, 4]], "mreg": False},
                 "cases": cases, "info": ["mid1", "mid2"]})
     exp["end"] = {"check": True, "exit_code": 1}
-    return exp, {"imem": imem, "dmem": dmem}
+    return exp, {"imem": imem, "dmem": dmem, "imem_asm": p.asm}      # imem_asm: chi de xuat file .s / .lst cua goi board
 
 
 def b04_watchdog_irq():

@@ -120,7 +120,7 @@ Dữ liệu ngẫu nhiên có seed cố định theo tên lệnh nên sinh lại
 
 ## Lệnh ma trận viết bằng tên lệnh (`matrix_insn.inc`)
 
-gcc không biết lệnh ma trận, nên trong `test.c` / `ctest.c` (và `kltn/sw/matrix/asm/matmul_matrix.S` của GEMM) lệnh viết bằng
+gcc không biết lệnh ma trận, nên trong `test.c` / `ctest.c` (và `kltn/sw/matrix/matmul_gemm.c` / `matrix_mn.h` của GEMM) lệnh viết bằng
 **macro GNU as** trong `kltn/sw/matrix/asm/matrix_insn.inc`, mỗi macro sinh đúng 1 `.word`:
 
 ```

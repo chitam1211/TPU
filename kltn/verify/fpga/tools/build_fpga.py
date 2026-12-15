@@ -17,8 +17,8 @@ xif (giao dien CV-X-IF): tools/gen_xif.py (6 chuong trinh nham vao issue / regis
   flush cua bus), golden ISS + quy tac accept / reject cua matrix_dispatch.sv.
 system (he thong): tools/gen_system.py (tb_system + tb_top T05-T10 + t11), golden ISS Python.
 gemm_speedup (GEMM co / khong co core ma tran): 10 bai cua Verify/system/bench/run_bench.py
-  (kltn/sw/matrix/asm: matmul_matrix.S asm viet tay, lenh ma tran qua CV-X-IF / matmul_scalar.s = gcc -S
-  cua matmul_scalar.c, chi RV32IF; khong dich lai C luc build).
+  (MOT file C kltn/sw/matrix/matmul_gemm.c, macro GEMM_MATRIX chon ban; gcc -S ra asm/matmul_gemm_matrix.s
+  (lenh ma tran bang mnemonic, qua CV-X-IF) va asm/matmul_gemm_scalar.s (chi RV32IF); khong dich lai C luc build).
 random (ngau nhien theo nhom): tools/gen_random.py, --random-count chuong trinh (chia 7 nhom) x --random-len
   lenh ngau nhien, golden ISS.
 
@@ -55,6 +55,7 @@ import run_ctests as R      # noqa: E402
 import ctgen as MX          # noqa: E402  (bang mnemonic lenh ma tran: MX.MNEMONICS / MX.assemble)
 import fpga_check as C      # noqa: E402
 import gen_system as S2     # noqa: E402
+import pkg_readable as PR   # noqa: E402  (file doc duoc cua goi board: asm / prog.dis / .lst)
 
 REPO = R.REPO
 F_BOARD = 125.0             # pl_clk0 cua bitstream dang test (125 MHz: bitstream/780af18-125MHz-perfexplore; ban 100 MHz thi dat 100.0)
@@ -271,6 +272,14 @@ def label_matrix_insn(name, test_c, dis, trace):
     return insns, warn
 
 
+def write_annot_dis(out, dis):
+    """prog.dis co chu thich ten lenh ma tran (pkg_readable.annotate_dis) -> out/prog_annot.dis (chep vao goi thanh prog.dis)."""
+    p = os.path.join(out, "prog_annot.dis")
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write(PR.annotate_dis(dis))
+    return p
+
+
 def build_matrix_insn(tools, names):
     jobs = []
     for name in names:
@@ -281,6 +290,7 @@ def build_matrix_insn(tools, names):
                                                  os.path.join(CTEST, "tests", name, "test.s")],
                                     R.CFLAGS, os.path.join(rt, "link.ld"), [rt, R.MX_INC])
         ct = syms["ct_out"]
+        annot = write_annot_dis(out, dis)
         exp = {"name": name, "scenario": "matrix_insn", "title": exp0["group"], "syntax": exp0["syntax"],
                "source": "Verify/matrix/sv/%s/ (testbench SV) - Verify/matrix/ctest/tests/%s/test.c (test.s = gcc -S)" % (name, name),
                "files": {"image": "image.hex"}, "max_cycles": 3_000_000, "steps": None,
@@ -290,7 +300,9 @@ def build_matrix_insn(tools, names):
                           "checks": [["dmem", ct + 4 * i, v, m, lab] for i, v, m, lab in c["checks"]]}
                          for c in exp0["cases"]]}
         jobs.append({"scenario": "matrix_insn", "name": name, "exp": exp, "files": [("image", hexf)],
-                     "copy": {"image.hex": hexf}, "dest": os.path.join(BOARD, "matrix_insn", name),
+                     "copy": {"image.hex": hexf, "test.c": os.path.join(CTEST, "tests", name, "test.c"),
+                              "test.s": os.path.join(CTEST, "tests", name, "test.s"), "prog.dis": annot},
+                     "dest": os.path.join(BOARD, "matrix_insn", name),
                      "label": lambda tr, n=name, o=out: label_matrix_insn(
                          n, os.path.join(CTEST, "tests", n, "test.s"),
                          open(os.path.join(o, "prog.dis"), encoding="utf-8").read(), tr)})
@@ -309,6 +321,7 @@ def build_rv32if_insn(tools, names):
         hexf, dis, syms = compile_c(tools, out, [os.path.join(rt, "start.S"), os.path.join(RVTEST, "tests", name, "test.s")],
                                     R.CFLAGS, os.path.join(rt, "link.ld"), [rt])
         ct = syms["ct_out"]
+        annot = write_annot_dis(out, dis)
         cases = [{"id": c["id"], "kind": c["kind"], "desc": c["desc"],
                   "checks": [["dmem", ct + 4 * i, v, m, lab] for i, v, m, lab in c["checks"]]} for c in exp0["cases"]]
         cases.append({"id": "MDONE", "kind": "normal", "after_end": True,
@@ -321,7 +334,9 @@ def build_rv32if_insn(tools, names):
                "read": {"dmem": [[ct, exp0["out_words"]]], "mreg": False},
                "end": {"exit_code": 1}, "progress": {"addr": ct, "cases": len(exp0["cases"])}, "cases": cases}
         jobs.append({"scenario": "rv32if_insn", "name": name, "exp": exp, "files": [("image", hexf)],
-                     "copy": {"image.hex": hexf}, "dest": os.path.join(BOARD, "rv32if_insn", name),
+                     "copy": {"image.hex": hexf, "test.c": os.path.join(RVTEST, "tests", name, "test.c"),
+                              "test.s": os.path.join(RVTEST, "tests", name, "test.s"), "prog.dis": annot},
+                     "dest": os.path.join(BOARD, "rv32if_insn", name),
                      "label": lambda tr: ([dict(t, case=None, asm="", role="aux") for t in tr], None)})
     return jobs
 
@@ -347,6 +362,8 @@ def build_soc_infra(names):
                 copy[fname] = path
                 exp["files"][kind] = fname
         jobs.append({"scenario": "soc_infra", "name": exp["name"], "exp": exp, "files": files, "copy": copy,
+                     "prog": {"words": words.get("imem", words.get("image")), "texts": words.get("imem_asm"),
+                              "dmem": words.get("dmem"), "out": out},
                      "dest": os.path.join(BOARD, "soc_infra", exp["name"]),
                      "label": lambda tr: ([dict(t, case=None, asm="", role="aux") for t in tr], None)})
     return jobs
@@ -374,6 +391,7 @@ def build_random(names, count, length, seed):
             f.write("\n".join(p.listing()) + "\n")
         jobs.append({"scenario": "random", "name": p.name, "exp": exp, "files": [("imem", fi), ("dmem_file", fd)],
                      "copy": {"imem.hex": fi, "dmem.hex": fd, "prog.lst": lstf},
+                     "prog": {"words": p.words, "texts": p.asm, "dmem": dmem, "out": out},
                      "dest": os.path.join(BOARD, "random", p.name), "label": lambda tr, e=exp: label_prog(e, tr)})
     return jobs
 
@@ -398,6 +416,7 @@ def build_xif(names):
             f.write("\n".join(p.listing()) + "\n")
         jobs.append({"scenario": "xif", "name": p.name, "exp": exp, "files": [("imem", fi), ("dmem_file", fd)],
                      "copy": {"imem.hex": fi, "dmem.hex": fd, "prog.lst": lstf},
+                     "prog": {"words": p.words, "texts": p.asm, "dmem": dmem, "out": out},
                      "dest": os.path.join(BOARD, "xif", p.name), "label": lambda tr, e=exp: label_xif(e, tr)})
     return jobs
 
@@ -447,6 +466,7 @@ def build_system(tools, vvp, names):
             exp["desc"] += " (PS doc CYCLES toi khi >= %d: mmacc vao EX o chu ky %d)" % (n, mm[0]["t"])
         jobs.append({"scenario": "system", "name": p.name, "exp": exp, "files": files,
                      "copy": {"imem.hex": fi, "dmem.hex": fd, "prog.lst": lstf},
+                     "prog": {"words": p.words, "texts": p.asm, "dmem": dmem, "out": out},
                      "dest": os.path.join(BOARD, "system", p.name), "label": lambda tr, e=exp: label_prog(e, tr)})
     return jobs
 
@@ -469,6 +489,13 @@ def build_gemm_speedup(tools, names):
             src, expect, lib = progs[ver]
             out = os.path.join(BUILD, "gemm_speedup", case, tag)
             hexf, c_addr = B.build(tools, out, src, lib)
+            annot = write_annot_dis(out, open(os.path.join(out, "prog.dis"), encoding="utf-8").read())
+            gcopy = {"image.hex": hexf, "case.c": os.path.join(out, "case.c"), os.path.basename(lib): os.path.join(B.SW, lib),
+                     "matmul_gemm.c": os.path.join(B.SW, "matmul_gemm.c"), "prog.dis": annot}
+            if tag == "matrix":
+                gcopy["matrix_mn.h"] = os.path.join(B.SW, "matrix_mn.h")
+            else:
+                gcopy["mulsi3.S"] = os.path.join(B.SW, "asm", "mulsi3.S")
             chk = [["dmem", c_addr + 4 * (i * N + j), expect[i][j], C.M32, "C[%d][%d]" % (i, j)]
                    for i in range(M) for j in range(N)]
             cases = [{"id": "C", "kind": "normal", "desc": "ma tran ket qua C %dx%d (%s, so tung bit)" % (M, N, kind),
@@ -477,15 +504,15 @@ def build_gemm_speedup(tools, names):
                 cases.append({"id": "MDONE", "kind": "normal", "desc": "khong dung lenh ma tran",
                               "checks": [["reg", "MDONE", 0, C.M32, "MDONE_CNT"]]})
             title = ("GEMM %s %dx%dx%d, %s" % (kind, M, N, K,
-                                               "co core ma tran (asm viet tay matmul_matrix.S, lenh ma tran qua CV-X-IF)" if tag == "matrix"
-                                               else "khong co core ma tran (asm matmul_scalar.s = gcc -S cua matmul_scalar.c, chi lenh RV32IF)"))
+                                               "co core ma tran (matmul_gemm.c -DGEMM_MATRIX -> gcc -S -> matmul_gemm_matrix.s, lenh ma tran bang mnemonic qua CV-X-IF)" if tag == "matrix"
+                                               else "khong co core ma tran (matmul_gemm.c -> gcc -S -> matmul_gemm_scalar.s, chi lenh RV32IF)"))
             exp = {"name": "%s_%s" % (case, tag), "scenario": "gemm_speedup", "title": title,
                    "source": "kltn/sw/matrix/%s + Verify/system/bench/run_bench.py" % lib,
                    "files": {"image": "image.hex"}, "max_cycles": 20_000_000, "steps": None,
                    "read": {"dmem": [[c_addr, M * N]], "mreg": False}, "end": {"exit_code": 1}, "progress": None,
                    "cases": cases}
             jobs.append({"scenario": "gemm_speedup", "name": exp["name"], "case": case, "tag": tag, "exp": exp,
-                         "files": [("image", hexf)], "copy": {"image.hex": hexf},
+                         "files": [("image", hexf)], "copy": gcopy,
                          "dest": os.path.join(BOARD, "gemm_speedup", case, tag),
                          "label": lambda tr: ([dict(t, case=None, asm="", role="aux") for t in tr], None)})
     for m in metas:
@@ -497,6 +524,43 @@ def build_gemm_speedup(tools, names):
 
 
 # =============================================================================
+def attach_readable(tools, jobs, workers):
+    """Cho job do generator Python sinh (khong co nguon C): xuat <ten>.s (asm hop dich duoc, kiem tung word) + <ten>.lst
+    (dia chi, ma may, asm) + dmem.lst. Bao cao so dong .word (khong co dang asm hop dich ra dung word)."""
+    todo = [j for j in jobs if "prog" in j]
+    inc_dir = R.MX_INC
+
+    def one(j):
+        pr = j["prog"]
+        d = os.path.join(pr["out"], "_asmchk")
+        s, lst, st = PR.export_asm(tools, pr["words"], pr["texts"], "%s/%s" % (j["scenario"], j["name"]), d, inc_dir)
+        shutil.rmtree(d, ignore_errors=True)
+        s_p, l_p = (os.path.join(pr["out"], j["name"] + ext) for ext in (".s", ".lst"))
+        for p, t in ((s_p, s), (l_p, lst)):
+            with open(p, "w", encoding="utf-8", newline="\n") as f:
+                f.write(t)
+        j["copy"][j["name"] + ".s"] = s_p
+        j["copy"][j["name"] + ".lst"] = l_p
+        if pr.get("dmem") and any(pr["dmem"]):
+            dp = os.path.join(pr["out"], "dmem.lst")
+            with open(dp, "w", encoding="utf-8", newline="\n") as f:
+                f.write(PR.dmem_lst(pr["dmem"]))
+            j["copy"]["dmem.lst"] = dp
+        return j, st
+
+    tot = {}
+    with cf.ThreadPoolExecutor(max_workers=workers) as ex:
+        for j, st in ex.map(one, todo):
+            t = tot.setdefault(j["scenario"], [0, 0, 0, 0])
+            t[0] += 1
+            t[1] += st["lines"]
+            t[2] += st["asm"]
+            t[3] += st["word"]
+    for sc, (n, lines, a_, w_) in sorted(tot.items()):
+        print("  asm doc duoc %-10s %3d chuong trinh, %6d dong: %6d hop dich dung tung word, %5d dong giu dang .word" % (
+            sc, n, lines, a_, w_))
+
+
 def run_job(tools, vvp, j):
     work = os.path.join(BUILD, "sim", j["scenario"], j["name"])
     ro, trace, errs = simulate(tools, vvp, work, j["exp"], j["files"])
@@ -579,6 +643,8 @@ def main():
         print("random: sinh %d chuong trinh ngau nhien theo nhom (%d lenh, seed goc 0x%x) ..." % (
             a.random_count, a.random_len, a.random_seed))
         jobs += build_random(want, a.random_count, a.random_len, a.random_seed)
+    print("Xuat asm doc duoc (kiem tung word bang gcc) cho %d chuong trinh do generator sinh ..." % sum("prog" in j for j in jobs))
+    attach_readable(tools, jobs, max(a.jobs, 4))
     print("Mo phong %d job tren SoC (BRAM %s, %d song song) ..." % (len(jobs), a.bram, a.jobs))
     done = {}
     with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:

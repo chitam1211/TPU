@@ -2,14 +2,17 @@
 r"""Benchmark GEMM: core ma tran (CV-X-IF) so voi chi RV32IF, tren SoC rv32if_xif_soc.
 
 Cung kich ban voi 10 bai sw/matrix cua repo (kltn/scripts/run_matrix_sw.py: cung kich thuoc,
-cung du lieu - random.Random(1) theo thu tu CASES). Moi bai build 2 chuong trinh, ca hai tu ASM
-(khong de gcc sinh ma cho ham tinh GEMM, nen so chu ky khong doi theo phien ban gcc):
-  matrix : matmul_i8 / matmul_f32       (kltn/sw/matrix/asm/matmul_matrix.S: asm VIET TAY, lenh ma tran
-           qua CV-X-IF, khung vong lap theo asm cua baseline scalar)
-  scalar : matmul_i8_scalar / _f32_scalar (kltn/sw/matrix/asm/matmul_scalar.s = `gcc -S` cua
-           matmul_scalar.c, giu lai lam nguon; chi lenh RV32IF: int8 nhan bang __mulsi3 - ban sao
-           libgcc trong asm/mulsi3.S - vi core khong co extension M; fp32 1 fmadd.s / tich)
-Chi ham main + mang du lieu (case.c, sinh boi make_case) van la C, dung chung cho ca 2 ban.
+cung du lieu - random.Random(1) theo thu tu CASES). Moi bai build 2 chuong trinh tu MOT file C
+(kltn/sw/matrix/matmul_gemm.c, macro GEMM_MATRIX chon ban), dich bang `gcc -S` ra 2 file asm duoc commit
+lam nguon build (sinh lai bang kltn/sw/matrix/asm/gen_gemm_asm.py; build chi hop dich 2 file nay, khong
+bien dich lai C luc build nen so chu ky khong doi theo phien ban gcc tren may chay):
+  matrix : matmul_i8 / matmul_f32       (kltn/sw/matrix/asm/matmul_gemm_matrix.s = gcc -S matmul_gemm.c
+           -DGEMM_MATRIX; lenh ma tran viet bang mnemonic, matrix_mn.h -> asm/matrix_insn.inc;
+           gcc quyet dinh khung vong lap / thanh ghi, KHONG viet tay)
+  scalar : matmul_i8_scalar / _f32_scalar (kltn/sw/matrix/asm/matmul_gemm_scalar.s = gcc -S matmul_gemm.c;
+           chi lenh RV32IF: int8 nhan bang __mulsi3 - ban sao libgcc trong asm/mulsi3.S - vi core khong
+           co extension M; fp32 1 fmadd.s / tich)
+Chi ham main + mang du lieu (case.c, sinh boi make_case) la C rieng, dung chung cho ca 2 ban.
 Ca 2 chay tren cung SoC (tb/tb_ctest_soc.sv, BRAM WRITE_FIRST); chuong trinh scalar khong dung
 core ma tran nen so chu ky bang mot SoC chi co RV32IF (cung core, cung bo nho).
 CYCLES = thanh ghi CYCLES cua SoC (tu luc tha reset toi jal x0,0). Ket qua C duoc so tung bit:
@@ -85,14 +88,14 @@ def make(name, rng):
     assert rng2.getstate() == after or kind == "i8"
     func = "matmul_i8" if kind == "i8" else "matmul_f32"
     src_sc = src.replace(func + "(", func + "_scalar(")
-    return {"matrix": (src, expect_mx, "asm/matmul_matrix.S"), "scalar": (src_sc, expect_sc, "asm/matmul_scalar.s")}, (M, N, K)
+    return {"matrix": (src, expect_mx, "asm/matmul_gemm_matrix.s"), "scalar": (src_sc, expect_sc, "asm/matmul_gemm_scalar.s")}, (M, N, K)
 
 
 def build(tools, d, src, lib):
-    """lib: file asm cua ham GEMM, tinh tu sw/matrix (asm/matmul_matrix.S hoac asm/matmul_scalar.s)."""
+    """lib: file asm cua ham GEMM, tinh tu sw/matrix (asm/matmul_gemm_matrix.s hoac asm/matmul_gemm_scalar.s)."""
     os.makedirs(d, exist_ok=True)
     libs = [os.path.join(SW, lib)]
-    if lib.endswith("matmul_scalar.s"):
+    if lib.endswith("matmul_gemm_scalar.s"):
         libs.append(os.path.join(SW, "asm", "mulsi3.S"))
     c = os.path.join(d, "case.c")
     with open(c, "w", newline="\n") as f:

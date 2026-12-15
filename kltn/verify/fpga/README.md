@@ -58,13 +58,19 @@ là 87 chu kỳ ở đó, còn trên RTL của bitstream là 41.
 | `tools/board_sim.py` | (PC) chạy **chính** `board/fpga_run.py` trên RTL (`SimSoc` của repo) để thử script board |
 | `tb/tb_fpga_soc.sv` | testbench: `rv32if_xif_soc` + `bram_tdp_model`, đóng vai PS, chạy cùng các bước như board, trace chu kỳ |
 | `board/` | **chép cả thư mục này lên board**: `fpga_run.py`, `fpga_check.py`, `soc_host.py` (bản chép từ repo), `manifest.json` và 6 thư mục scenario dưới đây |
-| `board/soc_infra/<test>/` | `image.hex` (hoặc `imem.hex` + `dmem.hex`), `expect.json`, `sim.json` |
-| `board/matrix_insn/<lệnh>/` | `image.hex`, `expect.json` (golden), `sim.json` (CYCLES + chu kỳ từng lệnh khi mô phỏng) |
-| `board/xif/<tên>/` | `imem.hex`, `dmem.hex`, `prog.lst` (listing), `expect.json`, `sim.json` (CYCLES, chu kỳ từng lệnh 0x2B, số đếm trên bus) |
-| `board/rv32if_insn/<lệnh>/` | `image.hex`, `expect.json` (golden + kiểm `MDONE_CNT = 0`), `sim.json` (CYCLES) |
-| `board/system/<tên>/` | `imem.hex`, `dmem.hex`, `prog.lst` (listing), `expect.json`, `sim.json` |
-| `board/gemm_speedup/<bài>/` | `bench.json`, `matrix/` và `rv32if/` (mỗi thư mục: `image.hex`, `expect.json`, `sim.json`) |
-| `board/random/<nhóm>_<k>/` | `imem.hex`, `dmem.hex`, `prog.lst`, `expect.json` (seed, nhóm), `sim.json` |
+| `board/soc_infra/<test>/` | `image.hex` (hoặc `imem.hex` + `dmem.hex`), `<test>.s` + `<test>.lst` (asm đọc được của chương trình, xem dưới), `expect.json`, `sim.json` |
+| `board/matrix_insn/<lệnh>/` | `image.hex`, `test.c` + `test.s` (nguồn C và asm `gcc -S` của nó), `prog.dis` (disassembly của đúng `image.hex`, lệnh ma trận có chú thích tên lệnh), `expect.json` (golden), `sim.json` (CYCLES + chu kỳ từng lệnh khi mô phỏng) |
+| `board/xif/<tên>/` | `imem.hex`, `dmem.hex`, `<tên>.s` + `<tên>.lst` + `prog.lst` (asm / listing), `dmem.lst`, `expect.json`, `sim.json` (CYCLES, chu kỳ từng lệnh 0x2B, số đếm trên bus) |
+| `board/rv32if_insn/<lệnh>/` | `image.hex`, `test.c` + `test.s`, `prog.dis`, `expect.json` (golden + kiểm `MDONE_CNT = 0`), `sim.json` (CYCLES) |
+| `board/system/<tên>/` | `imem.hex`, `dmem.hex`, `<tên>.s` + `<tên>.lst` + `prog.lst`, `dmem.lst`, `expect.json`, `sim.json` |
+| `board/gemm_speedup/<bài>/` | `bench.json`, `matrix/` và `rv32if/` (mỗi thư mục: `image.hex`, `case.c` (main + dữ liệu), `matmul_gemm.c`, asm GEMM của bản đó (`matmul_gemm_matrix.s` + `matrix_mn.h`, hoặc `matmul_gemm_scalar.s` + `mulsi3.S`), `prog.dis`, `expect.json`, `sim.json`) |
+| `board/random/<nhóm>_<k>/` | `imem.hex`, `dmem.hex`, `<nhóm>_<k>.s` + `<nhóm>_<k>.lst` + `prog.lst`, `dmem.lst`, `expect.json` (seed, nhóm), `sim.json` |
+
+**Đọc được `image.hex` thế nào.** `image.hex` là mã máy nạp vào IMEM / DMEM, người không đọc trực tiếp được; mỗi thư mục test có kèm bản đọc được của đúng chương trình đó:
+
+- `matrix_insn`, `rv32if_insn`, `gemm_speedup` có **nguồn C**: `test.c` (hoặc `case.c` + asm GEMM) → `gcc -S` → `test.s` → assemble + link → `image.hex`. `prog.dis` là disassembly của chính `image.hex` (địa chỉ, mã máy, tên lệnh); lệnh ma trận (custom-1) gcc/objdump không biết nên in `.word`, `build_fpga.py` chèn thêm `# <mnemonic>` từ bảng `MNEMONICS` của `ctgen.py`.
+- `soc_infra`, `xif`, `system`, `random` **không có nguồn C**: chương trình là chuỗi lệnh chính xác do generator Python (`tools/gen_board.py`, `gen_xif.py`, `gen_system.py`, `gen_random.py`) quyết định, đi kèm golden ISS. Viết thành C thì gcc tự chèn / sắp xếp lại lệnh, làm mất kiểm soát hazard, branch flush, lệnh bị coprocessor từ chối, truy cập bus. Nguồn thật là generator; `<tên>.s` là asm đọc được xuất ra từ đó (có nhãn `L_xxxx` cho nhảy, lệnh ma trận bằng mnemonic của `kltn/sw/matrix/asm/matrix_insn.inc`), `<tên>.lst` là địa chỉ + mã máy hex + asm từng dòng, `dmem.lst` là DMEM ban đầu (word khác 0).
+- Mỗi `<tên>.s` được **hợp dịch lại bằng `riscv64-unknown-elf-gcc` và so từng word** với `imem.hex` / `image.hex` khi build (`tools/pkg_readable.py`); dòng nào không có dạng asm hợp dịch ra đúng word (ví dụ encoding reserved mà coprocessor phải từ chối, không có mnemonic) giữ dạng `.word 0x...  # mô tả`, số dòng này được in ra khi build.
 | `sim_report.txt` | kết quả mô phỏng, cùng định dạng với báo cáo của board: **những giá trị board phải ra** |
 | `build/` | file trung gian: ELF / dis, `sim/` (job + log từng mô phỏng), `sim_logs/` (log PASS/FAIL), `board_sim/` |
 
@@ -310,10 +316,11 @@ theo tỉ lệ các nhóm ở bảng trên).
 ### `gemm_speedup` — có / không có core ma trận
 
 10 bài GEMM của `bench/run_bench.py` (int8 và fp32, 4×4×4 → 10×10×10, 8×8×33), mỗi bài 2 chương trình:
-- **có core ma trận**: `kltn/sw/matrix/asm/matmul_matrix.S`, asm viết tay (khung vòng lặp theo asm của bản scalar), chạy lệnh ma trận qua CV-X-IF.
-- **không có**: `kltn/sw/matrix/asm/matmul_scalar.s`, chỉ lệnh RV32IF; file này sinh bằng `riscv64-unknown-elf-gcc -S` từ `matmul_scalar.c` và giữ lại làm nguồn (lệnh sinh nằm ở đầu file). Int8 nhân bằng `__mulsi3` (bản sao libgcc trong `asm/mulsi3.S`) vì core không có extension M; fp32 dùng một `fmadd.s` cho mỗi tích. Bản này kiểm thêm `MDONE_CNT = 0`.
+Hai bản dịch từ **cùng một file C** `kltn/sw/matrix/matmul_gemm.c` (macro `GEMM_MATRIX` chọn bản), bằng `riscv64-unknown-elf-gcc -S`:
+- **có core ma trận** (`-DGEMM_MATRIX`): `kltn/sw/matrix/asm/matmul_gemm_matrix.s`; lệnh ma trận viết bằng mnemonic (`matrix_mn.h` → `asm/matrix_insn.inc`), chạy qua CV-X-IF. Bản này **không viết tay**: gcc quyết định khung vòng lặp và thanh ghi.
+- **không có**: `kltn/sw/matrix/asm/matmul_gemm_scalar.s`, chỉ lệnh RV32IF. Cả hai file `.s` được commit làm nguồn build (lệnh sinh và phiên bản gcc nằm ở đầu file); sinh lại bằng `python kltn/sw/matrix/asm/gen_gemm_asm.py`. Int8 nhân bằng `__mulsi3` (bản sao libgcc trong `asm/mulsi3.S`) vì core không có extension M; fp32 dùng một `fmadd.s` cho mỗi tích. Bản này kiểm thêm `MDONE_CNT = 0`.
 
-Cả hai bản build từ asm (không dịch lại C), nên số chu kỳ không đổi theo phiên bản gcc. Chỉ `main` và mảng dữ liệu (`case.c`) vẫn là C, dùng chung cho hai bản.
+Cả hai bản build từ file `.s` đã commit (không dịch lại C lúc build), nên số chu kỳ không đổi theo phiên bản gcc trên máy build; nhưng số chu kỳ là do gcc lúc sinh asm quyết định, nên đổi gcc rồi sinh lại asm thì có thể khác. `main` và mảng dữ liệu (`case.c`) là C riêng, dùng chung cho hai bản.
 
 Kết quả C của cả hai bản được so từng bit. RV32IF một mình (không có core ma trận) đạt Fmax cao hơn, nên so
 **thời gian thực thi, mỗi hệ ở Fmax của mình**, không so số chu kỳ ở cùng clock:

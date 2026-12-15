@@ -40,6 +40,24 @@ Verify/
 Mọi job của `fpga/board/` (cả 6 scenario) còn chạy được trên **block design của board** (Vivado xsim, PS = VIP,
 SmartConnect / AXI BRAM Controller / BMG / proc_sys_reset là IP thật): `python Verify\fpga\tools\bd_sim.py`.
 
+## Từ test C tới hex: file nào ở đâu
+
+Chuỗi cho test có nguồn C: **`test.c` → `gcc -S` → `test.s` → assemble + link → `prog.elf` → `image.hex`** (mã máy nạp vào IMEM / DMEM).
+Lệnh ma trận gcc không dịch được nên viết bằng mnemonic (`madd.w.mm acc0, acc1, acc2`, ...) qua macro
+`kltn/sw/matrix/asm/matrix_insn.inc` (sinh từ encoder trong `matrix/ctest/tools/ctgen.py`); lệnh RV32IF do gcc dịch.
+
+| Scenario | Nguồn C | Asm (commit, là nguồn build) | `prog.dis` + `image.hex` (sinh ra, bị ignore) | Gói board |
+|---|---|---|---|---|
+| `matrix_insn` | `matrix/ctest/tests/<lệnh>/test.c` | `matrix/ctest/tests/<lệnh>/test.s`, `matrix/ctest/runtime/ctest.s` | `matrix/ctest/build/<lệnh>/`, `fpga/build/matrix_insn/<lệnh>/` | `fpga/board/matrix_insn/<lệnh>/` (`image.hex`, `test.c`, `test.s`, `prog.dis`) |
+| `rv32if_insn` | `rv32if/ctest/tests/<lệnh>/test.c` | `rv32if/ctest/tests/<lệnh>/test.s` | `rv32if/ctest/build/<lệnh>/` | `fpga/board/rv32if_insn/<lệnh>/` (`image.hex`, `test.c`, `test.s`, `prog.dis`) |
+| `gemm_speedup` | **một** file C cho cả hai bản: `kltn/sw/matrix/matmul_gemm.c` (macro `GEMM_MATRIX` chọn bản); `case.c` (main + dữ liệu) do `run_bench.py` sinh | `gcc -S` của cùng file C: bản RV32IF `kltn/sw/matrix/asm/matmul_gemm_scalar.s` (+ `mulsi3.S`), bản có core ma trận `kltn/sw/matrix/asm/matmul_gemm_matrix.s` (lệnh ma trận bằng mnemonic qua `matrix_mn.h`); sinh lại bằng `python kltn/sw/matrix/asm/gen_gemm_asm.py` | `system/bench/build/<bài>/`, `fpga/build/gemm_speedup/<bài>/` | `fpga/board/gemm_speedup/<bài>/{matrix,rv32if}/` (`image.hex`, `case.c`, `matmul_gemm.c`, asm GEMM của bản đó, `prog.dis`) |
+| `soc_infra`, `xif`, `system`, `random` | **không có** (generator Python `fpga/tools/gen_*.py` sinh thẳng mã máy, kèm golden ISS) | nguồn thật là generator; `<tên>.s` + `<tên>.lst` là asm xuất ra từ generator (hợp dịch lại, so từng word với hex) | `fpga/build/<scenario>/<tên>/` (không có `prog.dis`, không qua gcc) | `fpga/board/<scenario>/<tên>/` (`imem.hex`, `dmem.hex`, `<tên>.s`, `<tên>.lst`, `dmem.lst`) |
+
+- `image.hex` không đọc trực tiếp được; thư mục test trong `fpga/board/` có kèm file đọc được của đúng chương trình đó (cột cuối). `prog.dis` là disassembly của chính `image.hex` (địa chỉ, mã máy, tên lệnh); lệnh ma trận được chú thích `# <mnemonic>`.
+- Bốn scenario Python **không có nguồn C có chủ ý**: chương trình là chuỗi lệnh chính xác do generator quyết định (hazard, branch flush, lệnh bị coprocessor từ chối, truy cập bus); viết thành C thì gcc tự chèn / sắp xếp lại lệnh nên mất kiểm soát. `<tên>.s` được hợp dịch lại bằng `riscv64-unknown-elf-gcc` và so từng word với hex khi build; dòng không có dạng asm hợp dịch ra đúng word (encoding reserved) giữ dạng `.word`.
+- Sửa `test.c` thì phải chạy lại `python Verify\matrix\ctest\tools\gen_asm.py` để cập nhật `test.s`; build chỉ đọc `test.s`.
+- GEMM: bản có core ma trận **không còn viết tay**; cả hai bản là cùng một thuật toán C, asm do gcc quyết định (khung vòng lặp, thanh ghi), nên số chu kỳ phụ thuộc phiên bản gcc dùng lúc sinh asm (GCC 14.2.0, ghi ở đầu mỗi file `.s`). Sửa `matmul_gemm.c` / `matrix_mn.h` thì chạy lại `python kltn\sw\matrix\asm\gen_gemm_asm.py`.
+
 ## RTL mà mỗi phần chạy
 
 | Phần | RTL |

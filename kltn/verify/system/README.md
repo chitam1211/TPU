@@ -54,9 +54,9 @@ powershell -ExecutionPolicy Bypass -File Verify\run_verify.ps1 -SystemOnly
 ## Benchmark GEMM: có core ma trận so với chỉ RV32IF (`bench/`)
 
 `bench/run_bench.py`: 10 bài `sw/matrix` của repo (cùng kích thước, cùng dữ liệu `random.Random(1)`
-như `kltn/scripts/run_matrix_sw.py`). Mỗi bài build 2 chương trình từ asm: `sw/matrix/asm/matmul_matrix.S` (asm viết tay, lệnh ma trận
-qua CV-X-IF) và `asm/matmul_scalar.s` (`gcc -S` của `matmul_scalar.c`, chỉ RV32IF: int8 nhân bằng
-`__mulsi3` trong `asm/mulsi3.S` vì core không có M, fp32 một `fmadd.s` / tích). Cả hai chạy trên SoC (`Verify/matrix/ctest/tb/tb_ctest_soc.sv`, dùng chung bộ chạy của `matrix/ctest`), so C từng bit, đo `CYCLES`.
+như `kltn/scripts/run_matrix_sw.py`). Mỗi bài build 2 chương trình từ **cùng một file C** `sw/matrix/matmul_gemm.c` (macro `GEMM_MATRIX` chọn bản), dịch bằng `gcc -S` ra `asm/matmul_gemm_matrix.s` (lệnh ma trận
+bằng mnemonic qua CV-X-IF, không viết tay) và `asm/matmul_gemm_scalar.s` (chỉ RV32IF: int8 nhân bằng
+`__mulsi3` trong `asm/mulsi3.S` vì core không có M, fp32 một `fmadd.s` / tích); build chỉ hợp dịch hai file `.s` đã commit (sinh lại: `sw/matrix/asm/gen_gemm_asm.py`). Cả hai chạy trên SoC (`Verify/matrix/ctest/tb/tb_ctest_soc.sv`, dùng chung bộ chạy của `matrix/ctest`), so C từng bit, đo `CYCLES`.
 Thời gian = chu kỳ / tần số, với `--f-soc` (Fmax SoC có core ma trận) và `--f-cpu` (Fmax RV32IF một mình).
 
 ```powershell
